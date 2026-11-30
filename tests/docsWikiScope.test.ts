@@ -72,6 +72,14 @@ test('ApiStorage scopes research requests to an explicit project', async () => {
   const notes = calls[calls.length - 1];
   assert.ok(notes.url.includes('/api/wiki/notes?projectId=wikiforge'));
   assert.equal(headerOf(notes)['X-Project-Id'], 'wikiforge');
+  assert.match(headerOf(notes).traceparent ?? '', /^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/);
+
+  await storage.getAllNotes('wikiforge');
+  assert.notEqual(
+    headerOf(calls[calls.length - 1]).traceparent,
+    headerOf(notes).traceparent,
+    'each request starts a new trace',
+  );
 });
 
 test('ApiStorage explicit scope overrides the active project header', async () => {

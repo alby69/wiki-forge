@@ -28,6 +28,7 @@ import {
   tokenize,
 } from '../researchHelpers';
 import { defaultRetriever } from '../retrieval/retrieverPort';
+import { withSpan } from '../observability/telemetry';
 import {
   buildAudioOverview,
   buildMindmap,
@@ -907,8 +908,24 @@ ${bodyText.slice(0, 500)}
     await fs.mkdir(synthesisDir, { recursive: true });
 
     const q = (question || '').trim();
+    await withSpan('research.deepResearch.plan', {
+      'research.question_length': q.length,
+      'research.note_count': notes.length,
+      'wikiforge.project_id': projectId,
+    }, async (span) => {
+      span.setAttribute('research.has_question', q.length > 0);
+    });
     const noteById = new Map(notes.map(note => [note.id, note]));
-    const hits = q ? await defaultRetriever.retrieve(q, notes, { limit: 12, projectId }) : [];
+    const hits = q
+      ? await withSpan('research.deepResearch.retrieve', {
+          'research.note_count': notes.length,
+          'wikiforge.project_id': projectId,
+        }, async (span) => {
+          const retrieved = await defaultRetriever.retrieve(q, notes, { limit: 12, projectId });
+          span.setAttribute('research.hit_count', retrieved.length);
+          return retrieved;
+        })
+      : [];
     const relevantNotes = q
       ? hits.map(hit => noteById.get(hit.id)).filter((note): note is WikiNote => Boolean(note))
       : notes.slice(0, 10);
@@ -964,28 +981,36 @@ ${matrixRows || '| General Knowledge | `wiki/index.md` | `raw/` |'}
     let fallback = true;
     let error: string | undefined;
 
-    try {
-      const client = await this.getOrInitLlmClient();
-      const systemPrompt = await this.getSystemPrompt();
-      const markdown = await client.complete({
-        systemPrompt,
-        userMessage: [
-          `Domanda di ricerca: "${q || 'panoramica della knowledge base'}"`,
-          'Scrivi un report di deep research in Markdown, in italiano, basandoti solo sulle note fornite.',
-          'Usa esattamente e letteralmente questi titoli in inglese, senza tradurli o modificarli:',
-          ...requiredHeadings,
-          'Il titolo Source Attribution Matrix deve essere seguito da una tabella Claim | Wiki Source | Grounding.',
-          'Cita ogni affermazione con [[wikilink]] tratti esclusivamente dalle note fornite.',
-        ].join('\n'),
-        contextNotes: sources,
-      });
-      if (markdown.trim() && requiredHeadings.every((heading) => markdown.includes(heading))) {
-        body = markdown.trim();
-        fallback = false;
+    await withSpan('research.deepResearch.synthesize', {
+      'research.source_count': sources.length,
+      'wikiforge.project_id': projectId,
+    }, async (span) => {
+      try {
+        const client = await this.getOrInitLlmClient();
+        const systemPrompt = await this.getSystemPrompt();
+        const markdown = await client.complete({
+          systemPrompt,
+          userMessage: [
+            `Domanda di ricerca: "${q || 'panoramica della knowledge base'}"`,
+            'Scrivi un report di deep research in Markdown, in italiano, basandoti solo sulle note fornite.',
+            'Usa esattamente e letteralmente questi titoli in inglese, senza tradurli o modificarli:',
+            ...requiredHeadings,
+            'Il titolo Source Attribution Matrix deve essere seguito da una tabella Claim | Wiki Source | Grounding.',
+            'Cita ogni affermazione con [[wikilink]] tratti esclusivamente dalle note fornite.',
+          ].join('\n'),
+          contextNotes: sources,
+          command: 'research.deepResearch',
+        });
+        if (markdown.trim() && requiredHeadings.every((heading) => markdown.includes(heading))) {
+          body = markdown.trim();
+          fallback = false;
+        }
+        span.setAttribute('research.fallback', fallback);
+      } catch (err) {
+        error = String(err);
+        span.setAttribute('research.fallback', true);
       }
-    } catch (err) {
-      error = String(err);
-    }
+    });
 
     const content = `${thinkingTrace}
 
@@ -1002,8 +1027,15 @@ ${body}
     // The legacy synthesis block above has no `type` and string-valued
     // `sources`; prepend a minimal OKF header so the saved notes pass lint.
     const okfContent = ensureOkfFrontmatter(content, slug, path.basename(synthesisPath));
-    await atomicWriteFile(filePath, okfContent, 'utf-8');
-    await atomicWriteFile(synthesisPath, okfContent, 'utf-8');
+    await withSpan('research.deepResearch.persist', {
+      'research.output_chars': okfContent.length,
+      'research.source_count': sources.length,
+      'wikiforge.project_id': projectId,
+    }, async (span) => {
+      await atomicWriteFile(filePath, okfContent, 'utf-8');
+      await atomicWriteFile(synthesisPath, okfContent, 'utf-8');
+      span.setAttribute('research.output_files', 2);
+    });
 
     const relPath = path.relative(this.rootDir, filePath).replace(/\\/g, '/');
     const relSynthesis = path.relative(this.rootDir, synthesisPath).replace(/\\/g, '/');

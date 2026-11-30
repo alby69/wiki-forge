@@ -8,6 +8,7 @@ import { ensureOkfFrontmatter } from '@shared/domain/okfFrontmatter';
 import type { WikiNote } from '@shared/domain/wiki';
 import type { ScriptDef } from '@shared/domain/scripts';
 import { LlmClient, LlmClientFactory } from '../llmClient';
+import { createLogger } from '../observability/logger';
 import {
   DocumentMove,
   DocumentRef,
@@ -72,6 +73,8 @@ import { EventTriggerBus, isSupportedTriggerEvent } from '../scheduler/eventTrig
 import { EventQueue } from '../scheduler/eventQueue';
 import { GENERATED_SCRIPT_REGISTRY } from '../generated/scriptRegistry.generated';
 import { getScriptSafety } from '../scheduler/scriptSafety';
+
+const log = createLogger('scheduler');
 import { resolveToolScript } from '../toolPaths';
 import { atomicWriteFile, listTrash, restoreFromTrash, softDelete, type TrashEntry } from '../safeFs';
 import {
@@ -232,10 +235,10 @@ export const schedulerMethods = {
         sources: event.sources,
         at: event.at,
       }).then(
-        () => relay.poll().catch((err: unknown) => console.error('[Wiki-Forge API] Approval outbox relay error:', err)),
+        () => relay.poll().catch((err: unknown) => log.error('approval.relay_failed', { error: String(err) })),
         (err: unknown) => {
           this.broadcastScheduleEvent(event);
-          console.error('[Wiki-Forge API] Failed to stage approval event:', err);
+          log.error('approval.stage_failed', { error: String(err) });
         },
       );
     };

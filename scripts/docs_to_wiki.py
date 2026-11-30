@@ -72,6 +72,8 @@ DOC_MAP: dict[str, str] = {
     "docs/riferimenti/REPO_METADATA.md": "riferimenti/repo-metadata",
     "docs/riferimenti/MANIFEST_GAPS.md": "riferimenti/manifest-gaps",
     "docs/riferimenti/mockups/README.md": "riferimenti/mockups",
+    # operations
+    "docs/operations/USO_IA.md": "riferimenti/uso-ia",
 }
 
 # The root AGENT.md is only a pointer to docs/processi/AGENT.md.
@@ -82,7 +84,7 @@ LINK_ALIASES: dict[str, str] = {"AGENT.md": "docs/processi/AGENT.md"}
 EXCLUDED_SOURCES = frozenset({"docs/riferimenti/METRICS.md"})
 
 # Example/documentation links that intentionally point at non-existent files.
-LINK_WARN_IGNORE = frozenset({"docs/riferimenti/METRICS.md", "docs/standard/path.md"})
+LINK_WARN_IGNORE = frozenset({"docs/riferimenti/METRICS.md", "docs/standard/path.md", "docs/operations/grafana-uso-ia.json"})
 
 HELP_IDS = [
     "inizio", "barra-alto", "caricare-documenti", "compilare", "chat-comandi",

@@ -2,7 +2,9 @@ import * as http from 'node:http';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { AgentServer } from './agentServer';
+import { createLogger } from './observability/logger';
 
+const log = createLogger('server');
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3001;
 const ROOT_DIR = process.cwd();
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
@@ -79,32 +81,32 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[Wiki-Forge API] Server running on http://0.0.0.0:${PORT}`);
+  log.info('server.started', { url: `http://0.0.0.0:${PORT}` });
 });
 
 if (EMBED_SCHEDULER) {
   void agentServer.startScheduler().then(() => {
     if (agentServer.getScheduler()) {
-      console.log('[Wiki-Forge API] KE scheduler started');
+      log.info('scheduler.started');
     } else {
-      console.warn('[Wiki-Forge API] KE scheduler idle: no valid jobs configured (see /api/ke/schedule)');
+      log.warn('scheduler.idle');
     }
   }).catch((err) => {
-    console.error('[Wiki-Forge API] Failed to start KE scheduler:', err);
+    log.error('scheduler.start_failed', { error: String(err) });
   });
 } else {
-  console.log('[Wiki-Forge API] KE scheduler disabled (WIKIFORGE_EMBED_SCHEDULER=false)');
+  log.info('scheduler.disabled');
 }
 
 let shuttingDown = false;
 async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log(`[Wiki-Forge API] ${signal} received: stopping scheduler and server`);
+  log.info('server.shutdown', { signal });
   try {
     await agentServer.stopScheduler({ cancelActive: true });
   } catch (err) {
-    console.error('[Wiki-Forge API] Error while stopping scheduler:', err);
+    log.error('scheduler.stop_failed', { error: String(err) });
   }
   server.close(() => process.exit(0));
 }

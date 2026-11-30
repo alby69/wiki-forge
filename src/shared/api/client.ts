@@ -38,6 +38,22 @@ export class ApiClientError extends Error {
 
 const ACTIVE_PROJECT_KEY = 'wiki-forge:active-project';
 
+function traceHex(bytes: number): string {
+  const values = new Uint8Array(bytes);
+  if (globalThis.crypto?.getRandomValues) {
+    globalThis.crypto.getRandomValues(values);
+  } else {
+    for (let index = 0; index < values.length; index += 1) {
+      values[index] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(values, (value) => value.toString(16).padStart(2, '0')).join('');
+}
+
+export function createTraceparent(): string {
+  return `00-${traceHex(16)}-${traceHex(8)}-01`;
+}
+
 function defaultBaseUrl(): string {
   const configured = import.meta.env?.VITE_API_BASE_URL as string | undefined;
   return configured ?? '';
@@ -130,6 +146,7 @@ export function createApiClient(options: ApiClientOptions = {}): TypedApiClient 
     const headers: Record<string, string> = acceptStream ? { Accept: 'text/event-stream' } : {};
     if (route.request.body) headers['Content-Type'] = 'application/json';
     headers['X-Project-Id'] = getProjectId();
+    headers.traceparent ??= createTraceparent();
     const token = getToken();
     if (token) headers['X-WikiForge-Token'] = token;
     const bearer = getBearerToken();

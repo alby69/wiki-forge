@@ -7,6 +7,7 @@ import { createExecutionModule } from '../server/modules/executionModule';
 import { createFilesModule } from '../server/modules/filesModule';
 import { createGitSyncModule } from '../server/modules/gitSyncModule';
 import { createGraphModule, type GraphModule } from '../server/modules/graphModule';
+import { createObservabilityModule } from '../server/modules/observabilityModule';
 import { createGraphProxyModule, type FastApiUrlResolver } from '../server/modules/graphProxyModule';
 import { createProjectsModule } from '../server/modules/projectsModule';
 import { createResearchModule } from '../server/modules/researchModule';
@@ -43,6 +44,7 @@ export function createKernel(options: KernelOptions): Kernel {
     createProjectsModule(ports.projects),
     createTemplateModule(),
     createGitSyncModule(options.resolveRoot),
+    createObservabilityModule(options.resolveRoot),
     createChangesetsModule(ports.changesets, options.graphEvents),
     createFilesModule(ports.files),
     createSchedulerModule(ports.scheduler),

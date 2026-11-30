@@ -9,6 +9,7 @@
 
 import { error, json, type ApiResult } from '../api/http';
 import type { RbacDecision } from '../auth/rbacConfig';
+import { getTelemetry } from '../observability/telemetry';
 
 /**
  * B1 — identity of the caller, derived exclusively by the server-side adapter.
@@ -131,7 +132,35 @@ export class MessageBus {
       ...overrides,
       principal: overrides.principal ?? PROCESS_PRINCIPAL,
     };
+    const tracer = getTelemetry().trace.getTracer('wikiforge.bus', '1.0.0');
+    return tracer.startActiveSpan<Promise<ApiResult<Result>>>('wikiforge.bus.command', {
+      attributes: {
+        'bus.command': command,
+        'wikiforge.correlation_id': context.correlationId,
+        'wikiforge.project_id': context.projectId,
+        'enduser.actor': context.principal?.actor ?? '',
+      },
+    }, async (span) => {
+      try {
+        const result = await this.dispatchInner<Result>(command, payload, context, options);
+        span.setAttribute('bus.result.kind', result.kind);
+        if (result.kind === 'json') span.setAttribute('bus.result.status', result.status);
+        return result;
+      } catch (err) {
+        span.recordException(err);
+        throw err;
+      } finally {
+        span.end();
+      }
+    });
+  }
 
+  private async dispatchInner<Result = unknown>(
+    command: string,
+    payload: unknown,
+    context: CommandContext,
+    options: DispatchOptions,
+  ): Promise<ApiResult<Result>> {
     if (!options.skipMiddleware) {
       for (const middleware of this.middlewares) {
         const result = await middleware(command, payload, context);

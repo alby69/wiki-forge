@@ -323,6 +323,15 @@ export type EndpointTypes = {
     req: WithBody<{ id: string; branch?: string; message?: string; push?: boolean; pr?: boolean }>;
     res: Ok<{ commit: string; branch: string; files: string[]; sha256: Json }>;
   };
+  'observability.usage': {
+    req: WithQuery<{ traceId?: string; limit?: number }>;
+    res: Ok<{
+      provider: 'opentelemetry' | 'local';
+      llm: { calls: number; tokens: number; errors: number; latencyMs: number };
+      daily: { date: string; tokens: number };
+      spans: Json[];
+    }>;
+  };
 
   // Scheduler
   'schedule.status': {

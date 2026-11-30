@@ -939,6 +939,22 @@ export const ROUTES = [
   }),
 
   // ---------------------------------------------------------------------------
+  // Observability
+  // ---------------------------------------------------------------------------
+  defineRoute({
+    id: 'observability.usage', method: 'GET', path: '/api/observability/usage', tags: ['Observability'],
+    summary: 'Read-only AI usage counters and recent trace spans',
+    command: 'observability.usage', projectScoped: true,
+    request: {
+      query: [
+        q('traceId', str('Filter spans by W3C trace id')),
+        q('limit', int('1–500, default 100')),
+      ],
+    },
+    response: { schema: ok({ provider: str(), llm: free(), daily: free(), spans: arr(free()) }) },
+  }),
+
+  // ---------------------------------------------------------------------------
   // KE scheduler F3/F5/F6
   // ---------------------------------------------------------------------------
   defineRoute({

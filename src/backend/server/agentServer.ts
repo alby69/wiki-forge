@@ -99,7 +99,12 @@ import {
   writeHttpError,
 } from './api/http';
 import { corsHeadersFor, corsPolicyFromEnv } from './security/cors';
-import { runWithRequestContext } from './observability/context';
+import {
+  currentRequestContext,
+  newTraceIds,
+  parseTraceparent,
+  runWithRequestContext,
+} from './observability/context';
 import { httpLogger } from './observability/logger';
 import { installCommandAudit } from './observability/commandAudit';
 import { recordHttpRequest, renderPrometheus } from './observability/metrics';
@@ -791,19 +796,31 @@ export class AgentServer {
     const correlationId = prepareCorrelationId(res);
     const tracer = this.telemetry.trace.getTracer('wikiforge.http', '1.0.0');
     const startedAt = Date.now();
-    return tracer.startActiveSpan('wikiforge.http.request', {
+    const incomingTraceparent = typeof req.headers.traceparent === 'string'
+      ? req.headers.traceparent
+      : Array.isArray(req.headers.traceparent) ? req.headers.traceparent[0] : undefined;
+    const parsedTraceparent = parseTraceparent(incomingTraceparent);
+    const traceContext = parsedTraceparent
+      ? {
+          traceId: parsedTraceparent.traceId,
+          spanId: parsedTraceparent.parentSpanId,
+          traceFlags: parsedTraceparent.traceFlags,
+          traceparent: incomingTraceparent,
+        }
+      : { traceId: newTraceIds().traceId, traceFlags: '01' };
+    return runWithRequestContext({ correlationId, ...traceContext }, () => tracer.startActiveSpan('wikiforge.http.request', {
       attributes: {
         'http.method': req.method ?? 'GET',
         'http.target': req.url ?? '/',
         'wikiforge.correlation_id': correlationId,
+        'wikiforge.trace_id': traceContext.traceId,
       },
     }, async (span) => {
+      const activeTraceparent = currentRequestContext()?.traceparent;
+      if (activeTraceparent) res.setHeader('traceparent', activeTraceparent);
       let handled = false;
       try {
-        handled = await runWithRequestContext(
-          { correlationId },
-          () => this.handleRequestCore(req, res, correlationId),
-        );
+        handled = await this.handleRequestCore(req, res, correlationId);
         return handled;
       } catch (err) {
         span.recordException(err);
@@ -827,7 +844,7 @@ export class AgentServer {
           handled,
         });
       }
-    });
+    }));
   }
 
   private async handleRequestCore(

@@ -21,12 +21,12 @@ sources:
 > `src/frontend/components/chat/commandCatalog.ts`, `src/backend/server/agentServer.ts`
 > e `src/shared/mcp/definitions.ts`.
 
-- Route HTTP: **115**
-- Handler bus: **176**
+- Route HTTP: **116**
+- Handler bus: **177**
 - Comandi slash catalogati: **52**
 - Comandi slash con case dedicato: **53**
-- Tool MCP: **123**
-- Profili MCP: `core` (15) · `research` (16) · `study` (15) · `review` (17) · `automation` (26) · `admin` (49)
+- Tool MCP: **124**
+- Profili MCP: `core` (15) · `research` (16) · `study` (15) · `review` (17) · `automation` (26) · `admin` (50)
 - Gap noti: **0**
 
 ## Route HTTP
@@ -97,6 +97,7 @@ sources:
 | `changesets.reject` | POST | `/api/v1/changesets/:id/reject` | sì |
 | `git.status` | GET | `/api/git/status` | sì |
 | `git.roundtrip` | POST | `/api/git/roundtrip` | sì |
+| `observability.usage` | GET | `/api/observability/usage` | sì |
 | `schedule.status` | GET | `/api/ke/schedule` | sì |
 | `schedule.events` | GET | `/api/ke/schedule/events` | sì |
 | `schedule.runs` | GET | `/api/ke/schedule/runs` | sì |
@@ -274,6 +275,7 @@ sources:
 | `wf_changesets_reject` | `changesets.reject` | review | sì | no |
 | `wf_git_status` | `git.status` | admin | no | no |
 | `wf_git_roundtrip` | `git.roundtrip` | admin | sì | no |
+| `wf_observability_usage` | `observability.usage` | admin | no | no |
 | `wf_schedule_status` | `schedule.status` | automation | no | no |
 | `wf_schedule_events` | `schedule.events` | automation | no | no |
 | `wf_schedule_runs` | `schedule.runs` | automation | no | no |

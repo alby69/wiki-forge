@@ -2,6 +2,7 @@
 
 import { binary, error, type ApiResult } from '../api/http';
 import { runScript } from '../process/scriptRunner';
+import { withSpan } from '../observability/telemetry';
 
 export interface PythonTool {
   resolveRoot(projectId: string): Promise<string>;
@@ -24,14 +25,22 @@ export async function runPythonText(
 ): Promise<string> {
   const cwd = await tool.resolveRoot(projectId);
   const script = tool.pathFor(relativePath);
-  const result = await runScript({
-    command: tool.pythonCmd,
-    args: [script, ...args],
-    cwd,
-    stdin,
+  return withSpan('wikiforge.python.tool', {
+    'python.script': relativePath,
+    'python.arg_count': args.length,
+    'wikiforge.project_id': projectId,
+  }, async (span) => {
+    const result = await runScript({
+      command: tool.pythonCmd,
+      args: [script, ...args],
+      cwd,
+      stdin,
+    });
+    span.setAttribute('python.exit_code', result.code);
+    span.setAttribute('python.timed_out', result.timedOut);
+    if (result.error) throw result.error;
+    return result.stdout;
   });
-  if (result.error) throw result.error;
-  return result.stdout;
 }
 
 /** Pass stdout through unchanged; `fallback` preserves the old empty envelope. */

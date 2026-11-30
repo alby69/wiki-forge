@@ -60,6 +60,7 @@ export const OPERATION_MIN_ROLE: Record<string, CapabilityRole> = {
   'files.download': 'Reader',
   'git.status': 'Reader',
   'graph.clusters': 'Reader',
+  'observability.usage': 'Reader',
   'graph.cypher': 'Reader',
   'graph.events': 'Reader',
   'graph.insights': 'Reader',

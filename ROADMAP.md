@@ -30,8 +30,8 @@ sono stati accorpati in [architettura](docs/architettura/ARCHITECTURE.md),
 | Motore di reasoning SLM locale CPU-only con SSE `<think>` | ✅ | [Architettura](docs/architettura/ARCHITECTURE.md) |
 | Upload GGUF chunked, attivazione e disattivazione locale dalla Config UI | ✅ | [Guida utente](docs/guida/USER_GUIDE.md) |
 
-Baseline verificata: **115 route HTTP**, **176 handler bus** in 20 moduli,
-**52 comandi slash / 53 con case dedicato**, **123 tool MCP**, **0 gap noti**,
+Baseline verificata: **116 route HTTP**, **177 handler bus** in 20 moduli,
+**52 comandi slash / 53 con case dedicato**, **124 tool MCP**, **0 gap noti**,
 zero gap `route-without-bus`. `npm run manifest:check` applica l'invariante.
 Verifica corrente: `npm run verify` con venv Python da `requirements.txt`
 esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 604/604, pytest
@@ -44,11 +44,11 @@ esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 604/604, pytest
 
 | Metrica | Valore |
 |---|---:|
-| Route HTTP | 115 |
-| Handler bus | 176 |
+| Route HTTP | 116 |
+| Handler bus | 177 |
 | Comandi slash catalogati | 52 |
 | Comandi slash con case dedicato | 53 |
-| Tool MCP | 123 |
+| Tool MCP | 124 |
 | Gap noti | 0 |
 
 <!-- metrics:end -->
@@ -98,7 +98,7 @@ di [`docs/README.md`](docs/README.md).
 | 109 | Contraddizioni, invecchiamento e drift delle fonti | ✅ | Rilevatore contraddizioni, drift fonte→nota e procedure staleness. |
 | 110 | Ingestione robusta con report di qualità | ✅ | Report conversione, dedupe per hash/simhash e ingesto sandbox. |
 | 111 | Revisione di team e sincronizzazione Git-native | ✅ | Quattro occhi, UI revisioni e changeset→Git con round-trip SHA256. |
-| 112 | Tracing end-to-end e pannello Uso IA | ⬜ | `traceparent`, span bus e dashboard operativa. |
+| 112 | Tracing end-to-end e pannello Uso IA | ✅ | `traceparent`, span bus e dashboard operativa. |
 | 113 | Percorsi E2E, pack e distribuzione al livello dichiarato | ⬜ | E2E ≥12, pack completi e release firmate. |
 
 Le fasi 90–104 corrispondono alle fasi 29–43 del documento di specifica: la
@@ -225,7 +225,7 @@ accettazione verificati e `npm run verify` verde.
 - `recordHumanVerification` blocca ancore orfane/fonti mancanti/range; `setStable` blocca coverage sotto `WIKIFORGE_CITATION_MIN_COVERAGE` e hash mismatch; `applyVerification` scrive i baseline `sha256:` nelle fonti.
 - Route `review.citations`, slash `/verify-citations`, scheda "Citazioni OKF" in Review Studio, `ApiStorage.checkCitations` e `executeVerifyCitationsWorkflow`; verdict LLM opzionale advisory (max 8 ancore).
 - `src/backend/wikiforge/semantics/prov_exporter.py` (`ProvGraphExporter`) e `scripts/export_prov.py`: export PROV-O Turtle/JSON-LD con note, ancore e `verified:` come attività.
-- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 115 route, 176 handler bus, 52 comandi slash (53 con case dedicato), 123 tool MCP, 0 gap.
+- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 116 route, 177 handler bus, 52 comandi slash (53 con case dedicato), 124 tool MCP, 0 gap.
 - Verifica: `npm run verify` verde, `git diff --check` verde.
 
 ## Phase 96 — Sicurezza dei contenuti non fidati e prompt injection 🔄 In progress
@@ -465,7 +465,7 @@ accettazione verificati e `npm run verify` verde.
 **Done:**
 - `scripts/gen_manifest_gaps.mjs` genera `docs/riferimenti/MANIFEST_GAPS.md` da `tests/fixtures/known-command-gaps.json`; totale gap 0, soglia 10 in `gen_command_manifest.mjs`.
 - Case dedicati per i comandi slash richiesti in `src/backend/server/services/knowledgeService.ts`; ruoli aggiornati in `src/shared/auth/capabilities.ts`.
-- Test: `tests/commandManifest.test.ts`, `tests/slashBus.test.ts`; manifest rigenerato (115 route, 176 handler, 52 slash catalogati/53 con case, 123 tool MCP, 0 gap).
+- Test: `tests/commandManifest.test.ts`, `tests/slashBus.test.ts`; manifest rigenerato (116 route, 177 handler, 52 slash catalogati/53 con case, 124 tool MCP, 0 gap).
 
 ## Phase 105 — Audit di veridicità della ROADMAP e riconciliazione stati ✅ Done
 
@@ -599,9 +599,9 @@ accettazione verificati e `npm run verify` verde.
 - `changesetStore.ts` anteprime i conflitti con merge a tre vie (`previewConflicts`) e applica risoluzioni umane verificando assenza di marker, memorizzando `resolutionSha256`, `resolvedBy` e `resolvedAt`; `ChangesetReviewModal` mostra il merged pronto da modificare e invia `resolutions` al comando `changesets.apply`.
 - `reviewModule.ts` e `ReviewQueueModal` completano coda, assegnazioni e notifiche: `reviews.action` accetta `assignee`, normalizza l'attore in `human:<id>`, persiste `assignedTo` e scrive `review.assigned` in `.wiki-forge/review-notifications.jsonl`.
 - `gitSyncModule.ts` espone `git.status` e `git.roundtrip`: il changeset applicato viene committato su branch dedicato, opzionalmente pushato e aperto come PR tramite API GitHub con `GITHUB_TOKEN`, rileggendo ogni file da `HEAD` per verificare l'identità byte-for-byte dello SHA256.
-- `tests/agentServer.test.ts` e `tests/changesets.test.ts` coprono four-eyes, audit, assegnazioni, conflitti UI e round-trip Git; manifest rigenerato: 115 route, 176 handler bus, 123 tool MCP, 0 gap.
+- `tests/agentServer.test.ts` e `tests/changesets.test.ts` coprono four-eyes, audit, assegnazioni, conflitti UI e round-trip Git; manifest rigenerato: 116 route, 177 handler bus, 124 tool MCP, 0 gap.
 
-## Phase 112 — Tracing end-to-end e pannello Uso IA ⬜ Todo
+## Phase 112 — Tracing end-to-end e pannello Uso IA ✅ Done
 
 **Goal:** Ogni richiesta lenta o costosa è spiegabile in un solo posto.
 
@@ -612,6 +612,13 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Deep Research produce ≥5 span collegati; nessun contenuto sensibile nei log.
+
+**Done:**
+- Il client condivide `createTraceparent()` con header `traceparent`; il gateway propaga il contesto, crea `wikiforge.http.request` e restituisce il trace aggiornato; il bus crea `wikiforge.bus.command` con attributi e risultato.
+- Deep Research collega HTTP → bus → `research.deepResearch.plan` → `retrieve` → `synthesize` → `persist`; i tool Python registrano `python.tool` e i client LLM registrano `complete`/`complete_stream`.
+- Il modulo `observabilityModule.ts` espone `observability.usage` (capability `Reader`) con metriche LLM, utilizzo giornaliero e span; il pannello **Uso IA** nel modal script è read-only e il refresh richiama l'endpoint.
+- I log LLM e le chiamate di server sono strutturati via `createLogger`; i log non includono prompt, risposte o contenuti note; `InstrumentedLlmClient` ora registra sempre span anche senza budget attivo.
+- Test: `tests/observability.test.ts` verifica propagazione W3C, ≥5 span collegati e privacy; `tests/docsWikiScope.test.ts` verifica header `traceparent` sul client condiviso; manifest rigenerato: 116 route, 177 handler bus, 124 tool MCP, 0 gap.
 
 ## Phase 113 — Percorsi E2E, pack e distribuzione al livello dichiarato ⬜ Todo
 

@@ -56,7 +56,7 @@ rimasto senza tipi.
 
 ## 3. Cosa contiene la specifica
 
-- **115 operazioni** Node: Vault, Chat, Projects, Changesets, Review Studio,
+- **116 operazioni** Node: Vault, Chat, Projects, Changesets, Review Studio,
   Research Studio, Study Studio, Scheduler F3/F5/F6, KE Workbench, Ingestion,
   Files, Catalogues, Knowledge Graph/Neo4j, Identity, UI access/preferences,
   Templates e Documentazione.
@@ -143,7 +143,7 @@ AgentServer.handleRequest()
        └─ UiModule               3    ui.access, ui.preferences.get/put
 ```
 
-Degli **115 endpoint** del catalogo, tutti sono instradati su **176 handler** del
+Degli **116 endpoint** del catalogo, tutti sono instradati su **177 handler** del
 bus. I contatori storici (95/98/99/101/104/105 endpoint, 90/99 comandi) appartengono
 ai checkpoint precedenti: `docs.openapi` e `docs.swagger` ora sono comandi
 pubblici dispatchati con middleware saltato (`handleDocsRequest()` resta come
@@ -151,7 +151,7 @@ fallback), mentre i tre `graph.sync|validate|rag` passano dal gate B4 come ogni
 ingresso non pubblico e preservano byte-per-byte il proxy FastAPI.
 Il manifest generato (`src/shared/api/generated/commandManifest.generated.ts`,
 [`COMMAND_MANIFEST.md`](../riferimenti/COMMAND_MANIFEST.md)) riporta **52 comandi slash
-catalogati / 53 con case dedicato**, **123 tool MCP** e **0 gap noti non
+catalogati / 53 con case dedicato**, **124 tool MCP** e **0 gap noti non
 bloccanti**, tutti di tipo `slash-without-implementation`: `npm run
 manifest:check` vieta ogni `route-without-bus`.
 
@@ -207,7 +207,7 @@ manifest:check` vieta ogni `route-without-bus`.
 Il frontend non costruisce più URL API a mano:
 
 ```text
-ROUTES ──► src/shared/api/endpoints.ts   EndpointTypes (115 id, assertion compile-time)
+ROUTES ──► src/shared/api/endpoints.ts   EndpointTypes (116 id, assertion compile-time)
        ──► src/frontend/api/client.ts    createApiClient(): un metodo per EndpointId
                                           + call() + stream() (SSE incrementale)
        ──► src/frontend/core/apiBus.ts   apiBus.dispatch()/stream() + eventi UI
@@ -245,8 +245,8 @@ ROUTES ──► src/shared/api/endpoints.ts   EndpointTypes (115 id, assertion 
 | Fase | Stato | Contenuto |
 |---|---|---|
 | 1 — Contratti e browser API | ✅ completata | `ROUTES`, OpenAPI 3.1, Swagger self-hosted, merge FastAPI/MCP |
-| 2 — Bus backend e moduli di dominio | ✅ completata | `MessageBus`, risultati HTTP-neutrali, validazione Ajv, kernel/modules/ports con 20 moduli di dominio, 176 handler su bus e zero `route-without-bus` |
-| 3 — Client unico e bus UI | ✅ completata | `EndpointTypes` (115 id), client generato, `apiBus`, facciate senza `fetch` diretto e senza fallback `FileStorage` |
+| 2 — Bus backend e moduli di dominio | ✅ completata | `MessageBus`, risultati HTTP-neutrali, validazione Ajv, kernel/modules/ports con 20 moduli di dominio, 177 handler su bus e zero `route-without-bus` |
+| 3 — Client unico e bus UI | ✅ completata | `EndpointTypes` (116 id), client generato, `apiBus`, facciate senza `fetch` diretto e senza fallback `FileStorage` |
 | 4 — Documentazione e collaudo | ✅ completata | wiki rigenerata da `docs/`, drift check, `npm run manifest:check` e verifica completa |
 
 I client esistenti continuano a funzionare: endpoint, envelope e metodi pubblici

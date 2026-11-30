@@ -817,13 +817,11 @@ export class LlmClientFactory {
 
     const baseClient = LlmClientFactory.createClient(agentLlmConfig);
     const stateDir = path.resolve(path.dirname(configPath), '..', '.wiki-forge');
-    const client = agentLlmConfig.dailyTokenLimit && agentLlmConfig.dailyTokenLimit > 0
-      ? new InstrumentedLlmClient(baseClient, agentLlmConfig.provider || 'unknown', agentLlmConfig.model || 'unknown', {
-          dailyTokenLimit: agentLlmConfig.dailyTokenLimit || 0,
-          softTokenLimit: agentLlmConfig.softTokenLimit || 0,
-          hardTokenLimit: agentLlmConfig.hardTokenLimit || 0,
-        }, stateDir)
-      : baseClient;
+    const client = new InstrumentedLlmClient(baseClient, agentLlmConfig.provider || 'unknown', agentLlmConfig.model || 'unknown', {
+      dailyTokenLimit: agentLlmConfig.dailyTokenLimit || 0,
+      softTokenLimit: agentLlmConfig.softTokenLimit || 0,
+      hardTokenLimit: agentLlmConfig.hardTokenLimit || 0,
+    }, stateDir);
     return {
       client,
       projectContext,

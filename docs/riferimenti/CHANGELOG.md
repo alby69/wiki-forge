@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Tracing end-to-end, pannello Uso IA e log sicuri (Phase 112) — 2026-11-30
+
+- Il client condiviso genera un header `traceparent` W3C (`00-<32 hex>-<16 hex>-01`) per ogni richiesta, salvo override esplicito.
+- Il gateway propaga il trace, crea `wikiforge.http.request`, propaga il bus e risponde con il `traceparent` aggiornato.
+- Il bus crea `wikiforge.bus.command` con attributi `bus.command`, correlation id, progetto e actor.
+- Deep Research collega HTTP → bus → `research.deepResearch.plan`, `retrieve`, `synthesize`, `persist`; tool Python e LLM creano span dedicati.
+- Nuovo endpoint read-only `GET /api/observability/usage` (`observability.usage`, capability `Reader`) con metriche LLM, utilizzo giornaliero e span filtrabili per `traceId`.
+- Il pannello **Uso IA** nella UI script è read-only, con refresh e visualizzazione dei span; log LLM/server diventano strutturati e privati; il wrapper LLM registra sempre span e metriche.
+- Dashboard Grafana di esempio in `docs/operations/grafana-uso-ia.json`.
+- Verifica: `npm run typecheck`, `node --import tsx --test tests/observability.test.ts tests/docsWikiScope.test.ts`, `npm run manifest`, `npm run roadmap:check`.
+
 ### Revisione di team e sincronizzazione Git-native (Phase 111) — 2026-11-30
 
 - Nuovi comandi `git.status` e `git.roundtrip`: il changeset applicato viene committato, opzionalmente pushato e trasformato in PR tramite API GitHub con `GITHUB_TOKEN`; ogni file letto da `HEAD` deve conservare lo SHA256 del file applicato.

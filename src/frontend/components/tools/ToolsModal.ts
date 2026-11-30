@@ -48,7 +48,10 @@ export class ToolsModal {
             <span style="font-weight: 700; font-size: 16px; color: #64b5f6;">Wiki-Forge Script Control Panel</span>
             <span id="tools-active-project" title="Wiki selezionata nel selettore progetti" style="font-size: 11px; font-family: monospace; background: #2d3748; color: #68d391; padding: 3px 8px; border-radius: 10px;">project: …</span>
           </div>
-          <button id="tools-modal-close" style="background: none; border: none; color: #a0aec0; font-size: 20px; cursor: pointer;">✕</button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button id="tools-usage-btn" title="Metriche AI e trace span recenti (sola lettura)" style="background: #1a202c; color: #90cdf4; border: 1px solid #2d3748; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer;">📊 Uso IA</button>
+            <button id="tools-modal-close" style="background: none; border: none; color: #a0aec0; font-size: 20px; cursor: pointer;">✕</button>
+          </div>
         </div>
 
         <!-- Main Body -->
@@ -79,6 +82,10 @@ export class ToolsModal {
       closeBtn.addEventListener('click', () => this.close());
     }
 
+    this.overlay.querySelector('#tools-usage-btn')?.addEventListener('click', () => {
+      void this.showUsage();
+    });
+
     const consoleHost = this.overlay.querySelector('#tools-log-console-root') as HTMLElement;
     this.logConsole = new LogConsole(consoleHost);
   }
@@ -97,6 +104,80 @@ export class ToolsModal {
   public close(): void {
     this.overlay.style.display = 'none';
     clearHelpContext('tools');
+  }
+
+  private escapeHtml(value: unknown): string {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  private async showUsage(): Promise<void> {
+    const container = this.overlay.querySelector('#tool-form-container');
+    if (!container) return;
+    container.innerHTML = '<div style="color: #a0aec0; font-style: italic;">Caricamento metriche AI…</div>';
+    try {
+      const data = await apiBus.dispatch('observability.usage', { query: { limit: 100 } }, this.getProjectId());
+      const llm = (data.llm ?? {}) as Record<string, unknown>;
+      const daily = (data.daily ?? {}) as Record<string, unknown>;
+      const spans = Array.isArray(data.spans) ? data.spans as Array<Record<string, unknown>> : [];
+      const rows = spans.slice(0, 40).map((span) => {
+        const status = span.status === 'error' ? '#fc8181' : '#68d391';
+        const traceId = this.escapeHtml(span.traceId ?? '');
+        const spanId = this.escapeHtml(span.spanId ?? '');
+        return `<tr>
+          <td style="padding: 5px 8px; border-bottom: 1px solid #2d3748; color: #e2e8f0;">${this.escapeHtml(span.name ?? '')}</td>
+          <td style="padding: 5px 8px; border-bottom: 1px solid #2d3748; font-family: monospace; font-size: 10px; color: #718096;" title="${traceId} / ${spanId}">${traceId.slice(0, 16)}…</td>
+          <td style="padding: 5px 8px; border-bottom: 1px solid #2d3748; font-family: monospace; color: #a0aec0;">${Number(span.durationMs ?? 0)} ms</td>
+          <td style="padding: 5px 8px; border-bottom: 1px solid #2d3748; color: ${status}; font-weight: 700;">${this.escapeHtml(span.status ?? 'ok')}</td>
+        </tr>`;
+      }).join('');
+      container.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <h3 style="margin: 0; font-size: 18px; color: #64b5f6; font-weight: 700;">Uso IA e trace span</h3>
+              <div style="font-size: 12px; color: #718096; margin-top: 4px;">Provider: ${this.escapeHtml(data.provider ?? 'local')} · ${this.escapeHtml(daily.date ?? 'oggi')}</div>
+            </div>
+            <button id="tools-usage-refresh" style="background: #3182ce; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer;">Aggiorna</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;">
+            ${[
+              ['Token oggi', Number(daily.tokens ?? 0)],
+              ['Chiamate', Number(llm.calls ?? 0)],
+              ['Token totali', Number(llm.tokens ?? 0)],
+              ['Errori', Number(llm.errors ?? 0)],
+            ].map(([label, value]) => `<div style="background: #121316; border: 1px solid #2d3748; border-radius: 6px; padding: 10px;">
+              <div style="font-size: 11px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px;">${label}</div>
+              <div style="font-size: 20px; font-weight: 700; color: #e2e8f0; margin-top: 4px;">${value}</div>
+            </div>`).join('')}
+          </div>
+          <div>
+            <div style="font-size: 12px; color: #a0aec0; margin-bottom: 6px;">Span recenti (${spans.length})</div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+              <thead><tr style="text-align: left; color: #718096;">
+                <th style="padding: 5px 8px; border-bottom: 1px solid #4a5568;">Span</th>
+                <th style="padding: 5px 8px; border-bottom: 1px solid #4a5568;">Trace</th>
+                <th style="padding: 5px 8px; border-bottom: 1px solid #4a5568;">Durata</th>
+                <th style="padding: 5px 8px; border-bottom: 1px solid #4a5568;">Stato</th>
+              </tr></thead>
+              <tbody>${rows || '<tr><td colspan="4" style="padding: 12px; color: #718096; font-style: italic;">Nessuno span registrato.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      container.querySelector('#tools-usage-refresh')?.addEventListener('click', () => {
+        void this.showUsage();
+      });
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      container.innerHTML = `<div style="font-size: 12px; color: #feb2b2; background: #742a2a; border: 1px solid #9b2c2c; border-radius: 4px; padding: 10px;">
+        <strong>Impossibile caricare le metriche AI</strong>
+        <div style="font-family: monospace; font-size: 11px; margin-top: 4px;">${this.escapeHtml(detail)}</div>
+      </div>`;
+    }
   }
 
   /** The active project is read on every action, not cached on open. */

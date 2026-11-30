@@ -826,6 +826,18 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "hasBusHandler": true
     },
     {
+      "id": "observability.usage",
+      "method": "GET",
+      "path": "/api/observability/usage",
+      "command": "observability.usage",
+      "tags": [
+        "Observability"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
       "id": "schedule.status",
       "method": "GET",
       "path": "/api/ke/schedule",
@@ -1530,6 +1542,7 @@ export const COMMAND_MANIFEST: CommandManifest = {
     "ingest.queue.process",
     "ke.useCases.execute",
     "ke.useCases.list",
+    "observability.usage",
     "projects.archive",
     "projects.clone",
     "projects.config.get",
@@ -4846,6 +4859,50 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
+    },
+    {
+      "name": "wf_observability_usage",
+      "operationId": "observability.usage",
+      "description": "Get read-only AI usage counters and recent trace spans · GET /api/observability/usage",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {
+              "traceId": {
+                "type": "string",
+                "description": "Filter spans by W3C trace id"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "1–500, default 100"
+              }
+            },
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": false,
       "legacy": false,
       "profiles": [
         "admin"

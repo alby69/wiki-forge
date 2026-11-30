@@ -42,6 +42,7 @@ Dalle basi all'implementazione. Ogni documento rimane leggibile in autonomia.
 | 22 | [Changelog](riferimenti/CHANGELOG.md) | Storico delle release. |
 | 23 | [Roadmap](../ROADMAP.md) | Stato completato e piano dei miglioramenti aperti. |
 | 24 | [Metadati repository](riferimenti/REPO_METADATA.md) | Proposta di descrizione e topic GitHub. |
+| 25 | [Uso IA e tracing](operations/USO_IA.md) | Trace W3C, pannello Uso IA, log privacy-safe e dashboard Grafana. |
 
 ## Struttura delle cartelle
 
@@ -52,6 +53,7 @@ Dalle basi all'implementazione. Ogni documento rimane leggibile in autonomia.
 | [`standard/`](standard/) | OKF, schema, pattern LLM Wiki, self-wiki. |
 | [`architettura/`](architettura/) | Architettura di sistema, API, grafo, editor. |
 | [`riferimenti/`](riferimenti/) | Cataloghi generati, changelog, fonti, metriche e mockup. |
+| [`operations/`](operations/) | Tracing, uso IA e dashboard Grafana di esempio. |
 | [`help/`](help/) | 19 topic della guida in-app, serviti da `GET /api/help`. |
 
 `riferimenti/METRICS.md` è rigenerato da `wiki_stats.py` tramite `npm test`; è

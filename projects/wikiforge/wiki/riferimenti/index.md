@@ -29,6 +29,7 @@
 * [Stati e livelli di fiducia (OKF)](help-stati-okf.md) — Argomenti: stato, trust, fiducia, okf, verified, human-reviewed, machine-confirmed, unverified, verify, verifica, stale, review, revisione, snapshot, diff
 * [Studio, quiz e sintesi](help-studio-sintesi.md) — Argomenti: studio, study, quiz, mindmap, mappa, sintesi, consult, approfondimento, riassunto, audio, capitolo, tesi
 * [Study Studio](help-study-studio.md) — Argomenti: study, studio, studio-studio, guida di studio, study-guide, quiz, autovalutazione, mindmap, mappa concettuale, audio, audio-overview, podcast, note…
+* [Uso IA e tracing operativo](uso-ia.md) — Wiki-Forge propaga un contesto W3C traceparent dalla UI fino a HTTP, bus,
 * [Viste: File, Editor, Scratchpad, Graph, Split](help-viste-grafo.md) — Argomenti: viste, vista, file, editor, scratchpad, graph, grafo, split, affiancata, visualizzazione, nodi, spazio
 * [Wiki di wiki-forge](help-wiki-di-wiki-forge.md) — Argomenti: wiki, docs, documentazione, architettura, consult, projectid, self-documentation, sintesi
 
