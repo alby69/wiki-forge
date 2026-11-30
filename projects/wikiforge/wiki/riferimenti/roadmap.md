@@ -112,7 +112,7 @@ di [`docs/README.md`](docs-readme.md).
 | 107 | Isolamento, supply chain dei modelli e air-gapped verificato | ✅ | Threat model STRIDE, sandbox bwrap, SHA-256 GGUF, 40 payload e job air-gapped. |
 | 108 | Valutazione end-to-end: risposte, tool e regressioni nel tempo | ✅ | Suite answers/tools, ratchet deterministico e trend. |
 | 109 | Contraddizioni, invecchiamento e drift delle fonti | ✅ | Rilevatore contraddizioni, drift fonte→nota e procedure staleness. |
-| 110 | Ingestione robusta con report di qualità | ⬜ | Report conversione, dedupe e ingesto sandbox. |
+| 110 | Ingestione robusta con report di qualità | ✅ | Report conversione, dedupe per hash/simhash e ingesto sandbox. |
 | 111 | Revisione di team e sincronizzazione Git-native | ⬜ | Quattro occhi, UI revisioni e changeset→Git. |
 | 112 | Tracing end-to-end e pannello Uso IA | ⬜ | `traceparent`, span bus e dashboard operativa. |
 | 113 | Percorsi E2E, pack e distribuzione al livello dichiarato | ⬜ | E2E ≥12, pack completi e release firmate. |
@@ -580,7 +580,7 @@ accettazione verificati e `npm run verify` verde.
 - `ke.weekly-staleness` e il job schedulato `weekly-staleness-drift` (`auto_apply = false`) completano il ciclo settimanale; Health Score espone `contradictions`, `source_drift_notes` e `needs_review_notes` e blocca L4 finché restano aperture.
 - `tests/python/test_staleness_drift.py` verifica 5 contraddizioni seminate e il drift di fonte; `tests/findingChangeset.test.ts` verifica la proposta `needs_review` senza scrittura diretta.
 
-## Phase 110 — Ingestione robusta con report di qualità ⬜ Todo
+## Phase 110 — Ingestione robusta con report di qualità ✅ Done
 
 **Goal:** Nessun errore silenzioso all'ingresso della conoscenza.
 
@@ -591,6 +591,12 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - 20 documenti eterogenei: ogni perdita nota produce un avviso; re-ingest non crea duplicati.
+
+**Done:**
+- `quality_report.py` ispeziona ogni conversione e scrive `.wiki-forge/health/ingestion/latest.json` con pagine vuote, tabelle/immagini perse, encoding, lingua, metadati e flag rischio; `conv2md.py` stampa un avviso per ogni perdita.
+- `ingest_queue.py` deduplica per SHA-256 e simhash (distanza ≤3), conserva i file `raw/` immutabili e marca i duplicati senza nuove conversioni.
+- `ingestionModule.ts` usa `spawnManaged`, rimuove il flag `--cot` inesistente e applica il sandbox bubblewrap in modalità air-gapped; Health Score espone `ingestion_warnings`, `ingestion_losses`, `ingestion_duplicates` e blocca L4 finché restano perdite.
+- `tests/python/test_ingestion_quality.py` verifica 20 documenti eterogenei, un avviso per ogni perdita e il re-ingest senza duplicati.
 
 ## Phase 111 — Revisione di team e sincronizzazione Git-native ⬜ Todo
 

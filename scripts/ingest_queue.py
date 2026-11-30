@@ -11,9 +11,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import re
 import sqlite3
 import sys
-import time
+from collections import Counter
 from pathlib import Path
 
 
@@ -21,7 +23,18 @@ DB_DIR = Path(".wiki-forge")
 DB_PATH = DB_DIR / "ingest_queue.db"
 
 
-def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
+TEXT_EXTS = {".md", ".markdown", ".txt", ".text"}
+
+
+def default_db_path() -> Path:
+    override = os.environ.get("WIKIFORGE_PYTHON_STATE_ROOT")
+    if override:
+        return Path(override) / "ingest_queue.db"
+    return DB_PATH
+
+
+def init_db(db_path: Path | None = None) -> sqlite3.Connection:
+    db_path = db_path or default_db_path()
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
@@ -39,6 +52,13 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(queue_items)")}
+        if "content_sha256" not in columns:
+            conn.execute("ALTER TABLE queue_items ADD COLUMN content_sha256 TEXT")
+        if "simhash" not in columns:
+            conn.execute("ALTER TABLE queue_items ADD COLUMN simhash TEXT")
+        if "near_duplicate_of" not in columns:
+            conn.execute("ALTER TABLE queue_items ADD COLUMN near_duplicate_of TEXT")
     return conn
 
 
@@ -50,31 +70,92 @@ def compute_sha256(path: Path) -> str:
     return hasher.hexdigest()
 
 
+def compute_simhash(text: str) -> int:
+    tokens = re.findall(r"\w+", text.lower())
+    counts = Counter(tokens)
+    bits = [0] * 64
+    for token, count in counts.items():
+        digest = int.from_bytes(hashlib.sha256(token.encode("utf-8")).digest()[:8], "big")
+        for index in range(64):
+            bits[index] += count if (digest >> index) & 1 else -count
+    value = 0
+    for index, weight in enumerate(bits):
+        if weight > 0:
+            value |= 1 << index
+    return value
+
+
+def hamming_distance(left: int, right: int) -> int:
+    return (left ^ right).bit_count()
+
+
+def encode_simhash(value: int | None) -> str | None:
+    return None if value is None else format(value, "016x")
+
+
+def decode_simhash(value: object) -> int | None:
+    if value is None:
+        return None
+    text = str(value)
+    try:
+        return int(text, 16) if len(text) == 16 and all(char in "0123456789abcdef" for char in text) else int(text)
+    except ValueError:
+        return None
+
+
+def extract_text(file_path: Path) -> str:
+    if file_path.suffix.lower() not in TEXT_EXTS or not file_path.is_file():
+        return ""
+    return file_path.read_text(encoding="utf-8", errors="ignore")
+
+
 def enqueue_file(file_path: Path, conn: sqlite3.Connection | None = None) -> dict:
     if conn is None:
         conn = init_db()
 
     file_str = str(file_path.resolve())
     sha = compute_sha256(file_path) if file_path.exists() else ""
+    text = extract_text(file_path)
+    simhash = compute_simhash(text) if len(text) >= 200 else None
+
+    existing_row = conn.execute("SELECT * FROM queue_items WHERE file_path = ?", (file_str,)).fetchone()
+    if existing_row and existing_row["sha256_hash"] == sha and existing_row["status"] in {"completed", "pending", "processing", "duplicate"}:
+        return dict(existing_row)
 
     with conn:
-        cursor = conn.execute("SELECT * FROM queue_items WHERE file_path = ?", (file_str,))
-        existing = cursor.fetchone()
-        if existing:
-            if existing["sha256_hash"] == sha and existing["status"] == "completed":
-                return dict(existing)
+        if existing_row:
             conn.execute(
-                "UPDATE queue_items SET status = 'pending', attempts = 0, sha256_hash = ?, error_message = NULL, updated_at = CURRENT_TIMESTAMP WHERE file_path = ?",
-                (sha, file_str),
+                "UPDATE queue_items SET status = 'pending', attempts = 0, sha256_hash = ?, content_sha256 = ?, simhash = ?, near_duplicate_of = NULL, error_message = NULL, updated_at = CURRENT_TIMESTAMP WHERE file_path = ?",
+                (sha, sha, encode_simhash(simhash), file_str),
             )
         else:
             conn.execute(
-                "INSERT INTO queue_items (file_path, sha256_hash) VALUES (?, ?)",
-                (file_str, sha),
+                "INSERT INTO queue_items (file_path, sha256_hash, content_sha256, simhash) VALUES (?, ?, ?, ?)",
+                (file_str, sha, sha, encode_simhash(simhash)),
             )
 
-    cursor = conn.execute("SELECT * FROM queue_items WHERE file_path = ?", (file_str,))
-    return dict(cursor.fetchone())
+    duplicate_of = ""
+    candidates = conn.execute(
+        "SELECT file_path, sha256_hash, simhash FROM queue_items WHERE file_path != ? AND (sha256_hash = ? OR simhash IS NOT NULL)",
+        (file_str, sha),
+    ).fetchall()
+    for candidate in candidates:
+        if sha and candidate["sha256_hash"] == sha:
+            duplicate_of = candidate["file_path"]
+            break
+        candidate_simhash = decode_simhash(candidate["simhash"])
+        if simhash is not None and candidate_simhash is not None:
+            if hamming_distance(simhash, candidate_simhash) <= 3:
+                duplicate_of = candidate["file_path"]
+                break
+    if duplicate_of:
+        with conn:
+            conn.execute(
+                "UPDATE queue_items SET status = 'duplicate', near_duplicate_of = ?, updated_at = CURRENT_TIMESTAMP WHERE file_path = ?",
+                (duplicate_of, file_str),
+            )
+
+    return dict(conn.execute("SELECT * FROM queue_items WHERE file_path = ?", (file_str,)).fetchone())
 
 
 def get_queue_items(conn: sqlite3.Connection | None = None) -> list[dict]:
@@ -105,7 +186,7 @@ def reset_failed(conn: sqlite3.Connection | None = None) -> int:
         conn = init_db()
     with conn:
         cursor = conn.execute(
-            "UPDATE queue_items SET status = 'pending', attempts = 0, error_message = NULL WHERE status = 'failed' OR attempts < max_attempts"
+            "UPDATE queue_items SET status = 'pending', attempts = 0, error_message = NULL, near_duplicate_of = NULL WHERE status IN ('failed', 'pending') AND attempts < max_attempts"
         )
         return cursor.rowcount
 

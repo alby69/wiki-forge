@@ -7,8 +7,10 @@ Tests standalone CLI execution of Python scripts in scripts/ with --json flag.
 import unittest
 import subprocess
 import json
+import os
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -25,7 +27,8 @@ class TestStandaloneScripts(unittest.TestCase):
             test_file = Path(tmp_dir) / "test.txt"
             test_file.write_text("Hello world", encoding="utf-8")
             out_dir = Path(tmp_dir) / "out"
-            code, out, err = self.run_script("conv2md.py", ["--json", "--input", tmp_dir, "--output", str(out_dir)])
+            with patch.dict(os.environ, {"WIKIFORGE_PYTHON_STATE_ROOT": str(Path(tmp_dir) / "state")}):
+                code, out, err = self.run_script("conv2md.py", ["--json", "--input", tmp_dir, "--output", str(out_dir)])
             self.assertEqual(code, 0, f"conv2md failed with stderr: {err}")
             data = json.loads(out)
             self.assertEqual(data.get("status"), "success")
