@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ["20", "22"]
+        node-version: ["22"]
         python-version: ["3.11", "3.12"]
     steps:
       - name: Checkout
