@@ -12,6 +12,9 @@ import { ROUTES } from '@shared/api/contracts';
 import type { EndpointId } from '@shared/api/contracts';
 import { MCP_TOOL_DESCRIPTORS } from '@shared/mcp/tools';
 import type { McpToolDescriptor } from '@shared/mcp/tools';
+import { isMcpProfile } from '@shared/mcp/profiles';
+import type { McpProfile } from '@shared/mcp/profiles';
+import { loadMcpProfile } from './config';
 
 export interface McpAdapterOptions {
   baseUrl: string;
@@ -25,6 +28,7 @@ export interface McpConfig {
   readonly http: boolean;
   readonly port: number;
   readonly host: string;
+  readonly profile: McpProfile;
 }
 
 export function parseMcpConfig(
@@ -37,6 +41,7 @@ export function parseMcpConfig(
   let http = false;
   let port: string | undefined;
   let host: string | undefined;
+  let profile: string | undefined;
 
   for (let index = 0; index < argv.length; index += 1) {
     const raw = argv[index];
@@ -58,6 +63,7 @@ export function parseMcpConfig(
     else if (flag === '--token') token = value();
     else if (flag === '--port') port = value();
     else if (flag === '--host') host = value();
+    else if (flag === '--profile') profile = value();
     else throw new Error(`Unknown MCP option: ${flag}`);
   }
 
@@ -76,6 +82,11 @@ export function parseMcpConfig(
     http,
     port: parsedPort,
     host: host ?? '0.0.0.0',
+    profile: (() => {
+      if (profile === undefined) return loadMcpProfile(process.cwd(), env);
+      if (!isMcpProfile(profile)) throw new Error(`Invalid MCP profile: ${profile}`);
+      return profile;
+    })(),
   };
 }
 
@@ -329,19 +340,45 @@ function registerTool(
   );
 }
 
-export function createMcpServer(options: McpAdapterOptions): McpServer {
+async function loadAllowedOperations(options: McpAdapterOptions): Promise<ReadonlySet<string> | null> {
+  const client = createApiClient({
+    baseUrl: options.baseUrl,
+    getProjectId: () => options.projectId,
+    getToken: () => options.token,
+    getBearerToken: () => options.bearerToken,
+  });
+  try {
+    const response = await client.call('ui.access', {}) as {
+      success?: boolean;
+      access?: { operations?: unknown };
+    };
+    const operations = response?.access?.operations;
+    if (!Array.isArray(operations)) return null;
+    return new Set(operations.filter((operation): operation is string => typeof operation === 'string'));
+  } catch {
+    return null;
+  }
+}
+
+export async function createMcpServer(
+  options: McpAdapterOptions,
+  profile: McpProfile = 'core',
+): Promise<McpServer> {
   const server = new McpServer({
     name: 'wiki-forge',
     version: '4.1.0',
   });
+  const allowedOperations = await loadAllowedOperations(options);
   for (const descriptor of MCP_TOOL_DESCRIPTORS) {
+    if (!descriptor.profiles.includes(profile)) continue;
+    if (allowedOperations === null || !allowedOperations.has(descriptor.operationId)) continue;
     registerTool(server, descriptor, options);
   }
   return server;
 }
 
-export async function runMcpStdio(options: McpAdapterOptions): Promise<void> {
-  const server = createMcpServer(options);
+export async function runMcpStdio(options: McpAdapterOptions, profile: McpProfile = 'core'): Promise<void> {
+  const server = await createMcpServer(options, profile);
   await server.connect(new StdioServerTransport());
 }
 
@@ -357,6 +394,7 @@ export async function runMcpHttp(
   options: McpAdapterOptions,
   port: number,
   host = '0.0.0.0',
+  profile: McpProfile = 'core',
 ): Promise<void> {
   const sessions = new Map<string, { server: McpServer; transport: StreamableHTTPServerTransport }>();
   const httpServer = createServer(async (req, res) => {
@@ -377,7 +415,7 @@ export async function runMcpHttp(
       }
 
       if (!sessionId && body && isInitializeRequest(body)) {
-        const server = createMcpServer(options);
+        const server = await createMcpServer(options, profile);
         let transport!: StreamableHTTPServerTransport;
         transport = new StreamableHTTPServerTransport({
           sessionIdGenerator: () => randomUUID(),

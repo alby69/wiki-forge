@@ -1,4 +1,6 @@
 import type { ApiRoute, JsonSchema } from '@shared/api/contracts';
+import { ensureMcpToolDescription, profilesForTool } from './profiles';
+import type { McpProfile } from './profiles';
 
 export interface McpToolDescriptor {
   readonly name: string;
@@ -7,10 +9,17 @@ export interface McpToolDescriptor {
   readonly inputSchema: JsonSchema;
   readonly mutating: boolean;
   readonly legacy: boolean;
+  readonly profiles: readonly McpProfile[];
 }
+
+type McpToolSeed = Omit<McpToolDescriptor, 'profiles'>;
 
 export function mcpToolNameForRoute(routeId: string): string {
   return `wf_${routeId.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '')}`;
+}
+
+export function mcpToolDescriptionForRoute(route: ApiRoute): string {
+  return ensureMcpToolDescription(`${route.summary} · ${route.method} ${route.path}`);
 }
 
 function objectSchema(properties: Record<string, JsonSchema> = {}, required: string[] = []): JsonSchema {
@@ -61,7 +70,7 @@ export function mcpInputSchemaForRoute(route: ApiRoute): JsonSchema {
   });
 }
 
-export const LEGACY_MCP_TOOLS: readonly McpToolDescriptor[] = [
+const LEGACY_MCP_TOOL_SEEDS: readonly McpToolSeed[] = [
   {
     name: 'search_wiki',
     operationId: 'wiki.notes.list',
@@ -134,3 +143,9 @@ export const LEGACY_MCP_TOOLS: readonly McpToolDescriptor[] = [
     legacy: true,
   },
 ];
+
+export const LEGACY_MCP_TOOLS: readonly McpToolDescriptor[] = LEGACY_MCP_TOOL_SEEDS.map((tool) => ({
+  ...tool,
+  description: ensureMcpToolDescription(tool.description),
+  profiles: profilesForTool(tool),
+}));

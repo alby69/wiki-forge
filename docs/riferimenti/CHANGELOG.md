@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Profili di tool MCP e superficie minima (Phase 106) — 2026-11-30
+
+- Nuovo `src/shared/mcp/profiles.ts`: profili `core`, `research`, `study`, `review`, `automation`, `admin`, classificazione deterministica, stima token e lint delle descrizioni; la classificazione è la sorgente condivisa usata anche dal generatore del manifest.
+- `COMMAND_MANIFEST.md` generato espone i profili per tool; profilo `core` limitato a 15 tool non mutanti e 1.682 token stimati, con gate in `manifest:check`.
+- `[mcp].profile = "core"` aggiunto alle configurazioni; `wf mcp --profile` e `WIKI_FORGE_MCP_PROFILE` consentono l'override.
+- `createMcpServer()` filtra `tools/list` per profilo e operazioni RBAC da `ui.access`, con comportamento fail-closed se il backend non è raggiungibile.
+- Test: `tests/mcpProfiles.test.ts`, aggiornamento `tests/mcp.test.ts` e `tests/python/test_config_schema.py`.
+- Verifica: `npm run manifest:check`, `npm run typecheck`, `npm run verify` verdi.
+
 ### Audit di veridicità della ROADMAP (Phase 105) — 2026-11-30
 
 - Nuovo `docs/riferimenti/ROADMAP_AUDIT.md`: tabella `fase | deliverable | prova | esito` per le fasi 90–104, con residui espliciti e prove nei file/test.

@@ -127,3 +127,6 @@ tls = false
 default = "neo4j"
 tesi = "tesi"
 wikiforge = "wikiforge"
+
+[mcp]
+profile = "core"

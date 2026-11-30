@@ -344,7 +344,8 @@ function buildProgram(): Command {
     .option('--http', 'usa Streamable HTTP invece di stdio')
     .option('--port <n>', 'porta HTTP', '8080')
     .option('--host <host>', 'host HTTP', '0.0.0.0')
-    .action(async (options: { http?: boolean; port: string; host: string }) => {
+    .option('--profile <profile>', 'profilo tool MCP (core, research, study, review, automation, admin)')
+    .action(async (options: { http?: boolean; port: string; host: string; profile?: string }) => {
       const globals = program.opts<GlobalOptions>();
       const args = [
         '--base-url', globals.baseUrl ?? process.env.WIKI_FORGE_API_URL ?? 'http://127.0.0.1:3001',
@@ -353,6 +354,7 @@ function buildProgram(): Command {
       if (globals.token) args.push('--token', globals.token);
       if (options.http) args.push('--http');
       args.push('--port', options.port, '--host', options.host);
+      if (options.profile) args.push('--profile', options.profile);
       const childEnv: NodeJS.ProcessEnv = {
         PATH: process.env.PATH ?? '',
         HOME: process.env.HOME ?? '',

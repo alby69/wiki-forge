@@ -38,11 +38,23 @@ const NOTES = [
   },
 ];
 
+interface WithMcpOptions {
+  profile?: string;
+  operations?: readonly string[];
+}
+
 async function withMcp(
   handler: (client: Client) => Promise<void>,
   respond?: (reqUrl: string, res: ServerResponse, req: IncomingMessage) => void,
+  options: WithMcpOptions = {},
 ): Promise<void> {
+  const operations = options.operations ?? COMMAND_MANIFEST.mcpTools.map((tool) => tool.operationId);
   const server = createServer((req, res) => {
+    if (req.url === '/api/ui/access') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true, access: { operations } }));
+      return;
+    }
     if (respond) {
       respond(req.url ?? '', res, req);
       return;
@@ -66,6 +78,7 @@ async function withMcp(
       '--base-url', `http://127.0.0.1:${address.port}`,
       '--project', 'demo',
       '--token', 'tok',
+      '--profile', options.profile ?? 'core',
     ],
     cwd: process.cwd(),
     env: { ...process.env } as Record<string, string>,
@@ -90,14 +103,19 @@ function parseContent(result: any): any {
 }
 
 describe('MCP adapter — Fase 4 del piano di disaccoppiamento', () => {
-  it('deriva tools/list dal manifest e conserva gli alias legacy', async () => {
+  it('espone di default solo il profilo core, con alias legacy inclusi', async () => {
     await withMcp(async (client) => {
       const { tools } = await client.listTools();
       const names = tools.map((tool) => tool.name);
-      assert.equal(names.length, COMMAND_MANIFEST.mcpTools.length);
-      for (const descriptor of COMMAND_MANIFEST.mcpTools) {
+      const expected = COMMAND_MANIFEST.mcpTools.filter((tool) => tool.profiles.includes('core'));
+      assert.equal(names.length, expected.length);
+      assert.ok(expected.length <= 15);
+      for (const descriptor of expected) {
         assert.ok(names.includes(descriptor.name), `${descriptor.name} mancante`);
+        assert.equal(descriptor.mutating, false);
       }
+      assert.ok(names.includes('search_wiki'));
+      assert.ok(!names.includes('wf_wiki_delete'));
     });
   });
 
@@ -159,6 +177,22 @@ describe('MCP adapter — Fase 4 del piano di disaccoppiamento', () => {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: true }));
       },
+      { profile: 'admin' },
+    );
+  });
+
+  it('nasconde i tool non consentiti dal profilo RBAC', async () => {
+    await withMcp(
+      async (client) => {
+        const { tools } = await client.listTools();
+        const names = tools.map((tool) => tool.name);
+        assert.ok(names.includes('wf_wiki_notes_list'));
+        assert.ok(!names.includes('wf_wiki_delete'));
+        const result = await client.callTool({ name: 'wf_wiki_delete', arguments: {} });
+        assert.equal(result.isError, true);
+      },
+      undefined,
+      { profile: 'core', operations: ['wiki.notes.list', 'ui.access'] },
     );
   });
 });

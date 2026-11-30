@@ -26,6 +26,7 @@ sources:
 - Comandi slash catalogati: **52**
 - Comandi slash con case dedicato: **53**
 - Tool MCP: **120**
+- Profili MCP: `core` (15) · `research` (16) · `study` (15) · `review` (17) · `automation` (26) · `admin` (46)
 - Gap noti: **0**
 
 ## Route HTTP
@@ -204,128 +205,128 @@ sources:
 
 ## Tool MCP
 
-| Tool | OperationId | Mutante | Legacy |
-|---|---|---|---|
-| `wf_docs_openapi` | `docs.openapi` | no | no |
-| `wf_docs_swagger` | `docs.swagger` | no | no |
-| `wf_auth_me` | `auth.me` | no | no |
-| `wf_auth_login` | `auth.login` | sì | no |
-| `wf_users_list` | `users.list` | no | no |
-| `wf_users_create` | `users.create` | sì | no |
-| `wf_users_update` | `users.update` | sì | no |
-| `wf_users_delete` | `users.delete` | sì | no |
-| `wf_ui_access` | `ui.access` | no | no |
-| `wf_ui_preferences_get` | `ui.preferences.get` | no | no |
-| `wf_ui_preferences_put` | `ui.preferences.put` | sì | no |
-| `wf_graph_sync` | `graph.sync` | sì | no |
-| `wf_graph_validate` | `graph.validate` | sì | no |
-| `wf_graph_rag` | `graph.rag` | sì | no |
-| `wf_graph_clusters` | `graph.clusters` | no | no |
-| `wf_graph_insights` | `graph.insights` | no | no |
-| `wf_graph_cypher` | `graph.cypher` | sì | no |
-| `wf_graph_sync_neo4j` | `graph.sync.neo4j` | sì | no |
-| `wf_graph_status` | `graph.status` | no | no |
-| `wf_graph_events` | `graph.events` | no | no |
-| `wf_graph_reconcile` | `graph.reconcile` | sì | no |
-| `wf_skills_list` | `skills.list` | no | no |
-| `wf_help_list` | `help.list` | no | no |
-| `wf_help_get` | `help.get` | no | no |
-| `wf_scripts_list` | `scripts.list` | no | no |
-| `wf_scripts_registry` | `scripts.registry` | no | no |
-| `wf_scripts_schedule` | `scripts.schedule` | sì | no |
-| `wf_scripts_unschedule` | `scripts.unschedule` | sì | no |
-| `wf_scripts_execute` | `scripts.execute` | sì | no |
-| `wf_ke_useCases_list` | `ke.useCases.list` | no | no |
-| `wf_ke_useCases_execute` | `ke.useCases.execute` | sì | no |
-| `wf_reviews_list` | `reviews.list` | no | no |
-| `wf_reviews_add` | `reviews.add` | sì | no |
-| `wf_reviews_action` | `reviews.action` | sì | no |
-| `wf_ingest_queue_list` | `ingest.queue.list` | no | no |
-| `wf_ingest_queue_add` | `ingest.queue.add` | sì | no |
-| `wf_ingest_queue_process` | `ingest.queue.process` | sì | no |
-| `wf_projects_list` | `projects.list` | no | no |
-| `wf_projects_create` | `projects.create` | sì | no |
-| `wf_projects_import` | `projects.import` | sì | no |
-| `wf_projects_clone` | `projects.clone` | sì | no |
-| `wf_projects_archive` | `projects.archive` | sì | no |
-| `wf_projects_restore` | `projects.restore` | sì | no |
-| `wf_projects_export` | `projects.export` | no | no |
-| `wf_projects_exportMarkdownZip` | `projects.exportMarkdownZip` | no | no |
-| `wf_projects_stats` | `projects.stats` | no | no |
-| `wf_projects_config_get` | `projects.config.get` | no | no |
-| `wf_projects_config_put` | `projects.config.put` | sì | no |
-| `wf_projects_gguf_list` | `projects.gguf.list` | no | no |
-| `wf_projects_gguf_uploadStart` | `projects.gguf.uploadStart` | sì | no |
-| `wf_projects_gguf_uploadChunk` | `projects.gguf.uploadChunk` | sì | no |
-| `wf_projects_gguf_uploadFinalize` | `projects.gguf.uploadFinalize` | sì | no |
-| `wf_projects_gguf_activate` | `projects.gguf.activate` | sì | no |
-| `wf_projects_gguf_deactivate` | `projects.gguf.deactivate` | sì | no |
-| `wf_projects_rename` | `projects.rename` | sì | no |
-| `wf_projects_delete` | `projects.delete` | sì | no |
-| `wf_changesets_list` | `changesets.list` | no | no |
-| `wf_changesets_stage` | `changesets.stage` | sì | no |
-| `wf_changesets_get` | `changesets.get` | no | no |
-| `wf_changesets_apply` | `changesets.apply` | sì | no |
-| `wf_changesets_reject` | `changesets.reject` | sì | no |
-| `wf_schedule_status` | `schedule.status` | no | no |
-| `wf_schedule_events` | `schedule.events` | no | no |
-| `wf_schedule_runs` | `schedule.runs` | no | no |
-| `wf_schedule_run` | `schedule.run` | sì | no |
-| `wf_schedule_cancel` | `schedule.cancel` | sì | no |
-| `wf_schedule_patch` | `schedule.patch` | sì | no |
-| `wf_schedule_decisions` | `schedule.decisions` | no | no |
-| `wf_schedule_approvals` | `schedule.approvals` | no | no |
-| `wf_schedule_trigger` | `schedule.trigger` | sì | no |
-| `wf_schedule_approvalDecision` | `schedule.approvalDecision` | sì | no |
-| `wf_files_download` | `files.download` | no | no |
-| `wf_review_meta` | `review.meta` | no | no |
-| `wf_review_verify` | `review.verify` | sì | no |
-| `wf_review_citations` | `review.citations` | sì | no |
-| `wf_review_digest` | `review.digest` | no | no |
-| `wf_review_critique` | `review.critique` | sì | no |
-| `wf_review_snapshots` | `review.snapshots` | no | no |
-| `wf_review_diff` | `review.diff` | no | no |
-| `wf_review_restore` | `review.restore` | sì | no |
-| `wf_research_search` | `research.search` | no | no |
-| `wf_research_backlinks` | `research.backlinks` | no | no |
-| `wf_research_related` | `research.related` | no | no |
-| `wf_research_trace` | `research.trace` | no | no |
-| `wf_research_consult` | `research.consult` | sì | no |
-| `wf_research_promoteAnswer` | `research.promoteAnswer` | sì | no |
-| `wf_research_deepResearch` | `research.deepResearch` | sì | no |
-| `wf_study_guide` | `study.guide` | sì | no |
-| `wf_study_quiz` | `study.quiz` | sì | no |
-| `wf_study_mindmap` | `study.mindmap` | sì | no |
-| `wf_study_audioOverview` | `study.audioOverview` | sì | no |
-| `wf_study_note` | `study.note` | sì | no |
-| `wf_study_promoteNote` | `study.promoteNote` | sì | no |
-| `wf_study_thesisChapter` | `study.thesisChapter` | sì | no |
-| `wf_wiki_notes_list` | `wiki.notes.list` | no | no |
-| `wf_templates_list` | `templates.list` | no | no |
-| `wf_wiki_folders_list` | `wiki.folders.list` | no | no |
-| `wf_wiki_scratchpad_list` | `wiki.scratchpad.list` | no | no |
-| `wf_wiki_scratchpad_delete` | `wiki.scratchpad.delete` | sì | no |
-| `wf_wiki_note_save` | `wiki.note.save` | sì | no |
-| `wf_wiki_note_applyEdit` | `wiki.note.applyEdit` | sì | no |
-| `wf_wiki_note_attach` | `wiki.note.attach` | sì | no |
-| `wf_chat_send` | `chat.send` | sì | no |
-| `wf_wiki_folder_create` | `wiki.folder.create` | sì | no |
-| `wf_wiki_file_create` | `wiki.file.create` | sì | no |
-| `wf_wiki_rename` | `wiki.rename` | sì | no |
-| `wf_wiki_move` | `wiki.move` | sì | no |
-| `wf_wiki_delete` | `wiki.delete` | sì | no |
-| `wf_wiki_trash_list` | `wiki.trash.list` | no | no |
-| `wf_wiki_trash_restore` | `wiki.trash.restore` | sì | no |
-| `wf_wiki_upload` | `wiki.upload` | sì | no |
-| `wf_wiki_ingest` | `wiki.ingest` | sì | no |
-| `search_wiki` | `wiki.notes.list` | no | sì |
-| `get_concept_metadata` | `wiki.notes.list` | no | sì |
-| `get_line_anchored_citation` | `wiki.notes.list` | no | sì |
-| `list_trust_tiers` | `wiki.notes.list` | no | sì |
-| `get_version_history` | `review.snapshots` | no | sì |
-| `validate_competency_question` | `ke.useCases.execute` | no | sì |
-| `get_ontology_gaps` | `ke.useCases.execute` | no | sì |
-| `execute_ke_use_case` | `ke.useCases.execute` | sì | sì |
+| Tool | OperationId | Profili | Mutante | Legacy |
+|---|---|---|---|---|
+| `wf_docs_openapi` | `docs.openapi` | core, research | no | no |
+| `wf_docs_swagger` | `docs.swagger` | research | no | no |
+| `wf_auth_me` | `auth.me` | core, admin | no | no |
+| `wf_auth_login` | `auth.login` | admin | sì | no |
+| `wf_users_list` | `users.list` | admin | no | no |
+| `wf_users_create` | `users.create` | admin | sì | no |
+| `wf_users_update` | `users.update` | admin | sì | no |
+| `wf_users_delete` | `users.delete` | admin | sì | no |
+| `wf_ui_access` | `ui.access` | core, admin | no | no |
+| `wf_ui_preferences_get` | `ui.preferences.get` | admin | no | no |
+| `wf_ui_preferences_put` | `ui.preferences.put` | admin | sì | no |
+| `wf_graph_sync` | `graph.sync` | admin | sì | no |
+| `wf_graph_validate` | `graph.validate` | admin | sì | no |
+| `wf_graph_rag` | `graph.rag` | admin | sì | no |
+| `wf_graph_clusters` | `graph.clusters` | research | no | no |
+| `wf_graph_insights` | `graph.insights` | research | no | no |
+| `wf_graph_cypher` | `graph.cypher` | admin | sì | no |
+| `wf_graph_sync_neo4j` | `graph.sync.neo4j` | admin | sì | no |
+| `wf_graph_status` | `graph.status` | core, research | no | no |
+| `wf_graph_events` | `graph.events` | research | no | no |
+| `wf_graph_reconcile` | `graph.reconcile` | admin | sì | no |
+| `wf_skills_list` | `skills.list` | core, research | no | no |
+| `wf_help_list` | `help.list` | core, research | no | no |
+| `wf_help_get` | `help.get` | core, research | no | no |
+| `wf_scripts_list` | `scripts.list` | automation | no | no |
+| `wf_scripts_registry` | `scripts.registry` | automation | no | no |
+| `wf_scripts_schedule` | `scripts.schedule` | automation | sì | no |
+| `wf_scripts_unschedule` | `scripts.unschedule` | automation | sì | no |
+| `wf_scripts_execute` | `scripts.execute` | automation | sì | no |
+| `wf_ke_useCases_list` | `ke.useCases.list` | automation | no | no |
+| `wf_ke_useCases_execute` | `ke.useCases.execute` | automation | sì | no |
+| `wf_reviews_list` | `reviews.list` | review | no | no |
+| `wf_reviews_add` | `reviews.add` | review | sì | no |
+| `wf_reviews_action` | `reviews.action` | review | sì | no |
+| `wf_ingest_queue_list` | `ingest.queue.list` | automation | no | no |
+| `wf_ingest_queue_add` | `ingest.queue.add` | automation | sì | no |
+| `wf_ingest_queue_process` | `ingest.queue.process` | automation | sì | no |
+| `wf_projects_list` | `projects.list` | admin | no | no |
+| `wf_projects_create` | `projects.create` | admin | sì | no |
+| `wf_projects_import` | `projects.import` | admin | sì | no |
+| `wf_projects_clone` | `projects.clone` | admin | sì | no |
+| `wf_projects_archive` | `projects.archive` | admin | sì | no |
+| `wf_projects_restore` | `projects.restore` | admin | sì | no |
+| `wf_projects_export` | `projects.export` | admin | no | no |
+| `wf_projects_exportMarkdownZip` | `projects.exportMarkdownZip` | admin | no | no |
+| `wf_projects_stats` | `projects.stats` | core, admin | no | no |
+| `wf_projects_config_get` | `projects.config.get` | admin | no | no |
+| `wf_projects_config_put` | `projects.config.put` | admin | sì | no |
+| `wf_projects_gguf_list` | `projects.gguf.list` | admin | no | no |
+| `wf_projects_gguf_uploadStart` | `projects.gguf.uploadStart` | admin | sì | no |
+| `wf_projects_gguf_uploadChunk` | `projects.gguf.uploadChunk` | admin | sì | no |
+| `wf_projects_gguf_uploadFinalize` | `projects.gguf.uploadFinalize` | admin | sì | no |
+| `wf_projects_gguf_activate` | `projects.gguf.activate` | admin | sì | no |
+| `wf_projects_gguf_deactivate` | `projects.gguf.deactivate` | admin | sì | no |
+| `wf_projects_rename` | `projects.rename` | admin | sì | no |
+| `wf_projects_delete` | `projects.delete` | admin | sì | no |
+| `wf_changesets_list` | `changesets.list` | core, review | no | no |
+| `wf_changesets_stage` | `changesets.stage` | review | sì | no |
+| `wf_changesets_get` | `changesets.get` | review | no | no |
+| `wf_changesets_apply` | `changesets.apply` | review | sì | no |
+| `wf_changesets_reject` | `changesets.reject` | review | sì | no |
+| `wf_schedule_status` | `schedule.status` | automation | no | no |
+| `wf_schedule_events` | `schedule.events` | automation | no | no |
+| `wf_schedule_runs` | `schedule.runs` | automation | no | no |
+| `wf_schedule_run` | `schedule.run` | automation | sì | no |
+| `wf_schedule_cancel` | `schedule.cancel` | automation | sì | no |
+| `wf_schedule_patch` | `schedule.patch` | automation | sì | no |
+| `wf_schedule_decisions` | `schedule.decisions` | automation | no | no |
+| `wf_schedule_approvals` | `schedule.approvals` | automation | no | no |
+| `wf_schedule_trigger` | `schedule.trigger` | automation | sì | no |
+| `wf_schedule_approvalDecision` | `schedule.approvalDecision` | automation | sì | no |
+| `wf_files_download` | `files.download` | automation | no | no |
+| `wf_review_meta` | `review.meta` | review | no | no |
+| `wf_review_verify` | `review.verify` | review | sì | no |
+| `wf_review_citations` | `review.citations` | review | sì | no |
+| `wf_review_digest` | `review.digest` | core, review | no | no |
+| `wf_review_critique` | `review.critique` | review | sì | no |
+| `wf_review_snapshots` | `review.snapshots` | core, review | no | no |
+| `wf_review_diff` | `review.diff` | review | no | no |
+| `wf_review_restore` | `review.restore` | review | sì | no |
+| `wf_research_search` | `research.search` | core, research | no | no |
+| `wf_research_backlinks` | `research.backlinks` | core, research | no | no |
+| `wf_research_related` | `research.related` | research | no | no |
+| `wf_research_trace` | `research.trace` | research | no | no |
+| `wf_research_consult` | `research.consult` | research | sì | no |
+| `wf_research_promoteAnswer` | `research.promoteAnswer` | research | sì | no |
+| `wf_research_deepResearch` | `research.deepResearch` | research | sì | no |
+| `wf_study_guide` | `study.guide` | study | sì | no |
+| `wf_study_quiz` | `study.quiz` | study | sì | no |
+| `wf_study_mindmap` | `study.mindmap` | study | sì | no |
+| `wf_study_audioOverview` | `study.audioOverview` | study | sì | no |
+| `wf_study_note` | `study.note` | study | sì | no |
+| `wf_study_promoteNote` | `study.promoteNote` | study | sì | no |
+| `wf_study_thesisChapter` | `study.thesisChapter` | study | sì | no |
+| `wf_wiki_notes_list` | `wiki.notes.list` | core, study | no | no |
+| `wf_templates_list` | `templates.list` | automation | no | no |
+| `wf_wiki_folders_list` | `wiki.folders.list` | study | no | no |
+| `wf_wiki_scratchpad_list` | `wiki.scratchpad.list` | study | no | no |
+| `wf_wiki_scratchpad_delete` | `wiki.scratchpad.delete` | admin | sì | no |
+| `wf_wiki_note_save` | `wiki.note.save` | admin | sì | no |
+| `wf_wiki_note_applyEdit` | `wiki.note.applyEdit` | admin | sì | no |
+| `wf_wiki_note_attach` | `wiki.note.attach` | admin | sì | no |
+| `wf_chat_send` | `chat.send` | automation | sì | no |
+| `wf_wiki_folder_create` | `wiki.folder.create` | admin | sì | no |
+| `wf_wiki_file_create` | `wiki.file.create` | admin | sì | no |
+| `wf_wiki_rename` | `wiki.rename` | admin | sì | no |
+| `wf_wiki_move` | `wiki.move` | admin | sì | no |
+| `wf_wiki_delete` | `wiki.delete` | admin | sì | no |
+| `wf_wiki_trash_list` | `wiki.trash.list` | study | no | no |
+| `wf_wiki_trash_restore` | `wiki.trash.restore` | admin | sì | no |
+| `wf_wiki_upload` | `wiki.upload` | admin | sì | no |
+| `wf_wiki_ingest` | `wiki.ingest` | admin | sì | no |
+| `search_wiki` | `wiki.notes.list` | core, study | no | sì |
+| `get_concept_metadata` | `wiki.notes.list` | study | no | sì |
+| `get_line_anchored_citation` | `wiki.notes.list` | study | no | sì |
+| `list_trust_tiers` | `wiki.notes.list` | study | no | sì |
+| `get_version_history` | `review.snapshots` | review | no | sì |
+| `validate_competency_question` | `ke.useCases.execute` | automation | no | sì |
+| `get_ontology_gaps` | `ke.useCases.execute` | automation | no | sì |
+| `execute_ke_use_case` | `ke.useCases.execute` | automation | sì | sì |
 
 ## Gap noti
 

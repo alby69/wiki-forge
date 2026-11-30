@@ -12,7 +12,13 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ROUTES } from '../../src/shared/api/contracts.ts';
-import { LEGACY_MCP_TOOLS, mcpInputSchemaForRoute, mcpToolNameForRoute } from '../../src/shared/mcp/definitions.ts';
+import {
+  LEGACY_MCP_TOOLS,
+  mcpInputSchemaForRoute,
+  mcpToolDescriptionForRoute,
+  mcpToolNameForRoute,
+} from '../../src/shared/mcp/definitions.ts';
+import { MCP_PROFILES, profilesForTool } from '../../src/shared/mcp/profiles.ts';
 import { COMMAND_CATALOG } from '../../src/frontend/components/chat/commandCatalog.ts';
 import { AgentServer } from '../../src/backend/server/agentServer.ts';
 
@@ -69,14 +75,16 @@ export async function deriveCommandManifest() {
   ]);
 
   const implementedSlashCommands = collectImplementedSlashCommands(agentSource);
-  const routeTools = ROUTES.map((route) => ({
-    name: mcpToolNameForRoute(route.id),
-    operationId: route.id,
-    description: `${route.summary} · ${route.method} ${route.path}`,
-    inputSchema: mcpInputSchemaForRoute(route),
-    mutating: route.method !== 'GET',
-    legacy: false,
-  }));
+  const routeTools = ROUTES.map((route) => {
+    const seed = {
+      name: mcpToolNameForRoute(route.id),
+      operationId: route.id,
+      description: mcpToolDescriptionForRoute(route),
+      inputSchema: mcpInputSchemaForRoute(route),
+      mutating: route.method !== 'GET',
+    };
+    return { ...seed, legacy: false, profiles: profilesForTool(seed) };
+  });
   const mcpTools = [...routeTools, ...LEGACY_MCP_TOOLS].map((tool) => ({
     name: tool.name,
     operationId: tool.operationId,
@@ -84,6 +92,7 @@ export async function deriveCommandManifest() {
     inputSchema: tool.inputSchema,
     mutating: tool.mutating,
     legacy: tool.legacy,
+    profiles: tool.profiles,
   }));
   const implementedSet = new Set(implementedSlashCommands);
   const busSet = new Set(busCommands);
@@ -167,6 +176,8 @@ export interface CommandManifestGap {
   readonly detail: string;
 }
 
+export type McpProfile = 'core' | 'research' | 'study' | 'review' | 'automation' | 'admin';
+
 export interface CommandManifestMcpTool {
   readonly name: string;
   readonly operationId: string;
@@ -174,6 +185,7 @@ export interface CommandManifestMcpTool {
   readonly inputSchema: Record<string, unknown>;
   readonly mutating: boolean;
   readonly legacy: boolean;
+  readonly profiles: readonly McpProfile[];
 }
 
 export interface CommandManifest {
@@ -215,6 +227,7 @@ export function renderMarkdown(manifest) {
 - Comandi slash catalogati: **${manifest.slashCommands.length}**
 - Comandi slash con case dedicato: **${manifest.implementedSlashCommands.length}**
 - Tool MCP: **${manifest.mcpTools.length}**
+- Profili MCP: ${MCP_PROFILES.map((profile) => `\`${profile}\` (${manifest.mcpTools.filter((tool) => tool.profiles?.includes(profile)).length})`).join(' · ')}
 - Gap noti: **${manifest.gaps.length}**
 
 ## Route HTTP
@@ -231,9 +244,9 @@ ${slashRows}
 
 ## Tool MCP
 
-| Tool | OperationId | Mutante | Legacy |
-|---|---|---|---|
-${manifest.mcpTools.map((tool) => `| \`${tool.name}\` | \`${tool.operationId}\` | ${tool.mutating ? 'sì' : 'no'} | ${tool.legacy ? 'sì' : 'no'} |`).join('\n')}
+| Tool | OperationId | Profili | Mutante | Legacy |
+|---|---|---|---|---|
+${manifest.mcpTools.map((tool) => `| \`${tool.name}\` | \`${tool.operationId}\` | ${(tool.profiles ?? []).join(', ')} | ${tool.mutating ? 'sì' : 'no'} | ${tool.legacy ? 'sì' : 'no'} |`).join('\n')}
 
 ## Gap noti
 

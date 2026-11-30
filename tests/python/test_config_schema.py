@@ -21,13 +21,19 @@ FIXTURE_CONFIG = Path(__file__).resolve().parents[1] / "fixtures" / "ke_wiki" / 
 
 
 def test_schema_is_a_single_declarative_source():
-    for section in ("project", "paths", "conversion", "audio", "agent", "llm", "okf"):
+    for section in ("project", "paths", "mcp", "conversion", "audio", "agent", "llm", "okf"):
         assert section in CONFIG_SCHEMA
 
 
 def test_real_and_fixture_configs_are_valid():
     assert validate_config_file(REPO_CONFIG) == []
     assert validate_config_file(FIXTURE_CONFIG) == []
+
+
+def test_mcp_profile_is_constrained():
+    assert validate_config_shape({"mcp": {"profile": "core"}}) == []
+    problems = validate_config_shape({"mcp": {"profile": "superadmin"}})
+    assert any("mcp.profile" in problem for problem in problems)
 
 
 def test_unknown_sections_are_tolerated():
