@@ -31,13 +31,27 @@ sono stati accorpati in [architettura](docs/architettura/ARCHITECTURE.md),
 | Upload GGUF chunked, attivazione e disattivazione locale dalla Config UI | ✅ | [Guida utente](docs/guida/USER_GUIDE.md) |
 
 Baseline verificata: **112 route HTTP**, **173 handler bus** in 20 moduli,
-**52 comandi slash / 21 con caso dedicato**, **120 tool MCP**, **0 gap noti**,
+**52 comandi slash / 53 con case dedicato**, **120 tool MCP**, **0 gap noti**,
 zero gap `route-without-bus`. `npm run manifest:check` applica l'invariante.
 Verifica corrente: `npm run verify` con venv Python da `requirements.txt`
 esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 604/604, pytest
 168/168, E2E Playwright 1/1 e gate copertura `scripts/` 26% (soglia 24%) e
 `semantics/` 64% (soglia 64%).
 `git diff --check` resta verde.
+
+<!-- metrics:start -->
+> Metriche generate da `scripts/gen_doc_metrics.py` a partire dal manifest generato; non modificare a mano.
+
+| Metrica | Valore |
+|---|---:|
+| Route HTTP | 112 |
+| Handler bus | 173 |
+| Comandi slash catalogati | 52 |
+| Comandi slash con case dedicato | 53 |
+| Tool MCP | 120 |
+| Gap noti | 0 |
+
+<!-- metrics:end -->
 
 La documentazione è stata riorganizzata in cinque cartelle tematiche e il
 percorso didattico ha una scorciatoia coerente: `Ctrl+Alt+W` apre **Wiki Docs**,
@@ -54,20 +68,38 @@ di [`docs/README.md`](docs/README.md).
 | # | Phase | Status | Notes |
 |---|---|---|---|
 | 90 | Allineamento documentale e ROADMAP veritiera | ✅ | Completata: metriche generate e docs allineati; la specifica numerava 29–43, mappati 1:1 su 90–104. |
-| 91 | Quality gate CI completo e supply chain | ✅ | Completata: `ci.yml` esegue `npm run verify` (matrice 2×2), gate TS 88.50%, `git diff --check`, security workflow e badge README. |
+| 91 | Quality gate CI completo e supply chain | ✅ | Completata: `ci.yml` esegue `npm run verify` su Node 22, gate TS, `git diff --check`, security workflow e badge README. |
 | 92 | Chiusura migrazione stato e rimozione fallback `.wikiforge/` | ✅ | Completata: fallback rimosso, `--status` in `entrypoint.sh`, fixture v3 con SHA256 pre/post e rollback. |
-| 93 | Contratto unico Node↔Python | ✅ | Completata: OpenAPI FastAPI esportato, client TS generato, frame SSE/JSON-lines tipizzati e gate `python-contract:check`. |
+| 93 | Contratto unico Node↔Python | 🔄 | Contratto generato e verificato; residuo: centralizzare gli spawn Python (vedi 93b). |
 | 94 | Retrieval ibrido e valutazione misurabile | ✅ | Completata: 50 domande IT/EN, BM25+RRF+grafo, embeddings off di default, `eval:check` nel gate. |
 | 95 | Provenienza per affermazione e verifica delle citazioni | ✅ | Ancore `[^src:ID#Lx-Ly]`, gate L4/stable, `/verify-citations`, scheda Review Studio, export PROV-O. |
-| 96 | Sicurezza dei contenuti non fidati e prompt injection | ⬜ | Sanitizzazione HTML presente; marcatura `untrusted` e confine esplicito nei prompt assenti. |
-| 97 | Osservabilità LLM, costi e quote | ⬜ | `/api/metrics` esiste; token, costi e budget non misurati. |
-| 98 | Collaborazione multi-utente | ✅ | SQLite WAL adapter, ACL `.wiki-forge/acl.toml`, presenza/lock SSE, merge a tre vie, activity feed. |
-| 99 | Pubblicazione e interoperabilità accademica | ✅ | Import BibTeX/CSL, export statico stable, template print. |
-| 100 | Pack di dominio (verticali) | ✅ | Pack compliance-iso e pack manager. |
-| 101 | Accessibilità, UX e wizard persistente | ✅ | Wizard state server-side (procedures/wizard_state.json) e ripresa. |
-| 102 | Scalabilità e prestazioni | ✅ | gen_bench_vault.py e npm run bench. |
-| 103 | Release, distribuzione e comunità | ✅ | CONTRIBUTING, CODE_OF_CONDUCT, CITATION.cff. |
-| 104 | Burn-down dei gap del manifest e copertura comandi | ✅ | 0 gap noti, soglia 10. |
+| 96 | Sicurezza dei contenuti non fidati e prompt injection | 🔄 | Detector, redazione e changeset risk; residuo egress/turn boundary (vedi 96b). |
+| 97 | Osservabilità LLM, costi e quote | 🔄 | Budget e metriche LLM; residuo span OTel e pannello Uso IA (vedi 97b). |
+| 98 | Collaborazione multi-utente | 🔄 | Store, ACL, presenza, merge e feed; residuo UI revisioni (vedi 98b). |
+| 99 | Pubblicazione e interoperabilità accademica | 🔄 | Import BibTeX/CSL ed export statico; residuo CSL/DOCX/Obsidian (vedi 99b). |
+| 100 | Pack di dominio (verticali) | 🔄 | Solo `compliance-iso`; residuo altri 5 pack (vedi 100b). |
+| 101 | Accessibilità, UX e wizard persistente | 🔄 | Stato wizard server-side; residuo axe/i18n/budget UI (vedi 101b). |
+| 102 | Scalabilità e prestazioni | 🔄 | Generatore vault; residuo benchmark reali e documentazione (vedi 102b). |
+| 103 | Release, distribuzione e comunità | 🔄 | Documentazione comunità; residuo release/firme/README.en (vedi 103b). |
+| 104 | Burn-down dei gap del manifest e copertura comandi | ✅ | 0 gap noti, soglia 10, case dedicato per i comandi richiesti. |
+| 93b | Centralizzazione spawn Python | 🔄 | Residuo del contratto Node↔Python: nessun `spawn` Python fuori dal client generato. |
+| 96b | Egress e confine di turno | 🔄 | Residuo Fase 96: allowlist egress generale, `untrusted` per upload/conversioni, conferma effetti dopo contenuto non fidato. |
+| 97b | Tracing OTel e pannello Uso IA | 🔄 | Residuo Fase 97: span OpenTelemetry, UI read-only e test hard-limit. |
+| 98b | UI di revisione collaborativa | 🔄 | Residuo Fase 98: risoluzione blocchi, coda revisioni, assegnazioni e notifiche. |
+| 99b | Interoperabilità accademica completa | 🔄 | Residuo Fase 99: Zotero, CSL PDF, DOCX, ricerca/grafo statico e compatibilità Obsidian. |
+| 100b | Pack di dominio mancanti | 🔄 | Residuo Fase 100: cinque pack con wiki fittizia, lint/SHACL ed eval set. |
+| 101b | Accessibilità e i18n verificati | 🔄 | Residuo Fase 101: axe, CI i18n, budget UI e ripresa wizard in UI. |
+| 102b | Benchmark e limiti noti | 🔄 | Residuo Fase 102: suite benchmark, `PERFORMANCE.md`, virtualizzazione e backpressure. |
+| 103b | Release e distribuzione verificabili | 🔄 | Residuo Fase 103: `v4.2.0`, GHCR+cosign, compose prod, `README.en.md`. |
+| 105 | Audit di veridicità della ROADMAP e riconciliazione stati | ✅ | `ROADMAP_AUDIT.md`, `check_roadmap.py` e numeri generati dal manifest. |
+| 106 | Profili di tool MCP e superficie minima | ⬜ | Profili tool e `tools/list` filtrato per RBAC. |
+| 107 | Isolamento, supply chain dei modelli e air-gapped verificato | ⬜ | Sandbox, red-team esteso, fuzz GGUF e job air-gapped. |
+| 108 | Valutazione end-to-end: risposte, tool e regressioni nel tempo | ⬜ | Suite answers/tools, ratchet deterministico e trend. |
+| 109 | Contraddizioni, invecchiamento e drift delle fonti | ⬜ | Rilevatore contraddizioni, drift fonte→nota e procedure staleness. |
+| 110 | Ingestione robusta con report di qualità | ⬜ | Report conversione, dedupe e ingesto sandbox. |
+| 111 | Revisione di team e sincronizzazione Git-native | ⬜ | Quattro occhi, UI revisioni e changeset→Git. |
+| 112 | Tracing end-to-end e pannello Uso IA | ⬜ | `traceparent`, span bus e dashboard operativa. |
+| 113 | Percorsi E2E, pack e distribuzione al livello dichiarato | ⬜ | E2E ≥12, pack completi e release firmate. |
 
 Le fasi 90–104 corrispondono alle fasi 29–43 del documento di specifica: la
 rinumerazione è necessaria perché l'introduzione dichiara chiuse le fasi 0–89.
@@ -81,7 +113,7 @@ accettazione verificati e `npm run verify` verde.
 
 **Deliverables:**
 - Backfill delle funzionalità v4.x già esistenti ma non tracciate (Health & Maturity API, Procedure Engine, Safe Vault/Changeset, Review/Research/Study Studio, Live Sync/ETag, API Contract Layer, bus kernel/moduli/porte, hardening di produzione, SLM locale + registro GGUF, wizard stateful).
-- Script `scripts/gen_doc_metrics.py` che legge il manifest generato e produce un blocco di metriche iniettato tra `<!-- metrics:start -->` e `<!-- metrics:end -->` in `README.md` e `docs/architettura/ARCHITECTURE.md`.
+- Script `scripts/gen_doc_metrics.py` che legge il manifest generato e produce un blocco di metriche iniettato tra i marker dedicati in `README.md`, `ROADMAP.md` e `docs/architettura/ARCHITECTURE.md`.
 - `check_docs_sync.py` esteso: fallisce se i numeri in prosa differiscono dal manifest.
 - Descrizione e topic GitHub proposti in `docs/riferimenti/REPO_METADATA.md`.
 - Sezione README "Stato dei componenti" che dichiara `src-tauri/` ed `extension/` sperimentali.
@@ -90,12 +122,17 @@ accettazione verificati e `npm run verify` verde.
 - Zero discrepanze numeriche tra README, ARCHITECTURE e manifest; `check_docs_sync.py` lo verifica in CI.
 - La ROADMAP elenca ogni fase con stato coerente con i test.
 
+**Done:**
+- `scripts/gen_doc_metrics.py` genera i blocchi metrica in `README.md`, `ROADMAP.md` e `docs/architettura/ARCHITECTURE.md` dal manifest; `scripts/check_docs_sync.py` e `tests/python/test_gen_doc_metrics.py` verificano la prosa.
+- `docs/riferimenti/REPO_METADATA.md` e la sezione README "Stato dei componenti" dichiarano `src-tauri/` ed `extension/` sperimentali.
+- `ROADMAP_AUDIT.md` e `scripts/check_roadmap.py` (Fase 105) rendono verificabile la coerenza degli stati.
+
 ## Phase 91 — Quality gate CI completo e supply chain ✅ Done
 
 **Goal:** Nessuna modifica entra in `main` senza passare gli stessi controlli che eseguirebbe uno sviluppatore scrupoloso.
 
 **Deliverables:**
-- Workflow GitHub Actions `ci.yml` che esegue `npm run verify` con matrice Node 20/22 e Python 3.11/3.12.
+- Workflow GitHub Actions `ci.yml` che esegue `npm run verify` su Node 22 e Python 3.11/3.12.
 - Job Playwright separato (smoke e2e: avvio, apertura nota, salvataggio con ETag, chat con provider mock, apertura dei tre Studio).
 - Soglie di copertura TS e Python non decrescenti, con report.
 - CodeQL, `npm audit` / `pip-audit`, gitleaks, Dependabot, SBOM CycloneDX, build Docker con `hadolint` e Trivy.
@@ -103,6 +140,11 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Una PR con test rotto, manifest non sincronizzato o segreto committato fallisce.
+
+**Done:**
+- `.github/workflows/ci.yml`, `test.yml` e `security.yml` eseguono `npm run verify`, Playwright, CodeQL, audit, gitleaks, SBOM, hadolint e Trivy su Node 22.
+- `docs/riferimenti/REPO_METADATA.md`, `CODEOWNERS`, `SECURITY.md` e badge README documentano la supply chain.
+- Il percorso E2E resta volutamente smoke; l'estensione a ≥12 percorsi è tracciata nella Fase 113.
 
 ## Phase 92 — Chiusura migrazione stato e rimozione fallback `.wikiforge/` ✅ Done
 
@@ -117,7 +159,11 @@ accettazione verificati e `npm run verify` verde.
 - `grep -rn "\.wikiforge/" src bin scripts --exclude-dir=__pycache__` non trova usi funzionali della vecchia radice, solo la migrazione.
 - Un vault v3 si migra senza perdita (confronto SHA256 pre/post).
 
-## Phase 93 — Contratto unico Node↔Python ✅ Done
+**Done:**
+- `scripts/migrate_state_roots.py --status` è invocato da `entrypoint.sh`; `tests/python/test_state_root_migration.py` copre migrazione, rollback e SHA256 pre/post.
+- La vecchia radice non è usata come fallback funzionale in `src/`, `bin/` e `scripts/`; resta solo nel percorso di migrazione e nella documentazione storica.
+
+## Phase 93 — Contratto unico Node↔Python 🔄 In progress
 
 **Goal:** Far sì che cambiare il servizio Python in modo incompatibile sia impossibile senza che i test lo notino.
 
@@ -131,6 +177,16 @@ accettazione verificati e `npm run verify` verde.
 - Rinominare un campo in una risposta FastAPI fa fallire `npm run typecheck` o `python-contract:check`.
 - Nessun `fetch`/`spawn` verso Python fuori dal client generato.
 
+## Phase 93b — Centralizzazione spawn Python 🔄 In progress
+
+**Goal:** Rendere il client Python generato l'unico confine verso il servizio `kg-api`.
+
+**Deliverables:**
+- Sostituire gli `spawn` Python residui nei percorsi LLM locale, ingestion e use-case runner con chiamate al client tipizzato.
+- Aggiungere un gate statico che fallisce se `src/` o `bin/` aprono processi Python fuori dal client generato.
+
+**Criteri di accettazione:**
+- Nessuno `spawn` Python fuori dal client generato; gate in `npm run verify`.
 ## Phase 94 — Retrieval ibrido e valutazione misurabile ✅ Done
 
 **Goal:** Trovare le note giuste in modo affidabile e dimostrarlo con numeri.
@@ -144,6 +200,11 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Il retriever ibrido supera la baseline di un margine fissato nel test; la CI fallisce in caso di regressione.
 - Con embeddings disabilitati tutto funziona senza dipendenze nuove.
+
+**Done:**
+- `tests/eval/run_eval.py` esegue 50 domande d'oro IT/EN con recall@5, MRR, precisione citazioni e abstention; report in `.wiki-forge/health/eval/latest.json`.
+- `src/backend/wikiforge/retrieval/` implementa BM25 incrementale, RRF con espansione grafo e fallback deterministico; embeddings disattivati di default.
+- `tests/retrievalPort.test.ts` e `npm run eval:check` proteggono la porta `Retriever` e la regressione.
 
 ## Phase 95 — Provenienza per affermazione e verifica delle citazioni ✅ Done
 
@@ -160,27 +221,14 @@ accettazione verificati e `npm run verify` verde.
 - Test su ancora valida, fonte modificata e riga inesistente.
 
 **Done:**
-- Nuovo `src/shared/domain/citations.ts`: parser di ancore e `sources:`, `claimStats`, `evaluateCitations` (orphan / missing-source / range / hash), `claimForAnchor`; report deterministico con coverage.
-- Gate in `recordHumanVerification`: blocca sempre su ancore orfane/fonti mancanti/range; su `setStable` blocca anche coverage sotto `WIKIFORGE_CITATION_MIN_COVERAGE` e hash mismatch; `applyVerification` scrive i baseline `sha256:` nelle fonti.
-- Route `review.citations` + slash `/verify-citations` + scheda "Citazioni OKF" in Review Studio; `ApiStorage.checkCitations`; `executeVerifyCitationsWorkflow` per nota o cartella (≤50) con report markdown; verdict LLM opzionale (max 8 ancore, advisory).
-- Nuovo `src/backend/wikiforge/semantics/prov_exporter.py` (`ProvGraphExporter`) ed `scripts/export_prov.py`: nota come `prov:Entity`, ogni ancora come span derivato (`prov:wasDerivedFrom`, `wf:lineAnchor/startLine/endLine/sourceSha256`), ogni `verified:` come `prov:Activity` (`prov:wasGeneratedBy`, `prov:wasAssociatedWith`); output `output/prov_export.ttl` e `.jsonld`.
-- Nuovo `docs/standard/OKF_EXTENSIONS.md`; `docs/README.md` lo indicizza; `docs_to_wiki.py` / `docs_book.py` rigenerati.
+- `src/shared/domain/citations.ts` implementa parser di ancore e `sources:`, `claimStats`, `evaluateCitations` (orphan / missing-source / range / hash) e `claimForAnchor`; report deterministico con coverage.
+- `recordHumanVerification` blocca ancore orfane/fonti mancanti/range; `setStable` blocca coverage sotto `WIKIFORGE_CITATION_MIN_COVERAGE` e hash mismatch; `applyVerification` scrive i baseline `sha256:` nelle fonti.
+- Route `review.citations`, slash `/verify-citations`, scheda "Citazioni OKF" in Review Studio, `ApiStorage.checkCitations` e `executeVerifyCitationsWorkflow`; verdict LLM opzionale advisory (max 8 ancore).
+- `src/backend/wikiforge/semantics/prov_exporter.py` (`ProvGraphExporter`) e `scripts/export_prov.py`: export PROV-O Turtle/JSON-LD con note, ancore e `verified:` come attività.
 - Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 112 route, 173 handler bus, 52 comandi slash (53 con case dedicato), 120 tool MCP, 0 gap.
-- Verifica: `npm run verify` verde (TS coverage 93.10%+), `git diff --check` verde.
+- Verifica: `npm run verify` verde, `git diff --check` verde.
 
-**Goal:** Far sì che ogni frase importante di una nota stabile riconduca al punto esatto della fonte.
-
-**Deliverables:**
-- Estensione compatibile OKF con ancore `[^src:ID#L12-L18]`, documentata in `docs/standard/OKF_EXTENSIONS.md`.
-- Comando `/verify-citations [nota|cartella]` e scheda Verifica in Review Studio: esistenza fonte, righe, hash, ancore orfane e affermazioni senza ancora.
-- Verifica semantica opzionale econsultiva (`supported / partial / unsupported`).
-- Gate L4/`stable` con zero ancore orfane e copertura minima configurabile; export PROV-O via `BaseGraphExporter`.
-
-**Criteri di accettazione:**
-- Una nota `stable` con ancora a righe cancellate non può essere marcata verificata.
-- Test su ancora valida, fonte modificata e riga inesistente.
-
-## Phase 96 — Sicurezza dei contenuti non fidati e prompt injection ✅ Done
+## Phase 96 — Sicurezza dei contenuti non fidati e prompt injection 🔄 In progress
 
 **Goal:** Un documento malevolo caricato nella wiki non deve poter comandare l'IA.
 
@@ -202,7 +250,20 @@ accettazione verificati e `npm run verify` verde.
 - `ChangesetStore` calcola `riskScore`, `riskReasons`, `requiresConfirmation`; `changesets.apply` richiede `confirm` esplicito per changeset a rischio; `autonomy` conferma i propri apply.
 - Suite `tests/security/injection/` con 20 payload IT/EN; test top-level `tests/injection.test.ts` non necessario (nested registrato in `npm test`).
 
-## Phase 97 — Osservabilità LLM, costi e quote ✅ Done
+## Phase 96b — Egress e confine di turno 🔄 In progress
+
+**Goal:** Chiudere l'ultimo miglio della Fase 96 oltre il solo `clip2md`.
+
+**Deliverables:**
+- Allowlist di egress generale per fetch LLM, script e conversioni, con blocco SSRF centralizzato e log di decisone.
+- Marcatura `trust: untrusted` per upload e conversioni, non solo per `clip2md`.
+- Interruttore Admin per la redazione segreti e punteggio rischio che include nuovi domini.
+- Dopo un turno che legge contenuto non fidato, tool con effetti richiedono conferma esplicita e la decisione finisce nell'audit.
+
+**Criteri di accettazione:**
+- Nessun egress o mutazione non confermata nella suite red-team estesa.
+- Test dedicati per `169.254.169.254`, `localhost:*`, conferma changeset e audit di turno.
+## Phase 97 — Osservabilità LLM, costi e quote 🔄 In progress
 
 **Goal:** Sapere quanto costa e perché ha sbagliato ogni chiamata all'IA.
 
@@ -222,7 +283,19 @@ accettazione verificati e `npm run verify` verde.
 - `/api/metrics` include le metriche LLM accanto a quelle HTTP.
 - `LlmCompletionParams` esteso con `command` e `correlationId`.
 
-## Phase 98 — Collaborazione multi-utente ✅ Done
+## Phase 97b — Tracing OTel e pannello Uso IA 🔄 In progress
+
+**Goal:** Completare osservabilità e budget su tutti i percorsi LLM, non solo `complete()`.
+
+**Deliverables:**
+- Span OpenTelemetry configurabili per provider, comando bus e richiesta HTTP.
+- Pannello "Uso IA" read-only con token, costo stimato, latenza ed errori per provider/comando.
+- `completeStream()` passa dallo strumentatore; test hard-limit e assenza di prompt nei log.
+
+**Criteri di accettazione:**
+- Una richiesta LLMAgent produce span collegati e il pannello mostra gli stessi numeri.
+- All'hard limit nessuna chiamata parte, anche in streaming.
+## Phase 98 — Collaborazione multi-utente 🔄 In progress
 
 **Goal:** Far lavorare più persone sulla stessa wiki senza pestarsi i piedi.
 
@@ -244,7 +317,18 @@ accettazione verificati e `npm run verify` verde.
 - Nuovo `src/backend/server/activityFeed.ts`: feed attività da `command:handled`, esposto via `collab.activity.list`.
 - Test: `tests/sqliteStateStore.test.ts`, `tests/presenceHub.test.ts`, `tests/aclFile.test.ts`, `tests/threeWayMerge.test.ts`.
 
-## Phase 99 — Pubblicazione e interoperabilità accademica ✅ Done
+## Phase 98b — UI di revisione collaborativa 🔄 In progress
+
+**Goal:** Portare la collaborazione dal backend all'interfaccia.
+
+**Deliverables:**
+- UI di risoluzione a blocchi dei conflitti basata su `threeWayMerge`.
+- Coda "da rivedere", assegnazione revisioni, notifiche in-app e feed attività lato UI.
+- Test E2E con due utenti e conflitto simulato senza perdita di dati.
+
+**Criteri di accettazione:**
+- Un conflitto ETag si risolve da UI; assegnazioni e notifiche sono visibili e persistenti.
+## Phase 99 — Pubblicazione e interoperabilità accademica 🔄 In progress
 
 **Goal:** Uscire dalla wiki verso articoli, tesi, siti e bibliografie.
 
@@ -258,7 +342,18 @@ accettazione verificati e `npm run verify` verde.
 - Tesi di esempio compila in PDF con bibliografia corretta (snapshot sul `.md` e smoke sul PDF).
 - L'export statico non contiene note non `stable` né file di `raw/`.
 
-## Phase 100 — Pack di dominio (verticali) ✅ Done
+## Phase 99b — Interoperabilità accademica completa 🔄 In progress
+
+**Goal:** Completare le promesse di pubblicazione della Fase 99.
+
+**Deliverables:**
+- Import Zotero e risoluzione `[@chiave]` in bibliografia CSL con snapshot del PDF generato.
+- Export DOCX dalla wiki e ricerca/grafo locali nell'export statico.
+- Test di compatibilità Obsidian su vault con frontmatter e wikilink.
+
+**Criteri di accettazione:**
+- Tesi di esempio compila con bibliografia corretta; export statico non perde frontmatter né wikilink.
+## Phase 100 — Pack di dominio (verticali) 🔄 In progress
 
 **Goal:** Partire in cinque minuti in un settore reale, con ontologia e procedure già pronte.
 
@@ -270,7 +365,17 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Installare un pack su vault vuoto produce wiki che passa lint e SHACL e raggiunge almeno L2.
 
-## Phase 101 — Accessibilità, UX e wizard persistente ✅ Done
+## Phase 100b — Pack di dominio mancanti 🔄 In progress
+
+**Goal:** Portare i pack installabili da 1 a 6.
+
+**Deliverables:**
+- `gdpr-registro-trattamenti`, `onboarding-aziendale`, `quaderno-di-laboratorio`, `legale-pratica`, `corso-didattico` con wiki fittizia, lint OKF, SHACL e livello L2.
+- Comando `wf pack list|install|remove`, voce nel wizard e avviso "struttura, non consulenza".
+
+**Criteri di accettazione:**
+- Ogni pack installato su vault vuoto passa lint, SHACL e raggiunge L2.
+## Phase 101 — Accessibilità, UX e wizard persistente 🔄 In progress
 
 **Goal:** Un'interfaccia che tutti possono usare e che non fa perdere il lavoro.
 
@@ -283,7 +388,18 @@ accettazione verificati e `npm run verify` verde.
 - Zero violazioni `axe` serious/critical sulle schermate coperte.
 - Ricaricare la pagina a metà wizard riprende dal passo corretto.
 
-## Phase 102 — Scalabilità e prestazioni ✅ Done
+## Phase 101b — Accessibilità e i18n verificati 🔄 In progress
+
+**Goal:** Trasformare l'accessibilità da intenzione a gate CI.
+
+**Deliverables:**
+- Audit `axe` WCAG 2.2 AA in Playwright su editor, tre Studio, grafo e impostazioni.
+- CI di completezza i18n IT/EN e budget prestazioni UI su vault di prova.
+- Ripresa del wizard dopo reload nella UI, non solo lato server.
+
+**Criteri di accettazione:**
+- Zero violazioni `axe` serious/critical; reload a metà wizard riprende dal passo corretto.
+## Phase 102 — Scalabilità e prestazioni 🔄 In progress
 
 **Goal:** Dimostrare che regge 10.000 note, non solo 100.
 
@@ -297,7 +413,18 @@ accettazione verificati e `npm run verify` verde.
 - Su 10k note ricerca p95 e salvataggio+reindex incrementale entro soglie protette da test di regressione.
 - Il grafo non blocca il thread UI oltre il budget definito.
 
-## Phase 103 — Release, distribuzione e comunità ✅ Done
+## Phase 102b — Benchmark e limiti noti 🔄 In progress
+
+**Goal:** Misurare davvero le prestazioni invece di generare solo un vault grande.
+
+**Deliverables:**
+- `npm run bench` esegue avvio, indicizzazione, ricerca, `WikiGraphDto`, SSE, `/audit` e `/reindex` su 1k/10k/50k note.
+- `docs/riferimenti/PERFORMANCE.md` con tabelle, soglie p95 e limiti noti.
+- Paginazione/virtualizzazione di albero e grafo e backpressure SSE.
+
+**Criteri di accettazione:**
+- Su 10k note ricerca p95 e salvataggio+reindex entro soglie protette da regressione.
+## Phase 103 — Release, distribuzione e comunità 🔄 In progress
 
 **Goal:** Rendere il progetto installabile, citabile e trovabile.
 
@@ -311,6 +438,17 @@ accettazione verificati e `npm run verify` verde.
 - `docker run` dell'immagine pubblicata avvia l'app con vault demo.
 - La release `v4.2.0` (o successiva) esiste con artefatti verificabili.
 
+## Phase 103b — Release e distribuzione verificabili 🔄 In progress
+
+**Goal:** Pubblicare artefatti che l'utente possa verificare.
+
+**Deliverables:**
+- Release `v4.2.0` con changelog generato, tag e GitHub Release.
+- Immagini GHCR `ui`, `api`, `kg-api`, `worker` firmate con cosign e `docker-compose.prod.yml`.
+- `README.en.md`, guida "Prova in 5 minuti" e screenshot aggiornati; decisione su `src-tauri/`/`extension/` già dichiarata come sperimentale.
+
+**Criteri di accettazione:**
+- `docker run` dell'immagine pubblicata avvia l'app con vault demo; firme cosign verificabili.
 ## Phase 104 — Burn-down dei gap del manifest e copertura comandi ✅ Done
 
 **Goal:** Trasformare i gap noti non bloccanti in zero, o in elenco giustificato.
@@ -323,3 +461,127 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Gap noti ≤ 10, ciascuno con motivazione scritta; nessun comando catalogato risponde "non implementato".
+
+**Done:**
+- `scripts/gen_manifest_gaps.mjs` genera `docs/riferimenti/MANIFEST_GAPS.md` da `tests/fixtures/known-command-gaps.json`; totale gap 0, soglia 10 in `gen_command_manifest.mjs`.
+- Case dedicati per i comandi slash richiesti in `src/backend/server/services/knowledgeService.ts`; ruoli aggiornati in `src/shared/auth/capabilities.ts`.
+- Test: `tests/commandManifest.test.ts`, `tests/slashBus.test.ts`; manifest rigenerato (112 route, 173 handler, 52 slash catalogati/53 con case, 120 tool MCP, 0 gap).
+
+## Phase 105 — Audit di veridicità della ROADMAP e riconciliazione stati ✅ Done
+
+**Goal:** Ogni ✅ della ROADMAP è dimostrabile da codice, test e `Done:`; il documento non può più contraddirsi.
+
+**Deliverables:**
+- `docs/riferimenti/ROADMAP_AUDIT.md` con tabella `fase | deliverable | prova | esito` per le fasi 90–104.
+- Riconciliazione stati: fasi con residui riportate a 🔄 e sotto-voci `NNb` con solo il lavoro rimasto.
+- `scripts/check_roadmap.py` nel `npm run verify`: coerenza dashboard/sezioni, titoli duplicati, `Done:` obbligatorio per ✅ e numeri generati dal manifest.
+- Baseline numerica generata dal manifest in `README.md`, `ROADMAP.md` e `ARCHITECTURE.md`; suites injection con asserzione ≥20 payload.
+
+**Criteri di accettazione:**
+- Ogni riga dell'audit ha una prova o una fase riaperta.
+- `check_roadmap.py` verde sulla ROADMAP corretta e rosso su fixture con stato incoerente, titolo duplicato, ✅ senza `Done:` e numeri errati.
+- Zero discrepanze numeriche tra ROADMAP, README, ARCHITECTURE e manifest.
+- Rimuovere un payload dalla suite injection fa fallire il test.
+
+**Done:**
+- `docs/riferimenti/ROADMAP_AUDIT.md` mappa deliverable, prova ed esito per 90–104; i residui sono tracciati in 93b, 96b, 97b, 98b, 99b, 100b, 101b, 102b e 103b.
+- `scripts/check_roadmap.py` e `tests/python/test_check_roadmap.py` sono eseguiti da `npm run verify`.
+- `scripts/gen_doc_metrics.py` genera il blocco metriche anche in `ROADMAP.md`; `check_docs_sync.py` verifica la prosa.
+- `tests/security/injection/detector.test.ts` asserisce almeno 20 payload e tutti i payload sono rilevati dal detector.
+
+## Phase 106 — Profili di tool MCP e superficie minima ⬜ Todo
+
+**Goal:** Un agente vede solo i tool che servono e che il suo ruolo consente.
+
+**Deliverables:**
+- Classificazione dei tool in profili `core` (≤15), `research`, `study`, `review`, `automation`, `admin` nella sorgente condivisa del manifest.
+- `tools/list` filtrato per `[mcp].profile` e RBAC; tool mutanti assenti da `core`.
+- Lint CI su descrizioni e budget token per profilo; documentazione generata nel manifest.
+
+**Criteri di accettazione:**
+- `core` ≤15 tool e ≤3.000 token; tool non classificati o view con scrittura fanno fallire `manifest:check`.
+
+## Phase 107 — Isolamento, supply chain dei modelli e air-gapped verificato ⬜ Todo
+
+**Goal:** Le superfici più rischiose girano con privilegi minimi e "offline" è testato.
+
+**Deliverables:**
+- `docs/architettura/THREAT_MODEL.md` STRIDE e separazione permessi per turno dopo contenuto non fidato.
+- Sandbox di worker LLM e script senza rete, FS read-only e limiti CPU/RAM/tempo.
+- Fuzz del validatore GGUF e upload binario ripristinabile con SHA256 obbligatorio.
+- Profilo `[privacy].mode = "airgapped"` e job CI air-gapped.
+
+**Criteri di accettazione:**
+- Zero mutazioni/egress non confermati; 10.000 input GGUF senza crash; E2E core verde senza rete.
+
+## Phase 108 — Valutazione end-to-end: risposte, tool e regressioni nel tempo ⬜ Todo
+
+**Goal:** Qualità di risposte e azioni come numero con tendenza.
+
+**Deliverables:**
+- Suite `answers` (faithfulness vs citazioni verificate), `tools` (≥40 richieste) e `retrieval` esistente.
+- Giudice LLM solo consultivo; gate deterministico con provider mock.
+- Esecuzione notturna, trend in `.wiki-forge/health/eval/history.jsonl` e ratchet −3 punti.
+
+**Criteri di accettazione:**
+- Tool-accuracy `core` ≥90%; regressione artificiale intercettata dal ratchet.
+
+## Phase 109 — Contraddizioni, invecchiamento e drift delle fonti ⬜ Todo
+
+**Goal:** Conoscenza affidabile nel tempo senza controllo manuale costante.
+
+**Deliverables:**
+- Rilevatore contraddizioni sul grafo e sulle affermazioni ancorate, con changeset di proposta.
+- Drift fonte→nota: hash `raw/` cambiato porta le note a `needs_review` e riapre il gate `stable`.
+- Procedura `ke.weekly-staleness` e metriche Health Score.
+
+**Criteri di accettazione:**
+- ≥4 su 5 contraddizioni seminate rilevate senza correzioni automatiche; drift entro un ciclo scheduler.
+
+## Phase 110 — Ingestione robusta con report di qualità ⬜ Todo
+
+**Goal:** Nessun errore silenzioso all'ingresso della conoscenza.
+
+**Deliverables:**
+- Report per conversione con pagine senza testo, tabelle/immagini perse, encoding, lingua, metadati e flag rischio.
+- Dedupe per hash e quasi-duplicati, re-ingest idempotente e `raw/` immutabile.
+- Conversione nel sandbox della Fase 107 e integrazione wizard/Health Score.
+
+**Criteri di accettazione:**
+- 20 documenti eterogenei: ogni perdita nota produce un avviso; re-ingest non crea duplicati.
+
+## Phase 111 — Revisione di team e sincronizzazione Git-native ⬜ Todo
+
+**Goal:** Lavoro di squadra con approvazioni tracciate e integrazione Git.
+
+**Deliverables:**
+- Completare 98b: UI conflitti, coda revisioni, assegnazioni e notifiche.
+- Ruoli `author`/`reviewer`/`approver` e regola quattro occhi configurabile per note `stable`.
+- Changeset approvato → commit su branch/PR via `gh`; vista diff e round-trip vault ⇄ remoto.
+
+**Criteri di accettazione:**
+- Autore non può portare a `stable` la propria nota (403 + audit); conflitto risolto da UI; round-trip SHA256 stabile.
+
+## Phase 112 — Tracing end-to-end e pannello Uso IA ⬜ Todo
+
+**Goal:** Ogni richiesta lenta o costosa è spiegabile in un solo posto.
+
+**Deliverables:**
+- `traceparent` UI → gateway → bus → Python → worker LLM e span per comando bus.
+- Pannello "Uso IA" read-only e dashboard Grafana di esempio in `docs/operations/`.
+- Correlation id in tutti i log e test che vieta prompt/note nei log non-debug.
+
+**Criteri di accettazione:**
+- Deep Research produce ≥5 span collegati; nessun contenuto sensibile nei log.
+
+## Phase 113 — Percorsi E2E, pack e distribuzione al livello dichiarato ⬜ Todo
+
+**Goal:** Ciò che il README promette è coperto da test e scaricabile.
+
+**Deliverables:**
+- Playwright da 1 a ≥12 percorsi con `axe` su editor, Studio, grafo e impostazioni.
+- Cinque pack mancanti con eval set, lint OKF, SHACL e livello L2.
+- Release `v4.2.0`, immagini firmate, `docker-compose.prod.yml`, `README.en.md` e guida rapida.
+
+**Criteri di accettazione:**
+- Zero violazioni `axe` serious/critical; E2E ≥12 verdi; pack e release verificabili in CI.
