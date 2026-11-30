@@ -94,7 +94,7 @@ di [`docs/README.md`](docs/README.md).
 | 105 | Audit di veridicità della ROADMAP e riconciliazione stati | ✅ | `ROADMAP_AUDIT.md`, `check_roadmap.py` e numeri generati dal manifest. |
 | 106 | Profili di tool MCP e superficie minima | ✅ | Profili condivisi, `core` ≤15 tool, filtro RBAC e lint nel manifest. |
 | 107 | Isolamento, supply chain dei modelli e air-gapped verificato | ✅ | Threat model STRIDE, sandbox bwrap, SHA-256 GGUF, 40 payload e job air-gapped. |
-| 108 | Valutazione end-to-end: risposte, tool e regressioni nel tempo | ⬜ | Suite answers/tools, ratchet deterministico e trend. |
+| 108 | Valutazione end-to-end: risposte, tool e regressioni nel tempo | ✅ | Suite answers/tools, ratchet deterministico e trend. |
 | 109 | Contraddizioni, invecchiamento e drift delle fonti | ⬜ | Rilevatore contraddizioni, drift fonte→nota e procedure staleness. |
 | 110 | Ingestione robusta con report di qualità | ⬜ | Report conversione, dedupe e ingesto sandbox. |
 | 111 | Revisione di team e sincronizzazione Git-native | ⬜ | Quattro occhi, UI revisioni e changeset→Git. |
@@ -527,7 +527,7 @@ accettazione verificati e `npm run verify` verde.
 - `src/shared/llm/ggufValidator.ts` valida header GGUF entro limiti deterministici; `LocalModelService` richiede SHA-256 per la registrazione da percorso locale e lo verifica anche negli upload a chunk; `tests/ggufValidator.test.ts` esegue 10.000 input senza eccezioni.
 - `[privacy].mode`, profilo `config/airgapped.toml`, verifica `npm run verify:airgap`, badge UI `AIR-GAPPED`, asset reveal locali e job CI `air-gapped contract and core E2E`.
 
-## Phase 108 — Valutazione end-to-end: risposte, tool e regressioni nel tempo ⬜ Todo
+## Phase 108 — Valutazione end-to-end: risposte, tool e regressioni nel tempo ✅ Done
 
 **Goal:** Qualità di risposte e azioni come numero con tendenza.
 
@@ -538,6 +538,12 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Tool-accuracy `core` ≥90%; regressione artificiale intercettata dal ratchet.
+
+**Done:**
+- `scripts/gen_eval_suites.mjs` genera 45 richieste `core` deterministiche da `COMMAND_MANIFEST` in `tests/eval/tools.jsonl`; `npm run eval:suites:check` blocca suite obsolete.
+- `scripts/run_eval_e2e.mjs` valuta `answers` (faithfulness e citazioni verificate con resolver deterministico), `tools` (schema + bus + profilo) e `retrieval` esistente, con provider mock e giudice LLM solo consultivo.
+- `npm run eval:e2e` è nel gate `verify`; `npm run eval:nightly` accelera il trend in `.wiki-forge/health/eval/history.jsonl` con ratchet −3 punti e richieste `core` ≥90%.
+- `tests/evalE2E.test.ts` copre suite verdi, regressione artificiale intercettata dal ratchet e giudice avversariale che non modifica il gate; `read_retrieval_eval()` legge correttamente `metrics.hybrid`.
 
 ## Phase 109 — Contraddizioni, invecchiamento e drift delle fonti ⬜ Todo
 

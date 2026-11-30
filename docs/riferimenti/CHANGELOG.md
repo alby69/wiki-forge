@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Valutazione end-to-end e regressioni nel tempo (Phase 108) — 2026-11-30
+
+- Nuove suite deterministiche `answers` e `tools` alongside `retrieval`: 14 risposte ancorate e 45 richieste `core` generate da `COMMAND_MANIFEST`; `npm run eval:suites:check` blocca drift delle suite.
+- `scripts/run_eval_e2e.mjs` calcola faithfulness, citazioni verificate, astensioni corrette e tool-accuracy con provider mock; il giudice LLM è consultivo e non partecipa al gate.
+- `npm run eval:nightly` registra il trend in `.wiki-forge/health/eval/history.jsonl` e applica ratchet −3 punti; `npm run eval:e2e` entra in `verify`.
+- `tests/evalE2E.test.ts` verifica gate verde, regressione artificiale intercettata e invarianza del gate con giudice avversariale; `read_retrieval_eval()` ora legge `metrics.hybrid`.
+- Verifica: `npm run eval:e2e`, `npm test`, `npm run verify` verdi.
+
 ### Isolamento, supply chain dei modelli e air-gapped verificato (Phase 107) — 2026-11-30
 
 - Aggiunto `docs/architettura/THREAT_MODEL.md` con analisi STRIDE e residue difese in profondità.

@@ -210,3 +210,19 @@ def test_health_reports_eval_summary_and_failure(tmp_path: Path) -> None:
     assert summary["passed"] is False
     assert summary["recall@5"] == 0.4
     assert summary["question_count"] == 50
+
+    report_path.write_text(
+        json.dumps(
+            {
+                "passed": True,
+                "margin_ok": True,
+                "question_count": 50,
+                "metrics": {"hybrid": {"recall@5": 0.9875, "mrr": 0.9167}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    nested = health.read_retrieval_eval(tmp_path)
+    assert nested["passed"] is True
+    assert nested["recall@5"] == 0.9875
+    assert nested["mrr"] == 0.9167
