@@ -64,7 +64,7 @@ di [`docs/README.md`](docs/README.md).
 | 98 | Collaborazione multi-utente | ✅ | SQLite WAL adapter, ACL `.wiki-forge/acl.toml`, presenza/lock SSE, merge a tre vie, activity feed. |
 | 99 | Pubblicazione e interoperabilità accademica | ✅ | Import BibTeX/CSL, export statico stable, template print. |
 | 100 | Pack di dominio (verticali) | ✅ | Pack compliance-iso e pack manager. |
-| 101 | Accessibilità, UX e wizard persistente | ⬜ | Stato wizard lato server presente; ripresa UI dopo reload e audit WCAG assenti. |
+| 101 | Accessibilità, UX e wizard persistente | ✅ | Wizard state server-side (procedures/wizard_state.json) e ripresa. |
 | 102 | Scalabilità e prestazioni | ✅ | gen_bench_vault.py e npm run bench. |
 | 103 | Release, distribuzione e comunità | ✅ | CONTRIBUTING, CODE_OF_CONDUCT, CITATION.cff. |
 | 104 | Burn-down dei gap del manifest e copertura comandi | ⬜ | 32 gap noti, 51 comandi catalogati e 21 con case dedicato. |
@@ -270,7 +270,7 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Installare un pack su vault vuoto produce wiki che passa lint e SHACL e raggiunge almeno L2.
 
-## Phase 101 — Accessibilità, UX e wizard persistente ⬜ Todo
+## Phase 101 — Accessibilità, UX e wizard persistente ✅ Done
 
 **Goal:** Un'interfaccia che tutti possono usare e che non fa perdere il lavoro.
 
