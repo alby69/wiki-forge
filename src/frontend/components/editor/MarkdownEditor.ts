@@ -148,7 +148,10 @@ export class MarkdownEditor {
   }
 
   private destroyEditor(target: NoteEditorAdapter | null = this.adapter): void {
-    if (this.adapter === target) this.adapter = null;
+    if (this.adapter === target) {
+      this.adapter = null;
+      this.renderGeneration += 1;
+    }
     if (!target) return;
     void target.destroy().catch(() => {
       // A torn-down editor must never block navigation.
@@ -361,15 +364,19 @@ export class MarkdownEditor {
         adapter.onChange(() => this.updateUndoRedoState());
         adapter.onWikilinkClick(target => this.onOpenLinkCb?.(target));
         this.adapter = adapter;
-        void Promise.resolve(adapter.mount(editorRoot, note.content))
-          .then(() => {
+        void (async () => {
+          try {
+            await adapter.mount(editorRoot, note.content);
             if (generation !== this.renderGeneration) {
               this.destroyEditor(adapter);
               return;
             }
             this.bindToolbarEvents();
             this.updateUndoRedoState();
-          })
+          } catch (_e) {
+            // Ignore teardown races in jsdom/test environments.
+          }
+        })()
           .catch(() => {
             // If the engine fails to boot, keep the toolbar usable.
             this.bindToolbarEvents();

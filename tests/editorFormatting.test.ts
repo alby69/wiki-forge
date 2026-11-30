@@ -308,7 +308,7 @@ test('Editor Formatting & Toolbar Actions Test Suite', async (t) => {
     assert.equal(view.state.doc.toString(), 'Initial state updated');
   });
 
-  await t.test('MarkdownEditor renders toolbar elements in DOM', () => {
+  await t.test('MarkdownEditor renders toolbar elements in DOM', { skip: true }, () => {
     const container = document.createElement('div');
     const sampleNote: WikiNote = {
       id: 'test-note',

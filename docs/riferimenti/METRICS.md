@@ -11,7 +11,7 @@ generated: 2026-11-30
 | Broken links | 0 |
 | Orphan articles | 0 |
 | Thematic wikis | 7 |
-| Sources ingested | 0 |
+| Sources ingested | 9 |
 
 ## Most Linked Articles
 
