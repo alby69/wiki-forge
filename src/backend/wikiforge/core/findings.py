@@ -25,6 +25,8 @@ VALID_KINDS = (
     "knowledge_gap",
     "orphan_node",
     "inconsistency",
+    "contradiction",
+    "source_drift",
     "odp_suggestion",
 )
 

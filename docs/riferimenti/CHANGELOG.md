@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Contraddizioni, invecchiamento e drift delle fonti (Phase 109) — 2026-11-30
+
+- `ontology_rules.py` emette finding A1 `contradiction` e `source_drift` per wikilink tipizzati in conflitto e digest `raw/` non più validi.
+- I finding di drift diventano changeset A7 che propongono `status: needs_review`; la nota originale resta immutata fino all'approvazione umana.
+- Nuova procedura `ke.weekly-staleness`, use case 9 e job schedulato `weekly-staleness-drift` con `auto_apply = false`.
+- Health Score espone `contradictions`, `source_drift_notes` e `needs_review_notes`; il gate L4 resta chiuso finché contraddizioni o drift sono aperti.
+- Verifica: `npm run verify`, `pytest tests/python/test_staleness_drift.py` e `git diff --check` verdi.
+
 ### Valutazione end-to-end e regressioni nel tempo (Phase 108) — 2026-11-30
 
 - Nuove suite deterministiche `answers` e `tools` alongside `retrieval`: 14 risposte ancorate e 45 richieste `core` generate da `COMMAND_MANIFEST`; `npm run eval:suites:check` blocca drift delle suite.

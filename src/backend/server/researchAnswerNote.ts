@@ -33,7 +33,7 @@ const OKF_TYPES = new Set([
   'StudyGuide', 'Quiz',
 ]);
 
-const OKF_STATUSES = new Set(['draft', 'stable', 'deprecated']);
+const OKF_STATUSES = new Set(['draft', 'needs_review', 'stable', 'deprecated']);
 const ACTOR = /^(human:[a-zA-Z0-9_-]+|process:[a-zA-Z0-9_-]+|[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+)$/;
 const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/;
 

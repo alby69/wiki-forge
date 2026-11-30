@@ -6,7 +6,7 @@ OKF v0.2 Bundle Linter and Validator for wiki-forge.
 Validates:
 1. Non-reserved Markdown files have valid YAML frontmatter with a non-empty `type`.
 2. Timestamps in `generated.at`, `verified[].at`, and `stale_after` follow ISO 8601.
-3. Field `status` is one of ['draft', 'stable', 'deprecated'].
+3. Field `status` is one of ['draft', 'needs_review', 'stable', 'deprecated'].
 4. `sources[].resource` is present and non-empty for source entries.
 5. Reserved `index.md` has no frontmatter (except optional `okf_version: "0.2"` at bundle root).
 6. Reserved `log.md` follows OKF §9 format with ISO date headings (## YYYY-MM-DD).
@@ -107,8 +107,8 @@ def lint_file(file_path: Path, wiki_root: Path) -> list[str]:
 
     # Rule 2: `status` field check
     status = fm.get("status", "stable")
-    if status not in ("draft", "stable", "deprecated"):
-        errors.append(f"{rel_path}: Invalid 'status': '{status}'. Must be one of ['draft', 'stable', 'deprecated'].")
+    if status not in ("draft", "needs_review", "stable", "deprecated"):
+        errors.append(f"{rel_path}: Invalid 'status': '{status}'. Must be one of ['draft', 'needs_review', 'stable', 'deprecated'].")
 
     # Rule 3: Timestamps check
     stale_after = fm.get("stale_after")

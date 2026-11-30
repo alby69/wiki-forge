@@ -377,7 +377,7 @@ verified:
     at: 2026-10-20T12:00:00Z
 ```
 
-#### b) Status (ciclo di vita) — `draft` | `stable` | `deprecated`
+#### b) Status (ciclo di vita) — `draft` | `needs_review` | `stable` | `deprecated`
 
 - Si modifica **a mano nella frontmatter** dall'editor (es. `status: draft`), oppure portandolo a `stable` con il flag di `/verify` (consigliato, perché soddisfa la Regola 3).
 - `deprecated` segna la nota come superata: usa quando una fonte viene ritirata o sostituita da una versione più recente.

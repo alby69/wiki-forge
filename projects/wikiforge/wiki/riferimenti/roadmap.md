@@ -111,7 +111,7 @@ di [`docs/README.md`](docs-readme.md).
 | 106 | Profili di tool MCP e superficie minima | ✅ | Profili condivisi, `core` ≤15 tool, filtro RBAC e lint nel manifest. |
 | 107 | Isolamento, supply chain dei modelli e air-gapped verificato | ✅ | Threat model STRIDE, sandbox bwrap, SHA-256 GGUF, 40 payload e job air-gapped. |
 | 108 | Valutazione end-to-end: risposte, tool e regressioni nel tempo | ✅ | Suite answers/tools, ratchet deterministico e trend. |
-| 109 | Contraddizioni, invecchiamento e drift delle fonti | ⬜ | Rilevatore contraddizioni, drift fonte→nota e procedure staleness. |
+| 109 | Contraddizioni, invecchiamento e drift delle fonti | ✅ | Rilevatore contraddizioni, drift fonte→nota e procedure staleness. |
 | 110 | Ingestione robusta con report di qualità | ⬜ | Report conversione, dedupe e ingesto sandbox. |
 | 111 | Revisione di team e sincronizzazione Git-native | ⬜ | Quattro occhi, UI revisioni e changeset→Git. |
 | 112 | Tracing end-to-end e pannello Uso IA | ⬜ | `traceparent`, span bus e dashboard operativa. |
@@ -562,7 +562,7 @@ accettazione verificati e `npm run verify` verde.
 - `tests/evalE2E.test.ts` copre suite verdi, regressione artificiale intercettata dal ratchet e giudice avversariale che non modifica il gate; `read_retrieval_eval()` legge correttamente `metrics.hybrid`.
 - E2E air-gapped usa il provider `local` mock in sandbox e la factory LLM non degrada silenziosamente i provider vietati dal profilo privacy.
 
-## Phase 109 — Contraddizioni, invecchiamento e drift delle fonti ⬜ Todo
+## Phase 109 — Contraddizioni, invecchiamento e drift delle fonti ✅ Done
 
 **Goal:** Conoscenza affidabile nel tempo senza controllo manuale costante.
 
@@ -573,6 +573,12 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - ≥4 su 5 contraddizioni seminate rilevate senza correzioni automatiche; drift entro un ciclo scheduler.
+
+**Done:**
+- `ontology_rules.py` emette finding A1 `contradiction` e `source_drift` in envelope `wikiforge.finding/v1`; il digest `raw/` cambiato propone `status: needs_review` senza mutare la nota.
+- `findingChangeset.ts` accetta i nuovi kind e converte il drift in changeset A7 di proposta con snapshot e approvazione umana; nessuna correzione automatica.
+- `ke.weekly-staleness` e il job schedulato `weekly-staleness-drift` (`auto_apply = false`) completano il ciclo settimanale; Health Score espone `contradictions`, `source_drift_notes` e `needs_review_notes` e blocca L4 finché restano aperture.
+- `tests/python/test_staleness_drift.py` verifica 5 contraddizioni seminate e il drift di fonte; `tests/findingChangeset.test.ts` verifica la proposta `needs_review` senza scrittura diretta.
 
 ## Phase 110 — Ingestione robusta con report di qualità ⬜ Todo
 

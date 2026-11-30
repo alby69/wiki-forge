@@ -79,11 +79,11 @@ describe('Schedule configuration validation (F1)', () => {
     assert.deepStrictEqual(result.errors, []);
     assert.strictEqual(result.config.timezone, 'Europe/Rome');
     assert.strictEqual(result.config.maxConcurrency, 1);
-    assert.strictEqual(result.jobs.filter((job) => job.jobKind !== 'script').length, 9,
-      'the original 9 Use Case jobs are unchanged');
-    assert.strictEqual(result.jobs.length, 11);
+    assert.strictEqual(result.jobs.filter((job) => job.jobKind !== 'script').length, 10,
+      'the shipped Use Case jobs are loaded');
+    assert.strictEqual(result.jobs.length, 12);
     assert.ok(result.jobs.every((job) => job.autoApply === false));
-    assert.strictEqual(result.jobs.filter((job) => job.enabled).length, 6);
+    assert.strictEqual(result.jobs.filter((job) => job.enabled).length, 7);
 
     const scriptJobs = result.jobs.filter((job) => job.jobKind === 'script');
     assert.deepStrictEqual(
@@ -108,6 +108,12 @@ describe('Schedule configuration validation (F1)', () => {
     assert.deepStrictEqual(driftJob?.steps, [0], 'only the read-only drift step runs');
     assert.strictEqual(driftJob?.enabled, true);
     assert.strictEqual(driftJob?.autoApply, false);
+
+    const stalenessJob = result.jobs.find((job) => job.id === 'weekly-staleness-drift');
+    assert.strictEqual(stalenessJob?.useCaseId, 'ke_weekly_staleness', 'Fase 109 staleness job is configured');
+    assert.deepStrictEqual(stalenessJob?.steps, [0, 1]);
+    assert.strictEqual(stalenessJob?.enabled, true);
+    assert.strictEqual(stalenessJob?.autoApply, false);
   });
 
   it('skips invalid jobs but keeps the valid ones', () => {

@@ -104,7 +104,7 @@ okf_version: "0.2"
 type: Concept           # Controlled vocabulary: Concept, Process, Entity, Event, Reference, ThesisChapter, Note
 title: "Agentic Knowledge Engineering"
 description: "Systematic design and curation of non-parametric LLM knowledge graphs."
-status: stable          # Lifecycle status: draft, in-review, stable, deprecated
+status: stable          # Lifecycle status: draft, needs_review, stable, deprecated
 author: "human:alby69"
 tags: [knowledge-engineering, llm, okf]
 created: 2026-09-29

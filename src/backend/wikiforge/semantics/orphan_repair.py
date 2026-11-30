@@ -94,7 +94,7 @@ def find_inconsistency_findings(wiki_root: Path, wiki_rel: str = "wiki") -> list
                 )
             )
         status = frontmatter.get("status", "stable")
-        if status not in ("draft", "stable", "deprecated"):
+        if status not in ("draft", "needs_review", "stable", "deprecated"):
             findings.append(
                 make_finding(
                     kind="inconsistency",

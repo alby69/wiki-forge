@@ -1,0 +1,30 @@
+id = "ke.weekly-staleness"
+title = "Weekly Contradiction and Source Drift Review"
+role = "ke"
+description = "Detects contradictions, source hash drift and notes that need editorial review."
+requires = ["ke.ontological-integrity"]
+
+[exit_criteria]
+metric = "source_drift_notes"
+op = "=="
+value = 0
+
+[[steps]]
+id = "detect_staleness"
+kind = "auto"
+script = "ontology_rules.py"
+title = "Detect Contradictions and Source Drift"
+description = "Emits read-only findings for contradictory claims and changed raw source digests."
+
+[[steps]]
+id = "measure_staleness"
+kind = "auto"
+script = "okf_stats.py"
+title = "Measure Stale and Needs-Review Notes"
+description = "Collects lifecycle counts used by the Health Score."
+
+[[steps]]
+id = "review"
+kind = "review"
+title = "Review Staleness Proposals"
+description = "Approve or reject changesets that propose needs_review status; never auto-apply."

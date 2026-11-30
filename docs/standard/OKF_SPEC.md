@@ -46,7 +46,7 @@ title: "LLM Wiki Pattern"                 # Display title (if omitted, derived f
 description: "Karpathy's LLM Wiki pattern" # One-line summary for snippets and index generation
 resource: "https://example.com/spec"     # Optional canonical URI or source path
 tags: [topic/ai, status/stable]          # Namespaced tag array
-status: stable                           # draft | stable | deprecated (default: stable)
+status: stable                           # draft | needs_review | stable | deprecated (default: stable)
 stale_after: 2027-12-31T00:00:00Z        # ISO 8601 expiry timestamp
 
 generated:
@@ -75,7 +75,7 @@ sources:                                 # Source provenance and credibility sig
 | `type` | **REQUIRED** | String from controlled vocabulary (`Concept`, `Paper`, `Book`, `Tool`, `Process`, `Playbook`, `Reference`, `StudyGuide`, `Quiz`, etc.) |
 | `title` | Recommended | Human-readable document title. |
 | `description` | Recommended | One-line concise summary. |
-| `status` | Recommended | One of `draft`, `stable`, `deprecated`. Default is `stable`. |
+| `status` | Recommended | One of `draft`, `needs_review`, `stable`, `deprecated`. Default is `stable`. |
 | `stale_after` | Optional | ISO 8601 timestamp marking when content needs re-verification. |
 | `generated` | Recommended | Object with `by` (actor) and `at` (ISO timestamp). |
 | `verified` | Optional | List of verification objects with `by` and `at`. |

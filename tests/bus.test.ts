@@ -134,7 +134,7 @@ test('catalogue HTTP routes are served through the backend bus without behaviour
     success: boolean; useCases: unknown[];
   };
   assert.equal(useCases.success, true);
-  assert.equal(useCases.useCases.length, 8);
+  assert.equal(useCases.useCases.length, 9);
 
   const invalidSave = await fetch(`http://localhost:${port}/api/wiki/save`, {
     method: 'POST',

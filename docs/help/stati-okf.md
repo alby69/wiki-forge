@@ -43,7 +43,7 @@ La scheda **Confronta versioni** della Review Studio mostra il diff unificato tr
 
 ## Gli altri stati (frontmatter OKF)
 
-Oltre alla fiducia, le note OKF v0.2 portano nel frontmatter: `type` (tipo), `status` (es. draft/stable/deprecated), `version`, `maturity` e i **tag**. Lo **stato di obsolescenza** (`stale_after`) segnala quando una nota andrebbe riveduta.
+Oltre alla fiducia, le note OKF v0.2 portano nel frontmatter: `type` (tipo), `status` (es. draft/needs_review/stable/deprecated), `version`, `maturity` e i **tag**. Lo **stato di obsolescenza** (`stale_after`) segnala quando una nota andrebbe riveduta.
 
 ## Verificare in loto la tua busta
 
