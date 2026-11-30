@@ -59,6 +59,9 @@ jobs:
       - name: Retrieval eval gate (hybrid vs lexical baseline)
         run: npm run eval:check
 
+      - name: End-to-end eval gate (answers, tools, retrieval)
+        run: npm run eval:e2e
+
       - name: Full verify (docs, manifest, typecheck, build, tests, coverage, E2E)
         run: npm run verify
 

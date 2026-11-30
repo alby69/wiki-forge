@@ -86,8 +86,14 @@ def read_retrieval_eval(repo_root: Path) -> Dict[str, Any]:
     if not isinstance(data, dict):
         return {"available": False, "passed": False, "path": HEALTH_EVAL_REPORT}
 
-    metrics = data.get("metrics", {})
-    metrics = metrics if isinstance(metrics, dict) else {}
+    raw_metrics = data.get("metrics", {})
+    metrics = raw_metrics if isinstance(raw_metrics, dict) else {}
+    hybrid = metrics.get("hybrid", {})
+    hybrid = hybrid if isinstance(hybrid, dict) else {}
+    effective_metrics = dict(hybrid)
+    for key in ("recall@5", "mrr", "citation_precision", "correct_abstention_rate"):
+        if key not in effective_metrics and key in metrics:
+            effective_metrics[key] = metrics[key]
     summary: Dict[str, Any] = {
         "available": True,
         "passed": bool(data.get("passed", False)),
@@ -98,7 +104,7 @@ def read_retrieval_eval(repo_root: Path) -> Dict[str, Any]:
     }
     for key in ("recall@5", "mrr", "citation_precision", "correct_abstention_rate"):
         try:
-            summary[key] = round(float(metrics.get(key, 0.0)), 4)
+            summary[key] = round(float(effective_metrics.get(key, 0.0)), 4)
         except (TypeError, ValueError):
             summary[key] = 0.0
     return summary

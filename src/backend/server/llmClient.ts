@@ -797,40 +797,37 @@ export class LlmClientFactory {
   }
 
   public static async createFromTomlFile(configPath: string): Promise<{ client: LlmClient; projectContext: string; projectTitle: string }> {
+    let content = '';
     try {
-      const resolvedCommand = await ensureOpenCodeConfigured(configPath);
-      const content = await fs.readFile(configPath, 'utf-8');
-      const { agentLlmConfig, projectContext, projectTitle } = parseConfigToml(content);
-
-      if (agentLlmConfig.provider === 'opencode' && resolvedCommand) {
-        agentLlmConfig.opencode_command = resolvedCommand;
-      }
-
-      const baseClient = LlmClientFactory.createClient(agentLlmConfig);
-      const stateDir = path.resolve(path.dirname(configPath), '..', '.wiki-forge');
-      const client = agentLlmConfig.dailyTokenLimit && agentLlmConfig.dailyTokenLimit > 0
-        ? new InstrumentedLlmClient(baseClient, agentLlmConfig.provider || 'unknown', agentLlmConfig.model || 'unknown', {
-            dailyTokenLimit: agentLlmConfig.dailyTokenLimit || 0,
-            softTokenLimit: agentLlmConfig.softTokenLimit || 0,
-            hardTokenLimit: agentLlmConfig.hardTokenLimit || 0,
-          }, stateDir)
-        : baseClient;
-      return {
-        client,
-        projectContext,
-        projectTitle,
-      };
+      content = await fs.readFile(configPath, 'utf-8');
     } catch (_err) {
-      const defaultConfig: LlmConfig = {
-        provider: 'opencode',
-        opencode_command: 'opencode',
-        opencode_args: ['run', '--format', 'json'],
-      };
-      return {
-        client: LlmClientFactory.createClient(defaultConfig),
-        projectContext: '',
-        projectTitle: '',
-      };
+      content = '';
     }
+    let parsed;
+    try {
+      parsed = parseConfigToml(content);
+    } catch (_err) {
+      parsed = parseConfigToml('');
+    }
+    const { agentLlmConfig, projectContext, projectTitle } = parsed;
+    const resolvedCommand = content ? await ensureOpenCodeConfigured(configPath) : undefined;
+    if (agentLlmConfig.provider === 'opencode' && resolvedCommand) {
+      agentLlmConfig.opencode_command = resolvedCommand;
+    }
+
+    const baseClient = LlmClientFactory.createClient(agentLlmConfig);
+    const stateDir = path.resolve(path.dirname(configPath), '..', '.wiki-forge');
+    const client = agentLlmConfig.dailyTokenLimit && agentLlmConfig.dailyTokenLimit > 0
+      ? new InstrumentedLlmClient(baseClient, agentLlmConfig.provider || 'unknown', agentLlmConfig.model || 'unknown', {
+          dailyTokenLimit: agentLlmConfig.dailyTokenLimit || 0,
+          softTokenLimit: agentLlmConfig.softTokenLimit || 0,
+          hardTokenLimit: agentLlmConfig.hardTokenLimit || 0,
+        }, stateDir)
+      : baseClient;
+    return {
+      client,
+      projectContext,
+      projectTitle,
+    };
   }
 }
