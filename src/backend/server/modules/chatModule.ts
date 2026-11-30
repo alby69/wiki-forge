@@ -11,6 +11,7 @@ import { error, json, sse, type ApiResult } from '../api/http';
 import type { CommandContext, DomainModule, MessageBus } from '../bus/messageBus';
 import type { ChatPort } from '../../app/ports';
 import type { ChatRequest } from '@shared/domain/scripts';
+import { turnGuard } from '../privacy/turnGuard';
 
 type Payload = Record<string, unknown>;
 
@@ -40,6 +41,9 @@ export class ChatModule implements DomainModule {
       stream: asBool(payload.stream),
     };
     const isStream = payload.stream === true || String(payload.Accept ?? '').includes('text/event-stream');
+    const actor = context.principal?.actor ?? 'process:api-token';
+    turnGuard.begin(projectId, actor);
+    if (payload.confirmEffects === true) turnGuard.confirmEffects(projectId, actor);
 
     if (isStream) {
       return sse(async (res) => {

@@ -104,3 +104,43 @@ jobs:
           name: playwright-report-smoke
           path: playwright-report
           if-no-files-found: ignore
+
+  airgap:
+    name: air-gapped contract and core E2E
+    runs-on: ubuntu-latest
+    env:
+      WIKI_FORGE_PRIVACY_MODE: airgapped
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          npm ci
+          sudo apt-get update && sudo apt-get install -y bubblewrap util-linux pandoc
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Check air-gapped profile contract
+        run: npm run verify:airgap
+
+      - name: Run security and supply-chain tests
+        run: node --import tsx --test tests/security/injection/*.test.ts tests/ggufValidator.test.ts tests/sandbox.test.ts
+
+      - name: Run core E2E without cloud provider
+        run: npm run test:e2e

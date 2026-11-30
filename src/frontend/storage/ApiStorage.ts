@@ -191,16 +191,37 @@ export class ApiStorage implements IStorage {
     return { models: json.models, activeModelPath: json.activeModelPath };
   }
 
+  public async registerGgufPath(
+    modelPath: string,
+    expectedChecksumSha256: string,
+    projectId?: string,
+  ): Promise<unknown> {
+    const id = projectId || this.getActiveProjectId();
+    const json = await this.request('projects.gguf.registerPath', {
+      params: { id },
+      body: { path: modelPath, expectedChecksumSha256 },
+    });
+    this.requireOk(json, 'projects.gguf.registerPath failed');
+    return json.model;
+  }
+
   public async startGgufUpload(
     fileName: string,
     size: number,
     chunkCount: number,
     projectId?: string,
+    expectedChecksumSha256?: string,
   ): Promise<string> {
     const id = projectId || this.getActiveProjectId();
+    const body: { fileName: string; size: number; chunkCount: number; expectedChecksumSha256?: string } = {
+      fileName,
+      size,
+      chunkCount,
+    };
+    if (expectedChecksumSha256) body.expectedChecksumSha256 = expectedChecksumSha256;
     const json = await this.request('projects.gguf.uploadStart', {
       params: { id },
-      body: { fileName, size, chunkCount },
+      body,
     });
     this.requireOk(json, 'projects.gguf.uploadStart failed');
     return json.uploadId;

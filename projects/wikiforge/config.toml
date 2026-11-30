@@ -130,3 +130,6 @@ wikiforge = "wikiforge"
 
 [mcp]
 profile = "core"
+
+[privacy]
+mode = "normal"

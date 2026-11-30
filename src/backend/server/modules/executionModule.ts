@@ -12,6 +12,8 @@ import * as path from 'node:path';
 import { error, sse, type ApiResult } from '../api/http';
 import type { DomainModule, MessageBus } from '../bus/messageBus';
 import { spawnManaged } from '../process/scriptRunner';
+import { assertSandboxAvailable } from '../process/sandbox';
+import { evaluateScriptNetwork, loadPrivacyMode } from '../privacy/policy';
 import { resolveToolScript } from '../toolPaths';
 import { runUseCase, type UseCaseEvent } from '../useCaseRunner';
 import type { ExecutionPort } from '../../app/ports';
@@ -65,6 +67,10 @@ export class ExecutionModule implements DomainModule {
       const cliArgs = this.services.buildCliArgs(scriptDef, userArgs);
       const projRoot = await this.services.resolveRoot(projectId);
       const scriptPath = resolveToolScript(this.services.rootDir, scriptDef.path);
+      const privacyMode = await loadPrivacyMode(this.services.rootDir);
+      const networkDecision = evaluateScriptNetwork(scriptDef.automation?.requires, privacyMode);
+      if (!networkDecision.allowed) return error(networkDecision.reason ?? 'Blocked', 403);
+      if (privacyMode === 'airgapped') assertSandboxAvailable();
 
       return sse((res) => {
         res.write(`data: ${JSON.stringify({
@@ -90,6 +96,14 @@ export class ExecutionModule implements DomainModule {
           args: [scriptPath, ...cliArgs],
           cwd: projRoot,
           extraEnv: scriptEnv,
+          sandbox: privacyMode === 'airgapped'
+            ? {
+                rootDir: this.services.rootDir,
+                writableDirs: [projRoot, path.join(projRoot, '.wiki-forge')],
+                timeoutSeconds: 900,
+                maxMemoryMb: 1024,
+              }
+            : undefined,
           onStdout: (text) => {
             res.write(`data: ${JSON.stringify({ type: 'stdout', text })}\n\n`);
           },

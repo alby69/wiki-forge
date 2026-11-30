@@ -23,6 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Isolamento, supply chain dei modelli e air-gapped verificato (Phase 107) — 2026-11-30
+
+- Aggiunto `docs/architettura/THREAT_MODEL.md` con analisi STRIDE e residue difese in profondità.
+- `turnGuard` blocca i comandi chat con effetti dopo la lettura di note con istruzioni nascoste, finché l'utente non conferma esplicitamente nello stesso turno; suite injection estesa a 40 payload con scenari agent/MCP.
+- Sandbox bubblewrap per worker LLM e script in modalità air-gapped: rete disabilitata, FS read-only, directory scrivibili esplicite, UID/GID `nobody`, limiti CPU/RAM/tempo; fail-closed se `bwrap` non è disponibile.
+- Validatore GGUF con fuzz deterministico su 10.000 input; SHA-256 obbligatorio per registrazione da percorso locale e verificato anche negli upload riprendibili.
+- Nuovo profilo `config/airgapped.toml`, validazione `[privacy].mode`, `npm run verify:airgap`, badge `AIR-GAPPED` nella UI, asset reveal locali e job CI dedicato.
+- Verifica: `npm run verify`, `npm run verify:airgap` e `git diff --check` verdi.
+
 ### Profili di tool MCP e superficie minima (Phase 106) — 2026-11-30
 
 - Nuovo `src/shared/mcp/profiles.ts`: profili `core`, `research`, `study`, `review`, `automation`, `admin`, classificazione deterministica, stima token e lint delle descrizioni; la classificazione è la sorgente condivisa usata anche dal generatore del manifest.

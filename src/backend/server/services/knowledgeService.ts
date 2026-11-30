@@ -6,6 +6,7 @@ import { MarkdownParser } from '@shared/domain/markdownParser';
 import { ensureOkfFrontmatter } from '@shared/domain/okfFrontmatter';
 import type { WikiNote } from '@shared/domain/wiki';
 import type { ScriptDef } from '@shared/domain/scripts';
+import { detectHiddenInstructions, wrapUntrusted } from '@shared/domain/contentSecurity';
 import { LlmClient, LlmClientFactory } from '../llmClient';
 import {
   DocumentMove,
@@ -90,6 +91,7 @@ import { handleDocsRequest } from '../api/docsBrowser';
 import { json, readJsonBody, readJsonBodyWithRaw, sendApiResult } from '../api/http';
 import { createValidationMiddleware } from '../api/validation';
 import { createMessageBus, type MessageBus, type Principal } from '../bus/messageBus';
+import { turnGuard } from '../privacy/turnGuard';
 import { authenticateRequest, deriveRequestPrincipal, legacyPrincipal } from '../auth/principal';
 import { bearerTokenFromRequest, UNAUTHORIZED_MESSAGE, apiTokenFromRequest } from '../auth/apiToken';
 import { actorKind, canonicalActor, PROCESS_FALLBACK_ACTOR } from '../auth/actor';
@@ -138,7 +140,8 @@ export const knowledgeMethods = {
   async retrieveContextNotes(this: Host,
     query: string,
     notes: WikiNote[],
-    limit: number = 5
+    limit: number = 5,
+    options: { projectId?: string; actor?: string } = {}
   ): Promise<WikiNote[]> {
     if (!query.trim() || notes.length === 0) return [];
     const hits = await defaultRetriever.retrieve(query, notes, { limit });
@@ -146,7 +149,18 @@ export const knowledgeMethods = {
     const selected = hits
       .map(hit => byId.get(hit.id))
       .filter((note): note is WikiNote => Boolean(note));
-    return selected.length > 0 ? selected : notes.slice(0, 3);
+    const chosen = selected.length > 0 ? selected : notes.slice(0, 3);
+    const projectId = options.projectId ?? 'default';
+    const actor = options.actor ?? PROCESS_FALLBACK_ACTOR;
+    return chosen.map((note) => {
+      const report = detectHiddenInstructions(note.content);
+      if (!report.risky) return note;
+      turnGuard.observeContent(projectId, actor, note.content);
+      return {
+        ...note,
+        frontmatter: { ...note.frontmatter, trust: 'untrusted' },
+      };
+    });
   },
 
   async processChatCommandStream(this: Host,
@@ -184,7 +198,7 @@ export const knowledgeMethods = {
     }
 
     const notes = await this.readAllWikiNotes(projectId);
-    const contextNotes = await this.retrieveContextNotes(args, notes);
+    const contextNotes = await this.retrieveContextNotes(args, notes, 5, { projectId, actor: principal?.actor ?? PROCESS_FALLBACK_ACTOR });
 
     const systemPrompt = await this.getSystemPrompt();
     const client = await this.getOrInitLlmClient();
@@ -246,7 +260,8 @@ export const knowledgeMethods = {
     }
 
     // Select context notes through the shared Retriever port.
-    const contextNotes = await this.retrieveContextNotes(args, notes);
+    const contextNotes = await this.retrieveContextNotes(args, notes, 5, { projectId, actor: principal?.actor ?? PROCESS_FALLBACK_ACTOR });
+    turnGuard.assertEffectAllowed(command, projectId, principal?.actor ?? PROCESS_FALLBACK_ACTOR);
 
     // Handle commands or general freeform query
     switch (command) {

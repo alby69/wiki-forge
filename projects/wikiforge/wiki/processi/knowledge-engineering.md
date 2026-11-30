@@ -205,7 +205,7 @@ Stdio client:
 npm run mcp -- --project <id> --token <token>
 ```
 
-**Current state (2026-11-25):** the tool list above is generated from the shared command manifest, which the MCP, CLI and UI adapters all consume; MCP exposes 120 tools from 112 HTTP routes and 166 bus handlers. The authoritative entrypoint is `bin/mcp.ts` (spawned by `wf mcp` as a child process) and `src/backend/server/mcp_server.py` is only a compatibility shim. Every dispatch is recorded by the central command audit, with the principal always present on the bus. `.wiki-forge/` is the unified state root for the Node runtime and the Python health/procedure engine: the Node StateStore remains in `.wiki-forge/state/`, and legacy `.wikiforge/` files are only handled by the explicit migration tool.
+**Current state (2026-11-25):** the tool list above is generated from the shared command manifest, which the MCP, CLI and UI adapters all consume; MCP exposes 121 tools from 113 HTTP routes and 174 bus handlers. The authoritative entrypoint is `bin/mcp.ts` (spawned by `wf mcp` as a child process) and `src/backend/server/mcp_server.py` is only a compatibility shim. Every dispatch is recorded by the central command audit, with the principal always present on the bus. `.wiki-forge/` is the unified state root for the Node runtime and the Python health/procedure engine: the Node StateStore remains in `.wiki-forge/state/`, and legacy `.wikiforge/` files are only handled by the explicit migration tool.
 
 ### B. W3C Semantic Export (RDF / JSON-LD / Turtle)
 Export knowledge base into W3C RDF graph standards (`output/wiki_export.jsonld`, `output/wiki_export.ttl`):

@@ -36,6 +36,7 @@ CONFIG_SCHEMA: dict[str, Any] = {
     "project": {"name": str, "title": str, "language": str, "context": str},
     "paths": {"*": str},
     "mcp": {"profile": str},
+    "privacy": {"mode": str},
     "conversion": {"ocr": bool},
     "audio": {
         "enabled": bool,
@@ -210,6 +211,7 @@ def _validate(value: Any, spec: Any, path: str, problems: list[str]) -> None:
 
 
 MCP_PROFILES = frozenset({"core", "research", "study", "review", "automation", "admin"})
+PRIVACY_MODES = frozenset({"normal", "airgapped"})
 
 
 def validate_config_shape(data: Any, *, source: str = "config.toml") -> list[str]:
@@ -226,6 +228,10 @@ def validate_config_shape(data: Any, *, source: str = "config.toml") -> list[str
     if isinstance(mcp, dict) and isinstance(mcp.get("profile"), str):
         if mcp["profile"] not in MCP_PROFILES:
             problems.append(f"{source}.mcp.profile: unknown profile {mcp['profile']!r}")
+    privacy = data.get("privacy")
+    if isinstance(privacy, dict) and isinstance(privacy.get("mode"), str):
+        if privacy["mode"] not in PRIVACY_MODES:
+            problems.append(f"{source}.privacy.mode: unknown mode {privacy['mode']!r}")
     return problems
 
 

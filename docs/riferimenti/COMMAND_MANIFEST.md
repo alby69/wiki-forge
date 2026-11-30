@@ -5,12 +5,12 @@
 > `src/frontend/components/chat/commandCatalog.ts`, `src/backend/server/agentServer.ts`
 > e `src/shared/mcp/definitions.ts`.
 
-- Route HTTP: **112**
-- Handler bus: **173**
+- Route HTTP: **113**
+- Handler bus: **174**
 - Comandi slash catalogati: **52**
 - Comandi slash con case dedicato: **53**
-- Tool MCP: **120**
-- Profili MCP: `core` (15) · `research` (16) · `study` (15) · `review` (17) · `automation` (26) · `admin` (46)
+- Tool MCP: **121**
+- Profili MCP: `core` (15) · `research` (16) · `study` (15) · `review` (17) · `automation` (26) · `admin` (47)
 - Gap noti: **0**
 
 ## Route HTTP
@@ -67,6 +67,7 @@
 | `projects.config.put` | PUT | `/api/projects/:id/config` | sì |
 | `projects.gguf.list` | GET | `/api/projects/:id/models/gguf` | sì |
 | `projects.gguf.uploadStart` | POST | `/api/projects/:id/models/gguf/start` | sì |
+| `projects.gguf.registerPath` | POST | `/api/projects/:id/models/gguf/register-path` | sì |
 | `projects.gguf.uploadChunk` | POST | `/api/projects/:id/models/gguf/chunk` | sì |
 | `projects.gguf.uploadFinalize` | POST | `/api/projects/:id/models/gguf/finalize` | sì |
 | `projects.gguf.activate` | POST | `/api/projects/:id/models/gguf/activate` | sì |
@@ -241,6 +242,7 @@
 | `wf_projects_config_put` | `projects.config.put` | admin | sì | no |
 | `wf_projects_gguf_list` | `projects.gguf.list` | admin | no | no |
 | `wf_projects_gguf_uploadStart` | `projects.gguf.uploadStart` | admin | sì | no |
+| `wf_projects_gguf_registerPath` | `projects.gguf.registerPath` | admin | sì | no |
 | `wf_projects_gguf_uploadChunk` | `projects.gguf.uploadChunk` | admin | sì | no |
 | `wf_projects_gguf_uploadFinalize` | `projects.gguf.uploadFinalize` | admin | sì | no |
 | `wf_projects_gguf_activate` | `projects.gguf.activate` | admin | sì | no |
