@@ -25,7 +25,8 @@
     "wf": "node --import tsx bin/wf.ts",
     "mcp": "node --import tsx bin/mcp.ts",
     "worker": "node --import tsx bin/worker.ts",
-    "manifest:gaps": "node --import tsx scripts/gen_manifest_gaps.mjs"
+    "manifest:gaps": "node --import tsx scripts/gen_manifest_gaps.mjs",
+    "bench": "python3 scripts/gen_bench_vault.py --count 10000 && echo bench-ready"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

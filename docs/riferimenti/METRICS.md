@@ -6,24 +6,15 @@ generated: 2026-11-30
 
 | Metric | Value |
 |--------|-------|
-| Total articles | 35 |
-| Total wikilinks | 149 |
+| Total articles | 0 |
+| Total wikilinks | 0 |
 | Broken links | 0 |
 | Orphan articles | 0 |
-| Thematic wikis | 7 |
+| Thematic wikis | 0 |
 | Sources ingested | 0 |
 
 ## Most Linked Articles
 
 | Article | Inbound Links |
 |---------|---------------|
-| [[governance-controllo-responsabilita]] | 17 |
-| [[competenze-e-hr]] | 17 |
-| [[linee-guida-tesi-hr]] | 15 |
-| [[sostituzione-o-trasformazione]] | 12 |
-| [[concezioni-dell-ia]] | 11 |
-| [[capacita-emergenti-llm]] | 9 |
-| [[wiki-forge-script-panel]] | 9 |
-| [[nello-cristianini]] | 7 |
-| [[stefano-gatti]] | 6 |
-| [[david-graeber]] | 6 |
+| None | 0 |

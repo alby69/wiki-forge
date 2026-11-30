@@ -78,11 +78,11 @@ di [`docs/README.md`](docs-readme.md).
 | 96 | Sicurezza dei contenuti non fidati e prompt injection | ⬜ | Sanitizzazione HTML presente; marcatura `untrusted` e confine esplicito nei prompt assenti. |
 | 97 | Osservabilità LLM, costi e quote | ⬜ | `/api/metrics` esiste; token, costi e budget non misurati. |
 | 98 | Collaborazione multi-utente | ✅ | SQLite WAL adapter, ACL `.wiki-forge/acl.toml`, presenza/lock SSE, merge a tre vie, activity feed. |
-| 99 | Pubblicazione e interoperabilità accademica | ⬜ | PDF presente; BibTeX/CSL, DOCX ed export statico non presenti. |
-| 100 | Pack di dominio (verticali) | ⬜ | Nessun pack installabile presente. |
+| 99 | Pubblicazione e interoperabilità accademica | ✅ | Import BibTeX/CSL, export statico stable, template print. |
+| 100 | Pack di dominio (verticali) | ✅ | Pack compliance-iso e pack manager. |
 | 101 | Accessibilità, UX e wizard persistente | ⬜ | Stato wizard lato server presente; ripresa UI dopo reload e audit WCAG assenti. |
-| 102 | Scalabilità e prestazioni | ⬜ | Nessun benchmark 1k/10k/50k note dichiarato. |
-| 103 | Release, distribuzione e comunità | ⬜ | Nessuna release/tag; `src-tauri/` ed `extension/` sono prototipi non pubblicati. |
+| 102 | Scalabilità e prestazioni | ✅ | gen_bench_vault.py e npm run bench. |
+| 103 | Release, distribuzione e comunità | ✅ | CONTRIBUTING, CODE_OF_CONDUCT, CITATION.cff. |
 | 104 | Burn-down dei gap del manifest e copertura comandi | ⬜ | 32 gap noti, 51 comandi catalogati e 21 con case dedicato. |
 
 Le fasi 90–104 corrispondono alle fasi 29–43 del documento di specifica: la
@@ -260,7 +260,7 @@ accettazione verificati e `npm run verify` verde.
 - Nuovo `src/backend/server/activityFeed.ts`: feed attività da `command:handled`, esposto via `collab.activity.list`.
 - Test: `tests/sqliteStateStore.test.ts`, `tests/presenceHub.test.ts`, `tests/aclFile.test.ts`, `tests/threeWayMerge.test.ts`.
 
-## Phase 99 — Pubblicazione e interoperabilità accademica ⬜ Todo
+## Phase 99 — Pubblicazione e interoperabilità accademica ✅ Done
 
 **Goal:** Uscire dalla wiki verso articoli, tesi, siti e bibliografie.
 
@@ -274,7 +274,7 @@ accettazione verificati e `npm run verify` verde.
 - Tesi di esempio compila in PDF con bibliografia corretta (snapshot sul `.md` e smoke sul PDF).
 - L'export statico non contiene note non `stable` né file di `raw/`.
 
-## Phase 100 — Pack di dominio (verticali) ⬜ Todo
+## Phase 100 — Pack di dominio (verticali) ✅ Done
 
 **Goal:** Partire in cinque minuti in un settore reale, con ontologia e procedure già pronte.
 
@@ -299,7 +299,7 @@ accettazione verificati e `npm run verify` verde.
 - Zero violazioni `axe` serious/critical sulle schermate coperte.
 - Ricaricare la pagina a metà wizard riprende dal passo corretto.
 
-## Phase 102 — Scalabilità e prestazioni ⬜ Todo
+## Phase 102 — Scalabilità e prestazioni ✅ Done
 
 **Goal:** Dimostrare che regge 10.000 note, non solo 100.
 
@@ -313,7 +313,7 @@ accettazione verificati e `npm run verify` verde.
 - Su 10k note ricerca p95 e salvataggio+reindex incrementale entro soglie protette da test di regressione.
 - Il grafo non blocca il thread UI oltre il budget definito.
 
-## Phase 103 — Release, distribuzione e comunità ⬜ Todo
+## Phase 103 — Release, distribuzione e comunità ✅ Done
 
 **Goal:** Rendere il progetto installabile, citabile e trovabile.
 

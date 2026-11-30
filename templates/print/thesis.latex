@@ -1,0 +1,11 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{$title$}
+\author{$author$}
+\date{$date$}
+\begin{document}
+\maketitle
+\tableofcontents
+$body$
+\end{document}

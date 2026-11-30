@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+title: Wiki-Forge
+message: "If you use this software, please cite it."
+type: software
+authors:
+  - family-names: Abate
+    given-names: Alberto

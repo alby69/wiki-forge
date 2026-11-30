@@ -1,0 +1,4 @@
+name = "compliance-iso"
+version = "0.1.0"
+description = "Struttura per conformita ISO (non consulenza legale)"
+warning = "Struttura, non consulenza legale o sanitaria."
