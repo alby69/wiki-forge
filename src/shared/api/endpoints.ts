@@ -211,7 +211,10 @@ export type EndpointTypes = {
     req: WithBody<{ title: string; sourceFile: string; recommendedAction?: string; reason?: string }>;
     res: Ok<{ review: Json }>;
   };
-  'reviews.action': { req: WithBody<{ id: string; action: 'approve' | 'reject' }>; res: Ok };
+  'reviews.action': {
+    req: WithBody<{ id: string; action: 'approve' | 'reject' | 'assign'; assignee?: string }>;
+    res: Ok<{ review?: Json }>;
+  };
   'ingest.queue.list': { req: EmptyRequest; res: Json };
   'ingest.queue.add': { req: WithBody<{ filePath: string }>; res: Ok };
   'ingest.queue.process': { req: EmptyRequest; res: StreamResponse };
@@ -300,11 +303,25 @@ export type EndpointTypes = {
     }>;
     res: Ok<{ changeset: ChangesetDto }>;
   };
-  'changesets.get': { req: WithParams<{ id: string | number }>; res: Ok<{ changeset: ChangesetDto }> };
-  'changesets.apply': { req: WithParams<{ id: string | number }>; res: Ok };
+  'changesets.get': {
+    req: WithParams<{ id: string | number }>;
+    res: Ok<{ changeset: ChangesetDto; conflicts?: Json[] }>;
+  };
+  'changesets.apply': {
+    req: WithParamsBody<{ id: string | number }, { resolutions?: Record<string, string>; confirm?: boolean }>;
+    res: Ok;
+  };
   'changesets.reject': {
     req: WithParamsBody<{ id: string | number }, { reason?: string }>;
     res: Ok<{ changeset: ChangesetDto }>;
+  };
+  'git.status': {
+    req: EmptyRequest;
+    res: Ok<{ branch: string; clean: boolean; changes: number; root: string }>;
+  };
+  'git.roundtrip': {
+    req: WithBody<{ id: string; branch?: string; message?: string; push?: boolean; pr?: boolean }>;
+    res: Ok<{ commit: string; branch: string; files: string[]; sha256: Json }>;
   };
 
   // Scheduler

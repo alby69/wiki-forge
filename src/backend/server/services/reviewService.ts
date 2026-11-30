@@ -102,7 +102,7 @@ import { createValidationMiddleware } from '../api/validation';
 import { createMessageBus, type MessageBus, type Principal } from '../bus/messageBus';
 import { authenticateRequest, deriveRequestPrincipal, legacyPrincipal } from '../auth/principal';
 import { bearerTokenFromRequest, UNAUTHORIZED_MESSAGE, apiTokenFromRequest } from '../auth/apiToken';
-import { actorKind, canonicalActor, PROCESS_FALLBACK_ACTOR } from '../auth/actor';
+import { actorKind, canonicalActor, isCanonicalActor, PROCESS_FALLBACK_ACTOR } from '../auth/actor';
 import { createIdpAdapter, defaultIdpDependencies, type IdpAdapter, type IdpDependencies } from '../auth/idp';
 import { loadRbacConfigSync, type RbacConfig } from '../auth/rbacConfig';
 import { createRbacMiddleware } from '../auth/rbacMiddleware';
@@ -142,6 +142,17 @@ import type {
 import { resolvePythonCommand, PYTHON_CMD, buildCliArgsFromSchema, buildCliArgs, withoutApprovalFlags, SCRIPT_REGISTRY, SCRATCHPAD_INTRO, normalizeScratchpad, parseScratchpad, SaveNoteRequest, AttachNoteRequest, ApplyEditRequest, ScratchpadEntry, DeleteScratchpadRequest, CreateFolderRequest, CreateFileRequest, RenameRequest, MoveRequest, RenameLinkUpdate, RenameResult, DeleteRequest, UploadRequest, IngestRequest, WizardScenario, WIZARD_SCENARIOS, formatWizardList, KE_USE_CASES, formatKeUseCaseList } from '../agentServerCatalogs';
 
 type Host = Record<string, any>;
+
+function frontmatterString(block: string, key: string): string | undefined {
+  const match = new RegExp(`^${key}\\s*:\\s*(.+?)\\s*$`, 'im').exec(block);
+  return match?.[1]?.replace(/^["']|["']$/g, '').trim();
+}
+
+function canonicalNoteAuthor(block: string): string | undefined {
+  const raw = frontmatterString(block, 'author');
+  if (!raw || !isCanonicalActor(raw)) return undefined;
+  return canonicalActor(raw);
+}
 
 export const reviewMethods = {
   async executeVerifyWorkflow(this: Host,
@@ -248,6 +259,28 @@ export const reviewMethods = {
       `*Run \`/ontology-check\` and \`/lint-frontmatter\` to validate.*`;
   },
 
+  async appendFourEyesAudit(
+    this: Host,
+    projectId: string,
+    target: { path: string; id?: string },
+    actor: string,
+    author: string,
+  ): Promise<void> {
+    const projectRoot = await this.resolveProjectRoot(projectId);
+    const auditFile = path.resolve(projectRoot, '.wiki-forge', 'review-audit.jsonl');
+    await fs.mkdir(path.dirname(auditFile), { recursive: true });
+    await fs.appendFile(auditFile, `${JSON.stringify({
+      timestamp: new Date().toISOString(),
+      event: 'four-eyes-denied',
+      projectId,
+      note: target.path,
+      noteId: target.id,
+      actor,
+      author,
+      attemptedTransition: 'stable',
+    })}\n`, 'utf-8');
+  },
+
   /**
    * Structured, reusable implementation of the OKF `verified` mutation.
    *
@@ -272,6 +305,7 @@ export const reviewMethods = {
     target?: WikiNote;
     note?: WikiNote;
     actor?: string;
+    author?: string;
     timestamp?: string;
     changed?: boolean;
     alreadyVerified?: boolean;
@@ -329,6 +363,18 @@ export const reviewMethods = {
     // Citation gate (OKF extensions): anchors must resolve to existing source
     // lines before a verification event is written.
     const frontmatter = splitFrontmatter(raw);
+    const noteAuthor = canonicalNoteAuthor(frontmatter.block);
+    if (setStable && noteAuthor && noteAuthor === actor) {
+      await this.appendFourEyesAudit(projectId, target, actor, noteAuthor);
+      return {
+        success: false,
+        error: 'four-eyes-violation',
+        target,
+        author: noteAuthor,
+        actor,
+        path: target.path,
+      };
+    }
     const citation = await this.computeCitationReport(projRoot, frontmatter.block, frontmatter.body);
     if (!citation.ok) {
       return { success: false, error: 'citation-gate-failed', target, path: target.path, citation };

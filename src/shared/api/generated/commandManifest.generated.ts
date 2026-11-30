@@ -802,6 +802,30 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "hasBusHandler": true
     },
     {
+      "id": "git.status",
+      "method": "GET",
+      "path": "/api/git/status",
+      "command": "git.status",
+      "tags": [
+        "Git Sync"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
+      "id": "git.roundtrip",
+      "method": "POST",
+      "path": "/api/git/roundtrip",
+      "command": "git.roundtrip",
+      "tags": [
+        "Git Sync"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
       "id": "schedule.status",
       "method": "GET",
       "path": "/api/ke/schedule",
@@ -1487,6 +1511,8 @@ export const COMMAND_MANIFEST: CommandManifest = {
     "docs.openapi",
     "docs.swagger",
     "files.download",
+    "git.roundtrip",
+    "git.status",
     "graph.clusters",
     "graph.cypher",
     "graph.events",
@@ -3371,7 +3397,7 @@ export const COMMAND_MANIFEST: CommandManifest = {
     {
       "name": "wf_reviews_action",
       "operationId": "reviews.action",
-      "description": "Approve or reject (remove) a review item · POST /api/reviews/action",
+      "description": "Approve, reject or assign a review item · POST /api/reviews/action",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3398,11 +3424,15 @@ export const COMMAND_MANIFEST: CommandManifest = {
               },
               "action": {
                 "type": "string",
-                "description": "approve | reject",
+                "description": "approve | reject | assign",
                 "enum": [
                   "approve",
-                  "reject"
+                  "reject",
+                  "assign"
                 ]
+              },
+              "assignee": {
+                "type": "string"
               }
             },
             "required": [
@@ -4661,7 +4691,18 @@ export const COMMAND_MANIFEST: CommandManifest = {
           },
           "body": {
             "type": "object",
-            "additionalProperties": true
+            "properties": {
+              "resolutions": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Map of file paths to human-resolved content"
+              },
+              "confirm": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "description": "Optional three-way merge resolutions"
           }
         },
         "additionalProperties": false
@@ -4718,6 +4759,96 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "legacy": false,
       "profiles": [
         "review"
+      ]
+    },
+    {
+      "name": "wf_git_status",
+      "operationId": "git.status",
+      "description": "Read the active branch and working-tree status of the selected project · GET /api/git/status",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": false,
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
+    },
+    {
+      "name": "wf_git_roundtrip",
+      "operationId": "git.roundtrip",
+      "description": "Get commit an applied changeset and verify a SHA256 round-trip from Git · POST /api/git/roundtrip",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "branch": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "push": {
+                "type": "boolean"
+              },
+              "pr": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "description": "Git round-trip request"
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": true,
+      "legacy": false,
+      "profiles": [
+        "admin"
       ]
     },
     {

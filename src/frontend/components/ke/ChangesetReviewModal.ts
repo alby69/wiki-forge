@@ -19,11 +19,30 @@ export interface ChangesetData {
   }>;
 }
 
+interface ChangesetConflict {
+  file: string;
+  conflicts: number;
+  merged: string;
+  currentSha256: string;
+  proposedSha256: string;
+  mergedSha256: string;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export class ChangesetReviewModal {
   private overlay: HTMLElement;
   private projectIdProvider: () => string;
   private changesets: ChangesetData[] = [];
   private selectedChangeset: ChangesetData | null = null;
+  private conflicts: ChangesetConflict[] = [];
   private onAppliedCb?: () => void;
 
   constructor(onApplied?: () => void, projectIdProvider: () => string = getActiveProjectId) {
@@ -143,10 +162,17 @@ export class ChangesetReviewModal {
     });
   }
 
-  private selectChangeset(cs: ChangesetData): void {
+  private async selectChangeset(cs: ChangesetData): Promise<void> {
     this.selectedChangeset = cs;
     const detailsEl = this.overlay.querySelector('#cs-details-container');
     if (!detailsEl) return;
+
+    const detail = await apiBus.dispatch(
+      'changesets.get',
+      { params: { id: cs.id } },
+      this.getProjectId(),
+    ).catch(() => null);
+    this.conflicts = (detail?.conflicts || []) as unknown as ChangesetConflict[];
 
     const editsHtml = cs.edits
       .map(
@@ -155,10 +181,10 @@ export class ChangesetReviewModal {
         <div style="font-weight: 700; font-size: 13px; color: #818cf8;">${e.action.toUpperCase()}: ${e.file}</div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace; font-size: 11px;">
           <div style="background: #1e1b4b; border: 1px solid #312e81; padding: 8px; border-radius: 4px; color: #fca5a5; max-height: 200px; overflow-y: auto; white-space: pre-wrap;">
-            <strong>Original Content:</strong>\n${e.original_content || '(empty)'}
+            <strong>Original Content:</strong>\n${escapeHtml(e.original_content || '(empty)')}
           </div>
           <div style="background: #064e3b; border: 1px solid #065f46; padding: 8px; border-radius: 4px; color: #6ee7b7; max-height: 200px; overflow-y: auto; white-space: pre-wrap;">
-            <strong>Proposed Content:</strong>\n${e.proposed_content || '(empty)'}
+            <strong>Proposed Content:</strong>\n${escapeHtml(e.proposed_content || '(empty)')}
           </div>
         </div>
       </div>
@@ -166,11 +192,21 @@ export class ChangesetReviewModal {
       )
       .join('');
 
+    const conflictsHtml = this.conflicts
+      .map(conflict => `
+      <div style="background: #451a03; border: 1px solid #f59e0b; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="font-weight: 700; font-size: 13px; color: #fcd34d;">⚠ ${conflict.conflicts} conflitto/i in ${escapeHtml(conflict.file)}</div>
+        <div style="font-size: 11px; color: #fde68a; font-family: monospace;">SHA256merge: ${conflict.mergedSha256}</div>
+        <textarea data-resolution="${escapeHtml(conflict.file)}" rows="10" style="width: 100%; box-sizing: border-box; background: #020617; color: #f8fafc; border: 1px solid #f59e0b; border-radius: 4px; font-family: monospace; font-size: 11px; padding: 8px;">${escapeHtml(conflict.merged)}</textarea>
+      </div>
+    `)
+      .join('');
+
     detailsEl.innerHTML = `
       <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 12px;">
         <div>
-          <h3 style="margin: 0; font-size: 16px; color: #f8fafc;">${cs.description}</h3>
-          <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">ID: ${cs.id} • Proposed by ${cs.author} at ${cs.timestamp}</div>
+          <h3 style="margin: 0; font-size: 16px; color: #f8fafc;">${escapeHtml(cs.description)}</h3>
+          <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">ID: ${cs.id} • Proposed by ${escapeHtml(cs.author)} at ${cs.timestamp}</div>
         </div>
         <div style="display: flex; gap: 10px;">
           ${canUseOperation('changesets.apply') ? `<button id="cs-approve-btn" style="background: #059669; color: #ffffff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;">
@@ -179,8 +215,13 @@ export class ChangesetReviewModal {
           ${canUseOperation('changesets.reject') ? `<button id="cs-reject-btn" style="background: #dc2626; color: #ffffff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;">
             ✕ Reject
           </button>` : ''}
+          ${canUseOperation('git.roundtrip') ? `<button id="cs-git-btn" style="background: #4338ca; color: #ffffff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;">
+            ⎇ Apply + Git round-trip
+          </button>` : ''}
         </div>
       </div>
+
+      ${conflictsHtml ? `<div style="display: flex; flex-direction: column; gap: 12px;">${conflictsHtml}</div>` : ''}
 
       <div style="display: flex; flex-direction: column; gap: 12px;">
         ${editsHtml}
@@ -192,11 +233,26 @@ export class ChangesetReviewModal {
 
     const rejectBtn = detailsEl.querySelector('#cs-reject-btn');
     rejectBtn?.addEventListener('click', () => this.rejectChangeset(cs.id));
+
+    const gitBtn = detailsEl.querySelector('#cs-git-btn');
+    gitBtn?.addEventListener('click', () => this.applyChangeset(cs.id, true));
   }
 
-  private async applyChangeset(csId: string): Promise<void> {
+  private async applyChangeset(csId: string, gitRoundtrip = false): Promise<void> {
     try {
-      await apiBus.dispatch('changesets.apply', { params: { id: csId } }, this.getProjectId());
+      const resolutions: Record<string, string> = {};
+      this.overlay.querySelectorAll<HTMLTextAreaElement>('textarea[data-resolution]').forEach((area) => {
+        const file = area.getAttribute('data-resolution');
+        if (file) resolutions[file] = area.value;
+      });
+      await apiBus.dispatch(
+        'changesets.apply',
+        { params: { id: csId }, body: { ...(Object.keys(resolutions).length ? { resolutions } : {}) } },
+        this.getProjectId(),
+      );
+      if (gitRoundtrip) {
+        await apiBus.dispatch('git.roundtrip', { body: { id: csId } }, this.getProjectId());
+      }
       notifications.translated('changesetApplied', 'success');
       if (this.onAppliedCb) this.onAppliedCb();
       await this.open();

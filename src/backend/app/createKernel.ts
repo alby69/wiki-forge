@@ -5,6 +5,7 @@ import { createChangesetsModule } from '../server/modules/changesetsModule';
 import { createChatModule } from '../server/modules/chatModule';
 import { createExecutionModule } from '../server/modules/executionModule';
 import { createFilesModule } from '../server/modules/filesModule';
+import { createGitSyncModule } from '../server/modules/gitSyncModule';
 import { createGraphModule, type GraphModule } from '../server/modules/graphModule';
 import { createGraphProxyModule, type FastApiUrlResolver } from '../server/modules/graphProxyModule';
 import { createProjectsModule } from '../server/modules/projectsModule';
@@ -20,6 +21,7 @@ import type { KernelPorts } from './ports';
 
 export interface KernelOptions {
   bus: MessageBus;
+  resolveRoot: (projectId: string) => Promise<string>;
   ports: KernelPorts;
   pythonTool: PythonTool;
   graphEvents: GraphEventHub;
@@ -40,6 +42,7 @@ export function createKernel(options: KernelOptions): Kernel {
     ...(options.coreModules ?? []),
     createProjectsModule(ports.projects),
     createTemplateModule(),
+    createGitSyncModule(options.resolveRoot),
     createChangesetsModule(ports.changesets, options.graphEvents),
     createFilesModule(ports.files),
     createSchedulerModule(ports.scheduler),

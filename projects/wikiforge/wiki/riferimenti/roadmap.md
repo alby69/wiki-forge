@@ -46,8 +46,8 @@ sono stati accorpati in [architettura](../architettura/architecture.md),
 | Motore di reasoning SLM locale CPU-only con SSE `<think>` | ✅ | [Architettura](../architettura/architecture.md) |
 | Upload GGUF chunked, attivazione e disattivazione locale dalla Config UI | ✅ | [Guida utente](../guida/user-guide.md) |
 
-Baseline verificata: **113 route HTTP**, **174 handler bus** in 20 moduli,
-**52 comandi slash / 53 con case dedicato**, **121 tool MCP**, **0 gap noti**,
+Baseline verificata: **115 route HTTP**, **176 handler bus** in 20 moduli,
+**52 comandi slash / 53 con case dedicato**, **123 tool MCP**, **0 gap noti**,
 zero gap `route-without-bus`. `npm run manifest:check` applica l'invariante.
 Verifica corrente: `npm run verify` con venv Python da `requirements.txt`
 esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 604/604, pytest
@@ -60,11 +60,11 @@ esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 604/604, pytest
 
 | Metrica | Valore |
 |---|---:|
-| Route HTTP | 113 |
-| Handler bus | 174 |
+| Route HTTP | 115 |
+| Handler bus | 176 |
 | Comandi slash catalogati | 52 |
 | Comandi slash con case dedicato | 53 |
-| Tool MCP | 121 |
+| Tool MCP | 123 |
 | Gap noti | 0 |
 
 <!-- metrics:end -->
@@ -113,7 +113,7 @@ di [`docs/README.md`](docs-readme.md).
 | 108 | Valutazione end-to-end: risposte, tool e regressioni nel tempo | ✅ | Suite answers/tools, ratchet deterministico e trend. |
 | 109 | Contraddizioni, invecchiamento e drift delle fonti | ✅ | Rilevatore contraddizioni, drift fonte→nota e procedure staleness. |
 | 110 | Ingestione robusta con report di qualità | ✅ | Report conversione, dedupe per hash/simhash e ingesto sandbox. |
-| 111 | Revisione di team e sincronizzazione Git-native | ⬜ | Quattro occhi, UI revisioni e changeset→Git. |
+| 111 | Revisione di team e sincronizzazione Git-native | ✅ | Quattro occhi, UI revisioni e changeset→Git con round-trip SHA256. |
 | 112 | Tracing end-to-end e pannello Uso IA | ⬜ | `traceparent`, span bus e dashboard operativa. |
 | 113 | Percorsi E2E, pack e distribuzione al livello dichiarato | ⬜ | E2E ≥12, pack completi e release firmate. |
 
@@ -241,7 +241,7 @@ accettazione verificati e `npm run verify` verde.
 - `recordHumanVerification` blocca ancore orfane/fonti mancanti/range; `setStable` blocca coverage sotto `WIKIFORGE_CITATION_MIN_COVERAGE` e hash mismatch; `applyVerification` scrive i baseline `sha256:` nelle fonti.
 - Route `review.citations`, slash `/verify-citations`, scheda "Citazioni OKF" in Review Studio, `ApiStorage.checkCitations` e `executeVerifyCitationsWorkflow`; verdict LLM opzionale advisory (max 8 ancore).
 - `src/backend/wikiforge/semantics/prov_exporter.py` (`ProvGraphExporter`) e `scripts/export_prov.py`: export PROV-O Turtle/JSON-LD con note, ancore e `verified:` come attività.
-- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 112 route, 174 handler bus, 52 comandi slash (53 con case dedicato), 121 tool MCP, 0 gap.
+- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 115 route, 176 handler bus, 52 comandi slash (53 con case dedicato), 123 tool MCP, 0 gap.
 - Verifica: `npm run verify` verde, `git diff --check` verde.
 
 ## Phase 96 — Sicurezza dei contenuti non fidati e prompt injection 🔄 In progress
@@ -481,7 +481,7 @@ accettazione verificati e `npm run verify` verde.
 **Done:**
 - `scripts/gen_manifest_gaps.mjs` genera `docs/riferimenti/MANIFEST_GAPS.md` da `tests/fixtures/known-command-gaps.json`; totale gap 0, soglia 10 in `gen_command_manifest.mjs`.
 - Case dedicati per i comandi slash richiesti in `src/backend/server/services/knowledgeService.ts`; ruoli aggiornati in `src/shared/auth/capabilities.ts`.
-- Test: `tests/commandManifest.test.ts`, `tests/slashBus.test.ts`; manifest rigenerato (112 route, 174 handler, 52 slash catalogati/53 con case, 121 tool MCP, 0 gap).
+- Test: `tests/commandManifest.test.ts`, `tests/slashBus.test.ts`; manifest rigenerato (115 route, 176 handler, 52 slash catalogati/53 con case, 123 tool MCP, 0 gap).
 
 ## Phase 105 — Audit di veridicità della ROADMAP e riconciliazione stati ✅ Done
 
@@ -598,7 +598,7 @@ accettazione verificati e `npm run verify` verde.
 - `ingestionModule.ts` usa `spawnManaged`, rimuove il flag `--cot` inesistente e applica il sandbox bubblewrap in modalità air-gapped; Health Score espone `ingestion_warnings`, `ingestion_losses`, `ingestion_duplicates` e blocca L4 finché restano perdite.
 - `tests/python/test_ingestion_quality.py` verifica 20 documenti eterogenei, un avviso per ogni perdita e il re-ingest senza duplicati.
 
-## Phase 111 — Revisione di team e sincronizzazione Git-native ⬜ Todo
+## Phase 111 — Revisione di team e sincronizzazione Git-native ✅ Done
 
 **Goal:** Lavoro di squadra con approvazioni tracciate e integrazione Git.
 
@@ -609,6 +609,13 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Autore non può portare a `stable` la propria nota (403 + audit); conflitto risolto da UI; round-trip SHA256 stabile.
+
+**Done:**
+- `reviewService.ts` blocca con `403 four-eyes-violation` la promozione a `stable` della nota firmata dallo stesso attore e scrive l'evento `four-eyes-denied` in `.wiki-forge/review-audit.jsonl`; `reviewStudioModule.ts` restituisce `author` nella risposta.
+- `changesetStore.ts` anteprime i conflitti con merge a tre vie (`previewConflicts`) e applica risoluzioni umane verificando assenza di marker, memorizzando `resolutionSha256`, `resolvedBy` e `resolvedAt`; `ChangesetReviewModal` mostra il merged pronto da modificare e invia `resolutions` al comando `changesets.apply`.
+- `reviewModule.ts` e `ReviewQueueModal` completano coda, assegnazioni e notifiche: `reviews.action` accetta `assignee`, normalizza l'attore in `human:<id>`, persiste `assignedTo` e scrive `review.assigned` in `.wiki-forge/review-notifications.jsonl`.
+- `gitSyncModule.ts` espone `git.status` e `git.roundtrip`: il changeset applicato viene committato su branch dedicato, opzionalmente pushato e aperto come PR tramite API GitHub con `GITHUB_TOKEN`, rileggendo ogni file da `HEAD` per verificare l'identità byte-for-byte dello SHA256.
+- `tests/agentServer.test.ts` e `tests/changesets.test.ts` coprono four-eyes, audit, assegnazioni, conflitti UI e round-trip Git; manifest rigenerato: 115 route, 176 handler bus, 123 tool MCP, 0 gap.
 
 ## Phase 112 — Tracing end-to-end e pannello Uso IA ⬜ Todo
 

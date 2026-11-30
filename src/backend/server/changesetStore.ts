@@ -1,5 +1,7 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { createHash } from 'node:crypto';
+import { threeWayMerge } from '@shared/domain/threeWayMerge';
 import { atomicWriteFile, softDelete } from './safeFs';
 
 /**
@@ -27,6 +29,10 @@ export interface ChangesetEdit {
   requireOriginal?: boolean;
   /** A3 — snapshot written by the store just before this edit was applied. */
   snapshotId?: string;
+  /** Phase 111 — sha256 of a human-resolved merge applied instead of proposed_content. */
+  resolutionSha256?: string;
+  resolvedBy?: string;
+  resolvedAt?: string;
 }
 
 /** A3 — advisory context copied verbatim from a `wikiforge.finding/v1` item. */
@@ -63,6 +69,15 @@ export interface Changeset {
   /** A3 — set by `rollback()` after restoring the original bytes. */
   rolled_back_at?: string;
   rolled_back_by?: string;
+}
+
+export interface ChangesetConflict {
+  file: string;
+  conflicts: number;
+  merged: string;
+  currentSha256: string;
+  proposedSha256: string;
+  mergedSha256: string;
 }
 
 export interface StageChangesetInput {
@@ -188,8 +203,34 @@ export class ChangesetStore {
     return changeset;
   }
 
+  async previewConflicts(id: string): Promise<ChangesetConflict[]> {
+    const changeset = await this.get(id);
+    const conflicts: ChangesetConflict[] = [];
+    for (const edit of changeset.edits) {
+      if (edit.action === 'delete' || edit.proposed_content === undefined) continue;
+      const absolute = this.resolveWikiPath(edit.file);
+      const current = await fs.readFile(absolute, 'utf-8').catch(() => '');
+      const merged = threeWayMerge(edit.original_content ?? '', current, edit.proposed_content);
+      if (!merged.hasConflicts) continue;
+      conflicts.push({
+        file: edit.file,
+        conflicts: merged.conflicts,
+        merged: merged.merged,
+        currentSha256: sha256(current),
+        proposedSha256: sha256(edit.proposed_content),
+        mergedSha256: sha256(merged.merged),
+      });
+    }
+    return conflicts;
+  }
+
   /** Apply every edit after human review. Never called by the LLM itself. */
-  async apply(id: string, actor?: string, confirm = false): Promise<{ changesetId: string; appliedFiles: string[] }> {
+  async apply(
+    id: string,
+    actor?: string,
+    confirm = false,
+    resolutions: Record<string, string> = {},
+  ): Promise<{ changesetId: string; appliedFiles: string[] }> {
     const changeset = await this.get(id);
     if (changeset.status !== 'pending') {
       throw new Error(`Changeset '${id}' is '${changeset.status}', cannot re-apply`);
@@ -202,9 +243,21 @@ export class ChangesetStore {
     for (const edit of changeset.edits) {
       const absolute = this.resolveWikiPath(edit.file);
       const current = await fs.readFile(absolute, 'utf-8').catch(() => '');
+      const resolution = resolutions[edit.file];
+
+      if (resolution !== undefined) {
+        if (hasConflictMarkers(resolution)) {
+          throw new Error(`Unresolved conflict markers in ${edit.file}`);
+        }
+        edit.proposed_content = resolution;
+        edit.requireOriginal = false;
+        edit.resolutionSha256 = sha256(resolution);
+        edit.resolvedBy = actor;
+        edit.resolvedAt = new Date().toISOString();
+      }
 
       // A3 — a Finding proposal is bound to the bytes it was staged against.
-      if (edit.requireOriginal && current !== edit.original_content) {
+      if (resolution === undefined && edit.requireOriginal && current !== edit.original_content) {
         throw new Error(`Changeset '${changeset.id}' is stale: ${edit.file} changed after staging`);
       }
 
@@ -229,7 +282,7 @@ export class ChangesetStore {
       }
 
       let content = edit.proposed_content ?? '';
-      if (edit.find !== undefined && edit.replace !== undefined) {
+      if (resolution === undefined && edit.find !== undefined && edit.replace !== undefined) {
         if (!current.includes(edit.find)) {
           throw new Error(`Find block not found in ${edit.file}`);
         }
@@ -306,6 +359,13 @@ export class ChangesetStore {
   }
 }
 
+function sha256(content: string): string {
+  return createHash('sha256').update(content, 'utf-8').digest('hex');
+}
+
+function hasConflictMarkers(content: string): boolean {
+  return content.split(/\r?\n/).some((line) => /^<<<<<<< ours$|^=======$|^>>>>>>> theirs$/.test(line));
+}
 
 function isSensitive(file: string): boolean {
   return /(^|\/)(AGENT\.md|config\/|scripts\/)/i.test(file)

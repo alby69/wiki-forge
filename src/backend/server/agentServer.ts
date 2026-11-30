@@ -466,6 +466,7 @@ export class AgentServer {
 
     const kernel = createKernel({
       bus: this.bus,
+      resolveRoot: (projectId) => this.resolveProjectRoot(projectId),
       ports: portsFromServices(services),
       pythonTool,
       graphEvents: this.graphEvents,
