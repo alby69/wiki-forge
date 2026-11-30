@@ -2,10 +2,20 @@ import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { createHash } from 'node:crypto';
 import { DEFAULT_MAX_BODY_BYTES } from '@backend/server/api/http';
 import { ProjectService } from '@backend/server/projectService';
 import { LocalModelService, LOCAL_MODEL_LIMITS } from '@backend/server/services/localModelService';
 import { GGUF_CHUNK_BYTES } from '@shared/llm/gguf';
+
+function gguf(size = 32): Buffer {
+  const buffer = Buffer.alloc(size, 7);
+  buffer.write('GGUF', 0, 'utf8');
+  buffer.writeUInt32LE(3, 4);
+  buffer.writeBigUInt64LE(1n, 8);
+  buffer.writeBigUInt64LE(0n, 16);
+  return buffer;
+}
 
 function split(base64: string, parts: number): string[] {
   const bytes = Buffer.from(base64, 'base64');
@@ -54,7 +64,7 @@ describe('Local GGUF model registry', () => {
   }
 
   it('assembles chunked uploads, validates GGUF magic and registers the model', async () => {
-    const payload = Buffer.concat([Buffer.from('GGUF'), Buffer.alloc(28, 7)]);
+    const payload = gguf(32);
     const { model } = await upload(payload);
 
     assert.equal(model.name, 'tiny.Q4_K_M.gguf');
@@ -71,7 +81,7 @@ describe('Local GGUF model registry', () => {
   it('rejects non-GGUF payloads without registering anything', async () => {
     await assert.rejects(
       () => upload(Buffer.concat([Buffer.from('NOPE'), Buffer.alloc(28, 1)])),
-      /not a valid GGUF/,
+      /missing GGUF magic/,
     );
     const listed = await models.list();
     assert.equal(listed.models.length, 0);
@@ -89,7 +99,7 @@ describe('Local GGUF model registry', () => {
   });
 
   it('activates the model, rewrites root config and invalidates the cached LLM client', async () => {
-    const { model } = await upload(Buffer.concat([Buffer.from('GGUF'), Buffer.alloc(12, 3)]), 'activated.gguf');
+    const { model } = await upload(gguf(32), 'activated.gguf');
 
     const result = await models.activate(model.id);
     assert.equal(result.model.active, true);
@@ -108,7 +118,7 @@ describe('Local GGUF model registry', () => {
     await projects.mergeProjectConfig('default', {
       agent: { llm: { provider: 'opencode', model: 'claude-sonnet-4-6' } },
     });
-    const { model } = await upload(Buffer.concat([Buffer.from('GGUF'), Buffer.alloc(12, 3)]), 'restorable.gguf');
+    const { model } = await upload(gguf(32), 'restorable.gguf');
     await models.activate(model.id);
     assert.equal(invalidations, 1);
 
@@ -130,5 +140,47 @@ describe('Local GGUF model registry', () => {
     const listed = await models.list();
     assert.equal(listed.activeModelPath, '');
     assert.equal(listed.models[0].active, false);
+  });
+
+  it('verifies an expected SHA-256 on chunked uploads', async () => {
+    const payload = gguf(48);
+    const expected = createHash('sha256').update(payload).digest('hex');
+    const chunks = split(payload.toString('base64'), 2);
+    const { uploadId } = await models.startUpload('verified.gguf', payload.byteLength, chunks.length, expected);
+    for (let index = 0; index < chunks.length; index += 1) {
+      await models.writeChunk(uploadId, index, chunks[index]);
+    }
+    const { model } = await models.finalizeUpload(uploadId);
+    assert.equal(model.checksumSha256, expected);
+  });
+
+  it('rejects an upload whose SHA-256 does not match the declaration', async () => {
+    const payload = gguf(48);
+    const chunks = split(payload.toString('base64'), 2);
+    const { uploadId } = await models.startUpload('bad.gguf', payload.byteLength, chunks.length, '0'.repeat(64));
+    for (let index = 0; index < chunks.length; index += 1) {
+      await models.writeChunk(uploadId, index, chunks[index]);
+    }
+    await assert.rejects(() => models.finalizeUpload(uploadId), /checksum does not match/);
+  });
+
+  it('registers a local path only with the exact SHA-256 and a valid header', async () => {
+    const payload = gguf(64);
+    const source = path.join(rootDir, 'local-model.gguf');
+    await fs.writeFile(source, payload);
+    const checksum = createHash('sha256').update(payload).digest('hex');
+
+    await assert.rejects(
+      () => models.registerPath('local-model.gguf'),
+      /mandatory/,
+    );
+    await assert.rejects(
+      () => models.registerPath('local-model.gguf', 'f'.repeat(64)),
+      /checksum does not match/,
+    );
+    const { model } = await models.registerPath('local-model.gguf', checksum);
+    assert.equal(model.name, 'local-model.gguf');
+    assert.equal(model.checksumSha256, checksum);
+    assert.deepEqual(await fs.readFile(path.join(rootDir, model.relativePath)), payload);
   });
 });

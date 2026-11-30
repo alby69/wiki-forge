@@ -653,6 +653,19 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "hasBusHandler": true
     },
     {
+      "id": "projects.gguf.registerPath",
+      "method": "POST",
+      "path": "/api/projects/:id/models/gguf/register-path",
+      "command": "projects.gguf.registerPath",
+      "tags": [
+        "Projects",
+        "LLM"
+      ],
+      "projectScoped": false,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
       "id": "projects.gguf.uploadChunk",
       "method": "POST",
       "path": "/api/projects/:id/models/gguf/chunk",
@@ -1502,6 +1515,7 @@ export const COMMAND_MANIFEST: CommandManifest = {
     "projects.gguf.activate",
     "projects.gguf.deactivate",
     "projects.gguf.list",
+    "projects.gguf.registerPath",
     "projects.gguf.uploadChunk",
     "projects.gguf.uploadFinalize",
     "projects.gguf.uploadStart",
@@ -4079,12 +4093,71 @@ export const COMMAND_MANIFEST: CommandManifest = {
               "chunkCount": {
                 "type": "integer",
                 "description": "Number of chunks that will be uploaded"
+              },
+              "expectedChecksumSha256": {
+                "type": "string",
+                "description": "Optional SHA-256 that the assembled model must match"
               }
             },
             "required": [
               "fileName",
               "size",
               "chunkCount"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": true,
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
+    },
+    {
+      "name": "wf_projects_gguf_registerPath",
+      "operationId": "projects.gguf.registerPath",
+      "description": "Get register a local GGUF file by path with mandatory SHA-256 verification · POST /api/projects/:id/models/gguf/register-path",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Path inside the installation root"
+              },
+              "expectedChecksumSha256": {
+                "type": "string",
+                "description": "Mandatory 64-character hexadecimal SHA-256"
+              }
+            },
+            "required": [
+              "path",
+              "expectedChecksumSha256"
             ]
           }
         },

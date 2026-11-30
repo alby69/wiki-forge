@@ -9,8 +9,10 @@ and saves it as a Markdown file in `sources/web-clips/` (or configured directory
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
+import tomllib
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
@@ -84,7 +86,21 @@ def slugify(text: str) -> str:
     return text.strip("-") or "web-clip"
 
 
+def assert_network_allowed() -> None:
+    mode = os.environ.get("WIKI_FORGE_PRIVACY_MODE", "").strip()
+    if not mode:
+        for candidate in (_ROOT / "config" / "config.toml", _ROOT / "config.toml"):
+            if not candidate.exists():
+                continue
+            with candidate.open("rb") as handle:
+                mode = str(tomllib.load(handle).get("privacy", {}).get("mode", "normal"))
+            break
+    if mode == "airgapped":
+        raise ValueError("Network access is disabled in airgapped mode")
+
+
 def clip_url(url: str, output_folder: Path) -> Path:
+    assert_network_allowed()
     ok, reason = validate_url(url)
     if not ok:
         raise ValueError(f"URL rejected: {reason}")

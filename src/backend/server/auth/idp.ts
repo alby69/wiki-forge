@@ -371,6 +371,12 @@ export function createIdpAdapter(
 
 /** Production dependencies: only used when an IdP is explicitly configured. */
 export function defaultIdpDependencies(): IdpDependencies {
+  if (process.env.WIKI_FORGE_PRIVACY_MODE?.trim() === 'airgapped') {
+    const blocked = async (): Promise<never> => {
+      throw new Error('IdP network discovery is disabled in airgapped mode');
+    };
+    return { now: () => Date.now() / 1000, fetchJson: blocked, fetchText: blocked };
+  }
   if (typeof fetch !== 'function') return { now: () => Date.now() / 1000 };
   return {
     now: () => Date.now() / 1000,

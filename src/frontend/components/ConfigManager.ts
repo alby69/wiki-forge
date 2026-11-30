@@ -105,6 +105,7 @@ export class ConfigManager {
     const agentLlmSection = (this.currentConfig.agent && this.currentConfig.agent.llm) || {};
     const okfSection = this.currentConfig.okf || {};
     const schemaSection = this.currentConfig.schema || {};
+    const privacyMode = (this.currentConfig.privacy as { mode?: string } | undefined)?.mode ?? 'normal';
 
     const typeVocabList = Array.isArray(okfSection.type_vocabulary)
       ? okfSection.type_vocabulary.join(', ')
@@ -118,6 +119,7 @@ export class ConfigManager {
           <div style="display: flex; align-items: center; gap: 10px;">
             <span style="font-size: 18px;">⚙️</span>
             <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #64b5f6;">Configuration Manager</h3>
+            ${privacyMode === 'airgapped' ? '<span title="Cloud provider, web clip, telemetry esterni e CDN disabilitati" style="padding: 2px 7px; border: 1px solid #48bb78; border-radius: 10px; color: #48bb78; font-size: 10px; font-weight: 700; letter-spacing: 0.04em;">AIR-GAPPED</span>' : ''}
           </div>
           <button id="config-close-btn" style="background: transparent; border: none; color: #a0aec0; font-size: 18px; cursor: pointer;">✕</button>
         </div>
@@ -181,6 +183,12 @@ export class ConfigManager {
           <div style="display: flex; gap: 8px; align-items: center; margin-top: 10px;">
             <input type="file" id="cfg-gguf-file" accept=".gguf" style="flex: 1; font-size: 12px; color: #a0aec0;" />
             <button id="cfg-gguf-upload-btn" style="background: #3182ce; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;">Upload &amp; activate</button>
+          </div>
+          <div style="font-size: 11px; color: #a0aec0;">SHA-256 atteso (opzionale; obbligatorio per registrazione da percorso locale):</div>
+          <input type="text" id="cfg-gguf-sha256" placeholder="64 caratteri esadecimali" style="width: 100%; background: #2d3748; border: 1px solid #4a5568; color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 12px; box-sizing: border-box;" />
+          <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
+            <input type="text" id="cfg-gguf-local-path" placeholder="Percorso locale .gguf nella root" style="flex: 1; background: #2d3748; border: 1px solid #4a5568; color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 12px; box-sizing: border-box;" />
+            <button id="cfg-gguf-register-btn" style="background: #2d3748; color: #e2e8f0; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; white-space: nowrap;">Registra da percorso</button>
           </div>
         `
       : '';
@@ -383,6 +391,11 @@ export class ConfigManager {
       uploadBtn.addEventListener('click', () => void this.uploadGgufModel(uploadBtn));
     }
 
+    const registerBtn = this.container.querySelector<HTMLButtonElement>('#cfg-gguf-register-btn');
+    if (registerBtn) {
+      registerBtn.addEventListener('click', () => void this.registerGgufPath(registerBtn));
+    }
+
     const deactivateBtn = this.container.querySelector<HTMLButtonElement>('#cfg-gguf-deactivate-btn');
     if (deactivateBtn) {
       deactivateBtn.addEventListener('click', () => void this.deactivateModel());
@@ -458,6 +471,32 @@ export class ConfigManager {
     }
   }
 
+  private async registerGgufPath(button: HTMLButtonElement): Promise<void> {
+    const pathInput = this.container.querySelector('#cfg-gguf-local-path') as HTMLInputElement | null;
+    const shaInput = this.container.querySelector('#cfg-gguf-sha256') as HTMLInputElement | null;
+    const modelPath = pathInput?.value.trim() ?? '';
+    const checksum = shaInput?.value.trim() ?? '';
+    if (!modelPath) {
+      this.setLocalModelStatus('Inserisci un percorso .gguflocale.', true);
+      return;
+    }
+    if (!/^[0-9a-f]{64}$/i.test(checksum)) {
+      this.setLocalModelStatus('La registrazione da percorso richiede uno SHA-256 di 64 caratteri.', true);
+      return;
+    }
+    button.disabled = true;
+    try {
+      await this.storage.registerGgufPath(modelPath, checksum);
+      await this.refreshLocalModels();
+      const displayName = modelPath.split(/[\\/]/).pop() ?? modelPath;
+      this.setLocalModelStatus(`Registrato ${displayName} con SHA-256 verificato.`);
+    } catch (err) {
+      this.setLocalModelStatus(`Registrazione failed: ${String(err)}`, true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   private async uploadGgufModel(button: HTMLButtonElement): Promise<void> {
     const input = this.container.querySelector('#cfg-gguf-file') as HTMLInputElement | null;
     const file = input?.files?.[0];
@@ -474,7 +513,8 @@ export class ConfigManager {
     try {
       const chunkCount = Math.max(1, Math.ceil(file.size / GGUF_CHUNK_BYTES));
       this.setLocalModelStatus(`Uploading ${file.name} (${chunkCount} chunks)...`);
-      const uploadId = await this.storage.startGgufUpload(file.name, file.size, chunkCount);
+      const expectedChecksum = (this.container.querySelector('#cfg-gguf-sha256') as HTMLInputElement | null)?.value.trim() || undefined;
+      const uploadId = await this.storage.startGgufUpload(file.name, file.size, chunkCount, undefined, expectedChecksum);
       for (let index = 0; index < chunkCount; index += 1) {
         const start = index * GGUF_CHUNK_BYTES;
         const end = Math.min(start + GGUF_CHUNK_BYTES, file.size);

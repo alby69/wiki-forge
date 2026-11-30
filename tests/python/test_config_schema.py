@@ -36,6 +36,16 @@ def test_mcp_profile_is_constrained():
     assert any("mcp.profile" in problem for problem in problems)
 
 
+def test_privacy_mode_is_constrained():
+    assert validate_config_shape({"privacy": {"mode": "airgapped"}}) == []
+    problems = validate_config_shape({"privacy": {"mode": "online"}})
+    assert any("privacy.mode" in problem for problem in problems)
+
+
+def test_airgapped_profile_is_valid():
+    assert validate_config_file(REPO_ROOT / "config" / "airgapped.toml") == []
+
+
 def test_unknown_sections_are_tolerated():
     problems = validate_config_shape({"project": {"name": "x"}, "future": {"a": 1}})
     assert problems == []

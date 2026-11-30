@@ -6,6 +6,8 @@ import type { WikiNote } from '@shared/domain/wiki';
 import { parseLlamaFrames } from '@shared/api/pythonStream';
 import { redactSecrets, wrapUntrusted } from '@shared/domain/contentSecurity';
 import { buildAllowedEnv } from './process/scriptRunner';
+import { buildSandboxInvocation, assertSandboxAvailable, type SandboxSpec } from './process/sandbox';
+import { AIRGAPPED_CLOUD_PROVIDERS, parsePrivacyMode, type PrivacyMode } from '@shared/privacy/mode';
 import { InstrumentedLlmClient } from './observability/llmClientWrapper';
 
 export interface LlmConfig {
@@ -27,6 +29,7 @@ export interface LlmConfig {
   dailyTokenLimit?: number;
   softTokenLimit?: number;
   hardTokenLimit?: number;
+  privacyMode?: PrivacyMode;
 }
 
 export interface LlmCompletionParams {
@@ -156,7 +159,19 @@ export class LlamaCppClient implements LlmClient {
 
       let child: ReturnType<typeof spawn>;
       try {
-        child = spawn(command, ['-m', 'src.backend.wikiforge.llm.cli'], {
+        const args = ['-m', 'src.backend.wikiforge.llm.cli'];
+        let invocation = { command, args };
+        if (this.config.privacyMode === 'airgapped') {
+          assertSandboxAvailable();
+          const sandbox: SandboxSpec = {
+            rootDir: process.cwd(),
+            writableDirs: [process.cwd(), path.join(process.cwd(), '.wiki-forge')],
+            timeoutSeconds: this.config.timeout_seconds || 600,
+            maxMemoryMb: 2048,
+          };
+          invocation = buildSandboxInvocation(command, args, sandbox);
+        }
+        child = spawn(invocation.command, invocation.args, {
           cwd: process.cwd(),
           env: buildAllowedEnv(),
           stdio: ['pipe', 'pipe', 'pipe'],
@@ -643,6 +658,7 @@ export function parseConfigToml(tomlContent: string): { agentLlmConfig: LlmConfi
   let localTemperature = 0.2;
   let projectContext = '';
   let projectTitle = '';
+  const privacyMode = parsePrivacyMode(tomlContent);
 
   const lines = tomlContent.split(/\r?\n/);
   let currentSection = '';
@@ -733,6 +749,7 @@ export function parseConfigToml(tomlContent: string): { agentLlmConfig: LlmConfi
       dailyTokenLimit,
       softTokenLimit,
       hardTokenLimit,
+      privacyMode,
     },
     projectContext,
     projectTitle,
@@ -757,6 +774,9 @@ function resolvePythonCommand(): string {
 
 export class LlmClientFactory {
   public static createClient(config: LlmConfig): LlmClient {
+    if (config.privacyMode === 'airgapped' && AIRGAPPED_CLOUD_PROVIDERS.has(config.provider)) {
+      throw new Error(`Provider '${config.provider}' is disabled in airgapped mode; use 'local' or 'ollama'`);
+    }
     switch (config.provider) {
       case 'anthropic':
       case 'openai_compatible':

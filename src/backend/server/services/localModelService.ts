@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import type { LocalModelDto } from '@shared/api/types';
 import { GGUF_CHUNK_BYTES } from '@shared/llm/gguf';
+import { validateGgufHeader } from '@shared/llm/ggufValidator';
 import { atomicWriteFile } from '../safeFs';
 import type { ProjectService } from '../projectService';
 
@@ -14,7 +15,6 @@ export const LOCAL_MODEL_LIMITS = {
 } as const;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const GGUF_MAGIC = Buffer.from('GGUF', 'utf8');
 
 interface UploadSession {
   uploadId: string;
@@ -23,6 +23,7 @@ interface UploadSession {
   size: number;
   chunkCount: number;
   received: number[];
+  expectedChecksumSha256?: string;
   createdAt: string;
 }
 
@@ -76,6 +77,14 @@ function decodeBase64Strict(raw: unknown): Buffer {
   return data;
 }
 
+function normalizeChecksum(raw: unknown): string | undefined {
+  if (raw === undefined || raw === null || raw === '') return undefined;
+  if (typeof raw !== 'string' || !/^[0-9a-f]{64}$/i.test(raw)) {
+    throw statusError('expectedChecksumSha256 must be a 64-character hexadecimal SHA-256', 400);
+  }
+  return raw.toLowerCase();
+}
+
 export class LocalModelService {
   private readonly modelsDir: string;
   private readonly stateDir: string;
@@ -99,8 +108,14 @@ export class LocalModelService {
     return { models, activeModelPath };
   }
 
-  public async startUpload(fileNameRaw: unknown, sizeRaw: unknown, chunkCountRaw: unknown): Promise<{ uploadId: string }> {
+  public async startUpload(
+    fileNameRaw: unknown,
+    sizeRaw: unknown,
+    chunkCountRaw: unknown,
+    expectedChecksumRaw?: unknown,
+  ): Promise<{ uploadId: string }> {
     const { fileName, safeName } = validateFileName(fileNameRaw);
+    const expectedChecksumSha256 = normalizeChecksum(expectedChecksumRaw);
     const size = Number(sizeRaw);
     const chunkCount = Number(chunkCountRaw);
     if (!Number.isSafeInteger(size) || size <= 0 || size > LOCAL_MODEL_LIMITS.maxBytes) {
@@ -115,7 +130,7 @@ export class LocalModelService {
     const uploadDir = this.uploadDir(uploadId);
     await fs.mkdir(uploadDir, { recursive: true });
     const session: UploadSession = {
-      uploadId, fileName, safeName, size, chunkCount, received: [], createdAt: new Date().toISOString(),
+      uploadId, fileName, safeName, size, chunkCount, received: [], expectedChecksumSha256, createdAt: new Date().toISOString(),
     };
     await this.writeSession(session);
     return { uploadId };
@@ -161,6 +176,7 @@ export class LocalModelService {
 
     const hash = createHash('sha256');
     let bytes = 0;
+    let checksum = '';
     await fs.writeFile(temp, Buffer.alloc(0));
     try {
       for (let index = 0; index < session.chunkCount; index += 1) {
@@ -174,15 +190,20 @@ export class LocalModelService {
         throw statusError(`Uploaded ${bytes} bytes but declared ${session.size}`, 400);
       }
 
-      const magic = Buffer.alloc(4);
+      const headerSize = Math.min(bytes, 64 * 1024);
+      const header = Buffer.alloc(headerSize);
       const handle = await fs.open(temp, 'r');
       try {
-        const { bytesRead } = await handle.read(magic, 0, 4, 0);
-        if (bytesRead !== 4 || !magic.equals(GGUF_MAGIC)) {
-          throw statusError('Uploaded file is not a valid GGUF model (missing GGUF magic)', 400);
-        }
+        const { bytesRead } = await handle.read(header, 0, headerSize, 0);
+        const validation = validateGgufHeader(header.subarray(0, bytesRead), bytes);
+        if (!validation.valid) throw statusError(`Invalid GGUF model: ${validation.reason}`, 400);
       } finally {
         await handle.close();
+      }
+
+      checksum = hash.digest('hex');
+      if (session.expectedChecksumSha256 && session.expectedChecksumSha256 !== checksum) {
+        throw statusError('GGUF checksum does not match the declared SHA-256', 400);
       }
 
       await fs.rename(temp, target);
@@ -201,7 +222,7 @@ export class LocalModelService {
       path: target,
       relativePath,
       size: session.size,
-      checksumSha256: hash.digest('hex'),
+      checksumSha256: checksum,
       registeredAt: new Date().toISOString(),
       active: wasActive,
     };
@@ -209,6 +230,77 @@ export class LocalModelService {
     if (wasActive) registry.activeId = model.id;
     await this.writeRegistry(registry);
     await this.cleanupUpload(uploadId);
+    return { model: { ...model, active: await this.isActive(model) } };
+  }
+
+  public async registerPath(pathRaw: unknown, expectedChecksumRaw?: unknown): Promise<{ model: LocalModelDto }> {
+    if (typeof pathRaw !== 'string' || !pathRaw.trim()) throw statusError('path is required', 400);
+    const source = path.resolve(this.deps.rootDir, pathRaw.trim());
+    assertInside(this.deps.rootDir, source);
+    if (source.startsWith(`${this.stateDir}${path.sep}`)) {
+      throw statusError('Cannot register a model from the upload staging area', 400);
+    }
+    const stat = await fs.lstat(source).catch(() => {
+      throw statusError(`GGUF file not found: ${pathRaw}`, 404);
+    });
+    if (stat.isSymbolicLink() || !stat.isFile()) throw statusError('GGUF path must be a regular file', 400);
+    if (stat.size <= 0 || stat.size > LOCAL_MODEL_LIMITS.maxBytes) {
+      throw statusError(`size must be between 1 and ${LOCAL_MODEL_LIMITS.maxBytes} bytes`, 400);
+    }
+    const expectedChecksumSha256 = normalizeChecksum(expectedChecksumRaw);
+    if (!expectedChecksumSha256) {
+      throw statusError('expectedChecksumSha256 is mandatory for local path registration', 400);
+    }
+
+    const { fileName, safeName } = validateFileName(path.basename(source));
+    const headerSize = Math.min(stat.size, 64 * 1024);
+    const header = Buffer.alloc(headerSize);
+    const handle = await fs.open(source, 'r');
+    const hash = createHash('sha256');
+    try {
+      const readHeader = await handle.read(header, 0, headerSize, 0);
+      const validation = validateGgufHeader(header.subarray(0, readHeader.bytesRead), stat.size);
+      if (!validation.valid) throw statusError(`Invalid GGUF model: ${validation.reason}`, 400);
+
+      const buffer = Buffer.allocUnsafe(1024 * 1024);
+      let position = 0;
+      while (position < stat.size) {
+        const { bytesRead } = await handle.read(buffer, 0, Math.min(buffer.byteLength, stat.size - position), position);
+        if (bytesRead <= 0) break;
+        hash.update(buffer.subarray(0, bytesRead));
+        position += bytesRead;
+      }
+    } finally {
+      await handle.close();
+    }
+    const checksum = hash.digest('hex');
+    if (checksum !== expectedChecksumSha256) {
+      throw statusError('GGUF checksum does not match the declared SHA-256', 400);
+    }
+
+    await fs.mkdir(this.modelsDir, { recursive: true });
+    const target = path.join(this.modelsDir, safeName);
+    const temp = path.join(this.modelsDir, `.${safeName}.${randomUUID()}.tmp`);
+    await fs.copyFile(source, temp);
+    await fs.rename(temp, target);
+
+    const registry = await this.readRegistry();
+    const relativePath = `models/${safeName}`;
+    const previous = registry.models.find((model) => model.relativePath === relativePath);
+    const wasActive = registry.activeId === previous?.id;
+    const model: LocalModelDto = {
+      id: randomUUID(),
+      name: fileName,
+      path: target,
+      relativePath,
+      size: stat.size,
+      checksumSha256: checksum,
+      registeredAt: new Date().toISOString(),
+      active: wasActive,
+    };
+    registry.models = [model, ...registry.models.filter((entry) => entry.relativePath !== relativePath)];
+    if (wasActive) registry.activeId = model.id;
+    await this.writeRegistry(registry);
     return { model: { ...model, active: await this.isActive(model) } };
   }
 

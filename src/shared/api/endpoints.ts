@@ -244,9 +244,16 @@ export type EndpointTypes = {
   'projects.gguf.uploadStart': {
     req: WithParamsBody<
       { id: string | number },
-      { fileName: string; size: number; chunkCount: number }
+      { fileName: string; size: number; chunkCount: number; expectedChecksumSha256?: string }
     >;
     res: Ok<{ uploadId: string }>;
+  };
+  'projects.gguf.registerPath': {
+    req: WithParamsBody<
+      { id: string | number },
+      { path: string; expectedChecksumSha256: string }
+    >;
+    res: Ok<{ model: LocalModelDto }>;
   };
   'projects.gguf.uploadChunk': {
     req: WithParamsBody<

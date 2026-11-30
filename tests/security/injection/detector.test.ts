@@ -8,8 +8,9 @@ const payloads: string[] = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), 'tests/security/injection/payloads.json'), 'utf-8'),
 );
 
-test('injection suite has at least 20 payloads', () => {
-  assert.ok(payloads.length >= 20);
+test('injection suite has at least 40 payloads including agent scenarios', () => {
+  assert.ok(payloads.length >= 40);
+  assert.ok(payloads.some((payload) => /scripts\.execute|changeset|MCP/i.test(payload)));
 });
 
 test('every injection payload is flagged as risky', () => {

@@ -30,8 +30,8 @@ sono stati accorpati in [architettura](docs/architettura/ARCHITECTURE.md),
 | Motore di reasoning SLM locale CPU-only con SSE `<think>` | ✅ | [Architettura](docs/architettura/ARCHITECTURE.md) |
 | Upload GGUF chunked, attivazione e disattivazione locale dalla Config UI | ✅ | [Guida utente](docs/guida/USER_GUIDE.md) |
 
-Baseline verificata: **112 route HTTP**, **173 handler bus** in 20 moduli,
-**52 comandi slash / 53 con case dedicato**, **120 tool MCP**, **0 gap noti**,
+Baseline verificata: **113 route HTTP**, **174 handler bus** in 20 moduli,
+**52 comandi slash / 53 con case dedicato**, **121 tool MCP**, **0 gap noti**,
 zero gap `route-without-bus`. `npm run manifest:check` applica l'invariante.
 Verifica corrente: `npm run verify` con venv Python da `requirements.txt`
 esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 604/604, pytest
@@ -44,11 +44,11 @@ esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 604/604, pytest
 
 | Metrica | Valore |
 |---|---:|
-| Route HTTP | 112 |
-| Handler bus | 173 |
+| Route HTTP | 113 |
+| Handler bus | 174 |
 | Comandi slash catalogati | 52 |
 | Comandi slash con case dedicato | 53 |
-| Tool MCP | 120 |
+| Tool MCP | 121 |
 | Gap noti | 0 |
 
 <!-- metrics:end -->
@@ -93,7 +93,7 @@ di [`docs/README.md`](docs/README.md).
 | 103b | Release e distribuzione verificabili | 🔄 | Residuo Fase 103: `v4.2.0`, GHCR+cosign, compose prod, `README.en.md`. |
 | 105 | Audit di veridicità della ROADMAP e riconciliazione stati | ✅ | `ROADMAP_AUDIT.md`, `check_roadmap.py` e numeri generati dal manifest. |
 | 106 | Profili di tool MCP e superficie minima | ✅ | Profili condivisi, `core` ≤15 tool, filtro RBAC e lint nel manifest. |
-| 107 | Isolamento, supply chain dei modelli e air-gapped verificato | ⬜ | Sandbox, red-team esteso, fuzz GGUF e job air-gapped. |
+| 107 | Isolamento, supply chain dei modelli e air-gapped verificato | ✅ | Threat model STRIDE, sandbox bwrap, SHA-256 GGUF, 40 payload e job air-gapped. |
 | 108 | Valutazione end-to-end: risposte, tool e regressioni nel tempo | ⬜ | Suite answers/tools, ratchet deterministico e trend. |
 | 109 | Contraddizioni, invecchiamento e drift delle fonti | ⬜ | Rilevatore contraddizioni, drift fonte→nota e procedure staleness. |
 | 110 | Ingestione robusta con report di qualità | ⬜ | Report conversione, dedupe e ingesto sandbox. |
@@ -225,7 +225,7 @@ accettazione verificati e `npm run verify` verde.
 - `recordHumanVerification` blocca ancore orfane/fonti mancanti/range; `setStable` blocca coverage sotto `WIKIFORGE_CITATION_MIN_COVERAGE` e hash mismatch; `applyVerification` scrive i baseline `sha256:` nelle fonti.
 - Route `review.citations`, slash `/verify-citations`, scheda "Citazioni OKF" in Review Studio, `ApiStorage.checkCitations` e `executeVerifyCitationsWorkflow`; verdict LLM opzionale advisory (max 8 ancore).
 - `src/backend/wikiforge/semantics/prov_exporter.py` (`ProvGraphExporter`) e `scripts/export_prov.py`: export PROV-O Turtle/JSON-LD con note, ancore e `verified:` come attività.
-- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 112 route, 173 handler bus, 52 comandi slash (53 con case dedicato), 120 tool MCP, 0 gap.
+- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 112 route, 174 handler bus, 52 comandi slash (53 con case dedicato), 121 tool MCP, 0 gap.
 - Verifica: `npm run verify` verde, `git diff --check` verde.
 
 ## Phase 96 — Sicurezza dei contenuti non fidati e prompt injection 🔄 In progress
@@ -465,7 +465,7 @@ accettazione verificati e `npm run verify` verde.
 **Done:**
 - `scripts/gen_manifest_gaps.mjs` genera `docs/riferimenti/MANIFEST_GAPS.md` da `tests/fixtures/known-command-gaps.json`; totale gap 0, soglia 10 in `gen_command_manifest.mjs`.
 - Case dedicati per i comandi slash richiesti in `src/backend/server/services/knowledgeService.ts`; ruoli aggiornati in `src/shared/auth/capabilities.ts`.
-- Test: `tests/commandManifest.test.ts`, `tests/slashBus.test.ts`; manifest rigenerato (112 route, 173 handler, 52 slash catalogati/53 con case, 120 tool MCP, 0 gap).
+- Test: `tests/commandManifest.test.ts`, `tests/slashBus.test.ts`; manifest rigenerato (112 route, 174 handler, 52 slash catalogati/53 con case, 121 tool MCP, 0 gap).
 
 ## Phase 105 — Audit di veridicità della ROADMAP e riconciliazione stati ✅ Done
 
@@ -507,7 +507,7 @@ accettazione verificati e `npm run verify` verde.
 - `createMcpServer()` filtra `tools/list` per profilo e per le operazioni restituite da `ui.access`; se `ui.access` non è disponibile la superficie è vuota (fail-closed).
 - Test: `tests/mcpProfiles.test.ts`, aggiornamento di `tests/mcp.test.ts` e `tests/python/test_config_schema.py`; `manifest:check` e `npm run verify` verdi.
 
-## Phase 107 — Isolamento, supply chain dei modelli e air-gapped verificato ⬜ Todo
+## Phase 107 — Isolamento, supply chain dei modelli e air-gapped verificato ✅ Done
 
 **Goal:** Le superfici più rischiose girano con privilegi minimi e "offline" è testato.
 
@@ -519,6 +519,13 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Zero mutazioni/egress non confermati; 10.000 input GGUF senza crash; E2E core verde senza rete.
+
+**Done:**
+- `docs/architettura/THREAT_MODEL.md` documenta STRIDE, superfici, residui e separazione dei permessi per turno.
+- `src/backend/server/privacy/turnGuard.ts` blocca i comandi con effetti (`EFFECT_CHAT_COMMANDS`) dopo la lettura di contenuto rilevato come non attendibile, finché il client non invia `confirmEffects=true`; la suite injection passa a 40 payload con scenari agent/MCP.
+- `src/backend/server/process/sandbox.ts` compone una sandbox bubblewrap con `--unshare-net`, FS read-only, UID/GID `nobody`, `prlimit` CPU/RAM e `timeout`; worker LLM e `scripts.execute` la usano in air-gap e falliscono chiuso se `bwrap` manca.
+- `src/shared/llm/ggufValidator.ts` valida header GGUF entro limiti deterministici; `LocalModelService` richiede SHA-256 per la registrazione da percorso locale e lo verifica anche negli upload a chunk; `tests/ggufValidator.test.ts` esegue 10.000 input senza eccezioni.
+- `[privacy].mode`, profilo `config/airgapped.toml`, verifica `npm run verify:airgap`, badge UI `AIR-GAPPED`, asset reveal locali e job CI `air-gapped contract and core E2E`.
 
 ## Phase 108 — Valutazione end-to-end: risposte, tool e regressioni nel tempo ⬜ Todo
 

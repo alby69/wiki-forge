@@ -1,5 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
+import { buildSandboxInvocation, type SandboxSpec } from './sandbox';
 
 export const DEFAULT_SUBPROCESS_TIMEOUT_MS = 900_000;
 export const DEFAULT_MAX_OUTPUT_BYTES = 1024 * 1024;
@@ -38,6 +39,7 @@ export interface ScriptRunOptions {
   signal?: AbortSignal;
   onStdout?: (chunk: string) => void;
   onStderr?: (chunk: string) => void;
+  sandbox?: SandboxSpec;
 }
 
 export interface ScriptRunResult {
@@ -81,7 +83,10 @@ export function spawnManaged(options: ScriptRunOptions): ManagedProcess {
   const timeoutMs = options.timeoutMs ?? DEFAULT_SUBPROCESS_TIMEOUT_MS;
   const maxOutputBytes = Math.max(1, options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES);
   const env = buildAllowedEnv(options.envAllowlist, options.extraEnv);
-  const child = spawn(options.command, [...options.args], {
+  const invocation = options.sandbox
+    ? buildSandboxInvocation(options.command, options.args, options.sandbox)
+    : { command: options.command, args: [...options.args] };
+  const child = spawn(invocation.command, invocation.args, {
     cwd: options.cwd,
     env,
     stdio: 'pipe',

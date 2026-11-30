@@ -78,6 +78,7 @@ export class ProjectsModule implements DomainModule {
     bus.register<Payload>('projects.config.get', (payload) => this.configGet(payload));
     bus.register<Payload>('projects.config.put', (payload) => this.configPut(payload));
     bus.register<Payload>('projects.gguf.list', (payload) => this.ggufList(payload));
+    bus.register<Payload>('projects.gguf.registerPath', (payload) => this.ggufRegisterPath(payload));
     bus.register<Payload>('projects.gguf.uploadStart', (payload) => this.ggufUploadStart(payload));
     bus.register<Payload>('projects.gguf.uploadChunk', (payload) => this.ggufUploadChunk(payload));
     bus.register<Payload>('projects.gguf.uploadFinalize', (payload) => this.ggufUploadFinalize(payload));
@@ -221,7 +222,22 @@ export class ProjectsModule implements DomainModule {
   private async ggufUploadStart(payload: Payload): Promise<ApiResult> {
     try {
       const body = asRecord(payload.body) ?? payload;
-      const result = await this.localModels.startUpload(body.fileName, body.size, body.chunkCount);
+      const result = await this.localModels.startUpload(
+        body.fileName,
+        body.size,
+        body.chunkCount,
+        body.expectedChecksumSha256,
+      );
+      return json({ success: true, ...result });
+    } catch (err) {
+      return failure(err);
+    }
+  }
+
+  private async ggufRegisterPath(payload: Payload): Promise<ApiResult> {
+    try {
+      const body = asRecord(payload.body) ?? payload;
+      const result = await this.localModels.registerPath(body.path, body.expectedChecksumSha256);
       return json({ success: true, ...result });
     } catch (err) {
       return failure(err);

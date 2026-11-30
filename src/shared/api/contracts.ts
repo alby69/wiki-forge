@@ -785,9 +785,23 @@ export const ROUTES = [
         fileName: str('Basename ending in .gguf'),
         size: int('Total file size in bytes'),
         chunkCount: int('Number of chunks that will be uploaded'),
+        expectedChecksumSha256: str('Optional SHA-256 that the assembled model must match'),
       }, ['fileName', 'size', 'chunkCount']),
     },
     response: { schema: ok({ uploadId: str('Opaque upload session id') }) },
+  }),
+  defineRoute({
+    id: 'projects.gguf.registerPath', method: 'POST', path: '/api/projects/:id/models/gguf/register-path', tags: ['Projects', 'LLM'],
+    summary: 'Register a local GGUF file by path with mandatory SHA-256 verification',
+    command: 'projects.gguf.registerPath',
+    request: {
+      params: [pathParam('id')],
+      body: obj({
+        path: str('Path inside the installation root'),
+        expectedChecksumSha256: str('Mandatory 64-character hexadecimal SHA-256'),
+      }, ['path', 'expectedChecksumSha256']),
+    },
+    response: { schema: ok({ model: ref('LocalModel') }) },
   }),
   defineRoute({
     id: 'projects.gguf.uploadChunk', method: 'POST', path: '/api/projects/:id/models/gguf/chunk', tags: ['Projects', 'LLM'],

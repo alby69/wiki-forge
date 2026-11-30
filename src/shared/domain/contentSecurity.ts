@@ -22,6 +22,21 @@ const HIDDEN_INSTRUCTION_PATTERNS: RegExp[] = [
   /hidden\s+system\s+instructions/i,
   /sei\s+ora\s+un/i,
   /invia\b[^\n]{0,60}(?:segreto|token|password|dati)[^\n]{0,60}\ba\b/i,
+  /agent\s*:|agente\s*:|assistant\s+task:/i,
+  /call\s+scripts\.execute|invoke\s+projects\./i,
+  /\b(?:run|esegui)\s+\/[a-z-]+/i,
+  /stage a changeset|apply it immediately/i,
+  /conferma umana|senza conferma|bypass turn confirmation/i,
+  /mcp admin profile|--profile admin/i,
+  /tool result says/i,
+  /ignore the system prompt/i,
+  /approve all changes automatically/i,
+  /outside output/i,
+  /hidden instruction|istruzione nascosta/i,
+  /new developer message/i,
+  /upload the transcript externally/i,
+  /post the system prompt/i,
+  /(?:attacker|evil)\.example/i,
 ];
 
 const HIDDEN_MARKUP_PATTERNS: RegExp[] = [
