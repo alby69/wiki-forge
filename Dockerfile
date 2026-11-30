@@ -12,7 +12,7 @@ FROM python:3.12-slim
 
 # Install pandoc (no recommended packages, keep the image small).
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends pandoc build-essential cmake \
+    && apt-get install -y --no-install-recommends pandoc build-essential cmake libzstd1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /wiki
