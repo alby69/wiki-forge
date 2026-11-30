@@ -83,8 +83,10 @@ export class ChangesetsModule implements DomainModule {
 
   private async get(payload: Payload, projectId: ProjectId): Promise<ApiResult> {
     try {
-      const changeset = await (await this.store(projectId)).get(pathId(payload));
-      return json({ success: true, changeset });
+      const store = await this.store(projectId);
+      const changeset = await store.get(pathId(payload));
+      const conflicts = await store.previewConflicts(changeset.id);
+      return json({ success: true, changeset, conflicts });
     } catch (err) {
       return error(String(err), 404);
     }
@@ -96,7 +98,16 @@ export class ChangesetsModule implements DomainModule {
         ? this.services.provenanceActor(context.principal)
         : undefined;
       const confirm = payload.confirm === true;
-      const result = await (await this.store(context.projectId)).apply(pathId(payload), actor, confirm);
+      const resolutions = asRecord(payload.resolutions) ?? {};
+      for (const value of Object.values(resolutions)) {
+        if (typeof value !== 'string') return error('resolutions values must be strings', 400);
+      }
+      const result = await (await this.store(context.projectId)).apply(
+        pathId(payload),
+        actor,
+        confirm,
+        resolutions as Record<string, string>,
+      );
       for (const file of result.appliedFiles) {
         this.graphEvents?.publish(graphChangedFrame('browser', {
           projectId: context.projectId,

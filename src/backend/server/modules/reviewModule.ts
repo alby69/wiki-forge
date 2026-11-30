@@ -10,6 +10,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { error, json, type ApiResult } from '../api/http';
 import { atomicWriteFile } from '../safeFs';
+import { humanActorFromId } from '../auth/actor';
 import type { DomainModule, MessageBus } from '../bus/messageBus';
 
 export interface ReviewItem {
@@ -20,6 +21,7 @@ export interface ReviewItem {
   reason?: string;
   status?: string;
   createdAt?: string;
+  assignedTo?: string;
   [key: string]: unknown;
 }
 
@@ -33,17 +35,20 @@ export interface AddReviewPayload {
 export interface ReviewActionPayload {
   id?: string;
   action?: string;
+  assignee?: string;
 }
 
 export type ResolveProjectRoot = (projectId: string) => Promise<string>;
 
 export class ReviewModule implements DomainModule {
   readonly name = 'reviews';
+  private bus?: MessageBus;
 
   /** Injected by the gateway: project resolution stays in ProjectService. */
   constructor(private readonly resolveRoot: ResolveProjectRoot) {}
 
   register(bus: MessageBus): void {
+    this.bus = bus;
     bus.register('reviews.list', (_payload, context) => this.list(context.projectId));
     bus.register<AddReviewPayload>('reviews.add', (payload, context) => this.add(payload, context.projectId));
     bus.register<ReviewActionPayload>('reviews.action', (payload, context) => this.action(payload, context.projectId));
@@ -98,12 +103,43 @@ export class ReviewModule implements DomainModule {
     }
   }
 
+  private async notify(projectId: string, type: string, review: ReviewItem): Promise<void> {
+    const projectRoot = await this.resolveRoot(projectId);
+    const notificationFile = path.resolve(projectRoot, '.wiki-forge', 'review-notifications.jsonl');
+    await fs.mkdir(path.dirname(notificationFile), { recursive: true });
+    await fs.appendFile(notificationFile, `${JSON.stringify({
+      timestamp: new Date().toISOString(),
+      type,
+      projectId,
+      reviewId: review.id,
+      assignedTo: review.assignedTo,
+      title: review.title,
+    })}\n`, 'utf-8');
+    this.bus?.publish(type, { projectId, review });
+  }
+
   async action(payload: ReviewActionPayload, projectId: string): Promise<ApiResult> {
     try {
       const file = await this.reviewFile(projectId);
       const reviews = await this.readReviews(file);
+      if (payload.action === 'assign') {
+        const index = reviews.findIndex((review) => review.id === payload.id);
+        if (index < 0) return error(`Review '${payload.id}' not found`, 404);
+        const assignedTo = humanActorFromId(payload.assignee, 'local');
+        const updated: ReviewItem = {
+          ...reviews[index],
+          assignedTo,
+          status: reviews[index].status || 'pending',
+        };
+        reviews[index] = updated;
+        await this.writeReviews(file, reviews);
+        await this.notify(projectId, 'review.assigned', updated);
+        return json({ success: true, review: updated });
+      }
+      const target = reviews.find((review) => review.id === payload.id);
       const remaining = reviews.filter((review) => review.id !== payload.id);
       await this.writeReviews(file, remaining);
+      if (target) await this.notify(projectId, `review.${payload.action || 'action'}`, target);
       return json({ success: true });
     } catch (err) {
       return error(String(err), 500);

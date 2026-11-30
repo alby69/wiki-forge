@@ -24,6 +24,7 @@ interface VerificationResult {
   path?: string;
   note?: JsonObject;
   actor?: string;
+  author?: string;
   timestamp?: string;
   changed?: boolean;
   alreadyVerified?: boolean;
@@ -94,7 +95,13 @@ export class ReviewStudioModule implements DomainModule {
       const meta = result.success
         ? await this.services.getReviewMeta(result.path as string, projectId)
         : null;
-      const status = result.success ? 200 : result.error === 'not-found' ? 404 : 400;
+      const status = result.success
+        ? 200
+        : result.error === 'not-found'
+          ? 404
+          : result.error === 'four-eyes-violation'
+            ? 403
+            : 400;
       return json({
         success: result.success,
         error: result.error,
@@ -108,6 +115,7 @@ export class ReviewStudioModule implements DomainModule {
             }
           : undefined,
         actor: result.actor,
+        author: result.author,
         timestamp: result.timestamp,
         changed: result.changed,
         alreadyVerified: result.alreadyVerified,

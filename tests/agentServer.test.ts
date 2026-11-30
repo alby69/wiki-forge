@@ -254,6 +254,88 @@ Body used by the Review Studio tests, linking to [[sample-note]].
     assert.equal(snapshots[0].reason, 'verifica');
   });
 
+  await t.test('Review Studio: four-eyes blocks the author from promoting their own note', async () => {
+    const notePath = path.join(wikiDir, 'four-eyes-note.md');
+    const raw = `---
+title: Four Eyes Note
+status: draft
+tags: [test]
+author: human:alice
+---
+# Four Eyes Note
+
+Body of the author-owned note.
+`;
+    await fs.writeFile(notePath, raw, 'utf-8');
+
+    const previousActor = process.env.WIKIFORGE_LOCAL_ACTOR;
+    try {
+      process.env.WIKIFORGE_LOCAL_ACTOR = 'alice';
+      const denied = await fetch(`${baseUrl}/api/notes/review/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: 'four-eyes-note', setStable: true }),
+      });
+      const deniedBody = await denied.json() as { error?: string };
+      assert.equal(denied.status, 403);
+      assert.equal(deniedBody.error, 'four-eyes-violation');
+      assert.equal(await fs.readFile(notePath, 'utf-8'), raw);
+
+      const audit = await fs.readFile(path.join(tmpDir, '.wiki-forge', 'review-audit.jsonl'), 'utf-8');
+      assert.match(audit, /"event":"four-eyes-denied"/);
+      assert.match(audit, /"actor":"human:alice"/);
+      assert.match(audit, /"author":"human:alice"/);
+
+      process.env.WIKIFORGE_LOCAL_ACTOR = 'bob';
+      const allowed = await apiStorage.verifyNote({ note: 'four-eyes-note', setStable: true });
+      assert.equal(allowed.success, true);
+      assert.equal(allowed.note?.status, 'stable');
+      const promoted = await fs.readFile(notePath, 'utf-8');
+      assert.match(promoted, /status: stable/);
+      assert.match(promoted, /by: human:bob/);
+    } finally {
+      if (previousActor === undefined) delete process.env.WIKIFORGE_LOCAL_ACTOR;
+      else process.env.WIKIFORGE_LOCAL_ACTOR = previousActor;
+    }
+  });
+
+  await t.test('Review Queue: assigning an item persists the reviewer and emits a notification', async () => {
+    const added = await fetch(`${baseUrl}/api/reviews/add`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Revisione assegnata',
+        sourceFile: 'raw/example.md',
+        recommendedAction: 'Create Page',
+        reason: 'verifica umana',
+      }),
+    });
+    const addedBody = await added.json() as { review?: { id?: string } };
+    const id = addedBody.review?.id;
+    assert.ok(id);
+
+    const assigned = await fetch(`${baseUrl}/api/reviews/action`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, action: 'assign', assignee: 'alice' }),
+    });
+    assert.equal(assigned.status, 200);
+    const assignedBody = await assigned.json() as { review?: { assignedTo?: string } };
+    assert.equal(assignedBody.review?.assignedTo, 'human:alice');
+
+    const listed = await (await fetch(`${baseUrl}/api/reviews`)).json() as {
+      reviews: Array<{ id: string; assignedTo?: string }>;
+    };
+    assert.equal(listed.reviews.find(item => item.id === id)?.assignedTo, 'human:alice');
+
+    const notifications = await fs.readFile(
+      path.join(tmpDir, '.wiki-forge', 'review-notifications.jsonl'),
+      'utf-8',
+    );
+    assert.match(notifications, /"type":"review.assigned"/);
+    assert.match(notifications, /"assignedTo":"human:alice"/);
+  });
+
   await t.test('Review Studio: digest summarises the recent log and note health', async () => {
     const digest = await apiStorage.getReviewDigest({ days: 30, scope: 'all' });
 

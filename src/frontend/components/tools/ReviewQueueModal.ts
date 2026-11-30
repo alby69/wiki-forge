@@ -8,6 +8,7 @@ export interface ReviewItem {
   reason: string;
   status: 'pending' | 'approved' | 'rejected' | 'modified';
   createdAt: string;
+  assignedTo?: string;
 }
 
 export class ReviewQueueModal {
@@ -77,7 +78,10 @@ export class ReviewQueueModal {
           </div>
           <div style="font-size: 12px; color: #94a3b8;">Source: <code>${item.sourceFile}</code> · Date: ${item.createdAt}</div>
           <div style="font-size: 13px; color: #cbd5e1; background: #0f172a; padding: 8px; border-radius: 4px;">${item.reason}</div>
+          <div style="font-size: 12px; color: #7dd3fc;">Assignee: ${item.assignedTo || 'unassigned'}</div>
           <div style="display: flex; gap: 8px; margin-top: 4px; justify-content: flex-end;">
+            <input class="wf-review-assignee" placeholder="reviewer id" aria-label="Reviewer id" style="background: #0f172a; border: 1px solid #334155; color: #f8fafc; border-radius: 4px; padding: 5px 8px; font-size: 12px;" />
+            <button data-id="${item.id}" data-action="assign" style="background: #6366f1; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 12px;">Assign</button>
             <button data-id="${item.id}" data-action="approve" style="background: #10b981; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 12px;">Approve</button>
             <button data-id="${item.id}" data-action="reject" style="background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 12px;">Reject</button>
           </div>
@@ -90,9 +94,15 @@ export class ReviewQueueModal {
           const id = target.getAttribute('data-id');
           const action = target.getAttribute('data-action');
           if (id && action) {
+            const parent = target.closest('div[style*="flex-direction: column"]') as HTMLElement | null;
+            const assignee = parent?.querySelector<HTMLInputElement>('.wf-review-assignee')?.value.trim();
             try {
               await apiBus.dispatch('reviews.action', {
-                body: { id, action: action as 'approve' | 'reject' },
+                body: {
+                  id,
+                  action: action as 'approve' | 'reject' | 'assign',
+                  ...(action === 'assign' && assignee ? { assignee } : {}),
+                },
               });
             } catch (_err) {
               // The legacy handler ignored action failures and reloaded the queue.

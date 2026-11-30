@@ -23,6 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Revisione di team e sincronizzazione Git-native (Phase 111) — 2026-11-30
+
+- Nuovi comandi `git.status` e `git.roundtrip`: il changeset applicato viene committato, opzionalmente pushato e trasformato in PR tramite API GitHub con `GITHUB_TOKEN`; ogni file letto da `HEAD` deve conservare lo SHA256 del file applicato.
+- `ChangesetReviewModal` mostra i conflitti merge a tre vie con testo unito e campi di risoluzione; `changesets.apply` accetta `resolutions`, rifiuta marker non risolti e registra `resolutionSha256`, `resolvedBy` e `resolvedAt`.
+- La promozione a `stable` della nota scritta dallo stesso attore è bloccata con `403 four-eyes-violation` e audit in `.wiki-forge/review-audit.jsonl`; il reviewer può invece promuovere la nota.
+- La coda revisioni supporta assegnazioni persistenti e notifiche `review.assigned` in `.wiki-forge/review-notifications.jsonl`.
+- Verifica: `npm run typecheck`, test mirati changeset/review/bus/manifest e `git diff --check` verdi; manifest rigenerato con 115 route, 176 handler bus e 0 gap.
+
 ### Ingestione robusta con report di qualità (Phase 110) — 2026-11-30
 
 - Nuovo `src/backend/wikiforge/ingest/quality_report.py`: report per conversione con pagine senza testo, tabelle/immagini perse, encoding, lingua, metadati e flag rischio in `.wiki-forge/health/ingestion/latest.json`.

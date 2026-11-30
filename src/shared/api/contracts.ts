@@ -660,10 +660,16 @@ export const ROUTES = [
   }),
   defineRoute({
     id: 'reviews.action', method: 'POST', path: '/api/reviews/action', tags: ['Review Queue'],
-    summary: 'Approve or reject (remove) a review item',
+    summary: 'Approve, reject or assign a review item',
     command: 'reviews.action', projectScoped: true,
-    request: { body: obj({ id: str(), action: str('approve | reject', ['approve', 'reject']) }, ['id', 'action']) },
-    response: { schema: ok() },
+    request: {
+      body: obj({
+        id: str(),
+        action: str('approve | reject | assign', ['approve', 'reject', 'assign']),
+        assignee: str(),
+      }, ['id', 'action']),
+    },
+    response: { schema: ok({ review: free() }) },
   }),
   defineRoute({
     id: 'ingest.queue.list', method: 'GET', path: '/api/ingest/queue', tags: ['Ingestion'],
@@ -887,13 +893,19 @@ export const ROUTES = [
     summary: 'Get one changeset',
     command: 'changesets.get', projectScoped: true,
     request: { params: [pathParam('id')] },
-    response: { schema: ok({ changeset: ref('Changeset') }) },
+    response: { schema: ok({ changeset: ref('Changeset'), conflicts: arr(free('Three-way merge conflicts')) }) },
   }),
   defineRoute({
     id: 'changesets.apply', method: 'POST', path: '/api/v1/changesets/:id/apply', tags: ['Changesets'],
     summary: 'Apply a reviewed changeset (atomic; deletes go through trash)',
     command: 'changesets.apply', projectScoped: true,
-    request: { params: [pathParam('id')] },
+    request: {
+      params: [pathParam('id')],
+      body: obj({
+        resolutions: free('Map of file paths to human-resolved content'),
+        confirm: bool(),
+      }, [], 'Optional three-way merge resolutions'),
+    },
     response: { schema: ok() },
   }),
   defineRoute({
@@ -902,6 +914,28 @@ export const ROUTES = [
     command: 'changesets.reject', projectScoped: true,
     request: { params: [pathParam('id')], body: obj({ reason: str() }, [], 'Rejection reason') },
     response: { schema: ok({ changeset: ref('Changeset') }) },
+  }),
+
+  // ---------------------------------------------------------------------------
+  // Git sync
+  // ---------------------------------------------------------------------------
+  defineRoute({
+    id: 'git.status', method: 'GET', path: '/api/git/status', tags: ['Git Sync'],
+    summary: 'Read the active branch and working-tree status of the selected project',
+    command: 'git.status', projectScoped: true,
+    request: {},
+    response: { schema: ok({ branch: str(), clean: bool(), changes: int(), root: str() }) },
+  }),
+  defineRoute({
+    id: 'git.roundtrip', method: 'POST', path: '/api/git/roundtrip', tags: ['Git Sync'],
+    summary: 'Commit an applied changeset and verify a SHA256 round-trip from Git',
+    command: 'git.roundtrip', projectScoped: true,
+    request: {
+      body: obj({
+        id: str(), branch: str(), message: str(), push: bool(), pr: bool(),
+      }, ['id'], 'Git round-trip request'),
+    },
+    response: { schema: ok({ commit: str(), branch: str(), files: arr(str()), sha256: free() }) },
   }),
 
   // ---------------------------------------------------------------------------
