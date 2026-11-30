@@ -12,6 +12,7 @@ import json
 import os
 import re
 import time
+import hashlib
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -68,6 +69,64 @@ def count_cq_gaps(report_text: str) -> int:
         if any(marker in lowered for marker in _CQ_GAP_MARKERS):
             count += 1
     return count
+
+
+def count_contradictions(all_notes: Any) -> int:
+    notes = all_notes.values() if isinstance(all_notes, dict) else all_notes
+    supports_by_note: Dict[str, set[str]] = {}
+    contradicts_by_note: Dict[str, set[str]] = {}
+    for note in notes:
+        note_id = note.get("id", "")
+        content = str(note.get("content", ""))
+        supports: set[str] = set()
+        contradicts: set[str] = set()
+        for predicate, bucket in (("supports", supports), ("contradicts", contradicts)):
+            for match in re.findall(rf"\[\[{predicate}::([^\]]+)\]\]", content, re.IGNORECASE):
+                target = match.split("|")[0].strip().lower()
+                if target:
+                    bucket.add(target)
+        normalized = str(note_id).lower()
+        supports_by_note[normalized] = supports
+        contradicts_by_note[normalized] = contradicts
+
+    contradictions: set[tuple[str, str]] = set()
+    for note_id, targets in contradicts_by_note.items():
+        for target in targets:
+            if target in supports_by_note.get(note_id, set()) or note_id in supports_by_note.get(target, set()):
+                contradictions.add(tuple(sorted((note_id, target))))
+    return len(contradictions)
+
+
+def count_source_drift(all_notes: Any, repo_root: Path) -> int:
+    notes = all_notes.values() if isinstance(all_notes, dict) else all_notes
+    drifted_notes = 0
+    for note in notes:
+        sources = note.get("frontmatter", {}).get("sources") or []
+        if isinstance(sources, dict):
+            sources = [sources]
+        has_drift = False
+        for source in sources:
+            if not isinstance(source, dict):
+                continue
+            resource = str(source.get("resource") or source.get("id") or "").strip()
+            expected = str(source.get("sha256") or "").strip()
+            if not resource or not expected:
+                continue
+            candidates = [
+                repo_root / resource,
+                repo_root / "raw" / resource,
+                repo_root / "wiki" / resource,
+            ]
+            source_file = next((candidate for candidate in candidates if candidate.is_file()), None)
+            if source_file is None:
+                continue
+            actual = hashlib.sha256(source_file.read_bytes()).hexdigest()
+            if actual.lower() != expected.lower():
+                has_drift = True
+                break
+        if has_drift:
+            drifted_notes += 1
+    return drifted_notes
 
 
 def read_retrieval_eval(repo_root: Path) -> Dict[str, Any]:
@@ -146,6 +205,7 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
                     "id": parsed.note_id,
                     "title": parsed.title,
                     "frontmatter": parsed.frontmatter,
+                    "content": content,
                     "outbound_links": [link.target_id for link in parsed.links]
                 }
                 all_notes.append(parsed_dict)
@@ -224,6 +284,15 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
     # 5. Retrieval evaluation (Phase 94)
     retrieval_eval = read_retrieval_eval(repo_root)
 
+    contradictions = count_contradictions(all_notes)
+    source_drift_notes = count_source_drift(all_notes, repo_root)
+    notes = all_notes.values() if isinstance(all_notes, dict) else all_notes
+    needs_review_notes = sum(
+        1
+        for note in notes
+        if str(note.get("frontmatter", {}).get("status", "")).lower() == "needs_review"
+    )
+
     # 6. KE Maturity Score (0-100)
     ke_maturity_score = 0.0
     overall_stage = "L1 - Seeded"
@@ -252,7 +321,13 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
         maturity_level = "L3"
         maturity_label = "L3 - Connected"
 
-    if maturity_level in ("L3", "L4") and cq_gaps == 0 and (stable_count == 0 or verified_stable_count == stable_count):
+    if (
+        maturity_level in ("L3", "L4")
+        and cq_gaps == 0
+        and (stable_count == 0 or verified_stable_count == stable_count)
+        and contradictions == 0
+        and source_drift_notes == 0
+    ):
         maturity_level = "L4"
         maturity_label = "L4 - Trusted"
 
@@ -270,6 +345,10 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
         health_score -= min(10, raw_pending * 2)
     if retrieval_eval["available"] and not retrieval_eval["passed"]:
         health_score -= 5
+    if contradictions > 0:
+        health_score -= min(10, contradictions * 5)
+    if source_drift_notes > 0:
+        health_score -= min(15, source_drift_notes * 5)
 
     health_score = max(0.0, round(health_score, 1))
 
@@ -320,6 +399,20 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
             "priority": 6.5,
         })
 
+    if contradictions > 0 or source_drift_notes > 0 or needs_review_notes > 0:
+        next_best_actions.append({
+            "id": "ke.weekly-staleness",
+            "title": "Review contradictions, source drift and stale notes",
+            "description": (
+                f"Resolve {contradictions} contradictions, {source_drift_notes} drifted notes "
+                f"and {needs_review_notes} notes needing review."
+            ),
+            "severity": "high",
+            "impact": "high",
+            "effort": "medium",
+            "priority": 8.0,
+        })
+
     if retrieval_eval["available"] and not retrieval_eval["passed"]:
         next_best_actions.append({
             "id": "retrieval.eval-regression",
@@ -366,6 +459,9 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
             "broken_links": broken_links,
             "stable_notes": stable_count,
             "verified_stable_notes": verified_stable_count,
+            "contradictions": contradictions,
+            "source_drift_notes": source_drift_notes,
+            "needs_review_notes": needs_review_notes,
             "retrieval_eval_available": retrieval_eval["available"],
             "retrieval_eval_passed": retrieval_eval["passed"],
         },
@@ -416,6 +512,9 @@ def generate_status_markdown(data: Dict[str, Any]) -> str:
 | **Orphan Ratio** | `{round(m['orphan_ratio']*100, 1)}%` ({m['orphans']} notes) | Target: `< 5%` |
 | **Broken Links** | `{m['broken_links']}` | Target: `0` |
 | **Verified Stable Notes** | `{m['verified_stable_notes']} / {m['stable_notes']}` | Target: 100% human-verified |
+| **Contradictions** | `{m['contradictions']}` | Target: `0` |
+| **Source Drift Notes** | `{m['source_drift_notes']}` | Target: `0` |
+| **Needs Review Notes** | `{m['needs_review_notes']}` | Review proposals only |
 | **Retrieval Eval** | {eval_row} | Target: hybrid > lexical baseline + fixed margin |
 
 ---

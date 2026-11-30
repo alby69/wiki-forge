@@ -572,6 +572,30 @@ export const KE_USE_CASES: Record<string, KEUseCaseDef> = {
       },
     ],
   },
+  ke_weekly_staleness: {
+    id: 'ke_weekly_staleness',
+    title: 'Use Case 9: Weekly Contradiction and Source Drift Review',
+    role: 'Knowledge Engineer',
+    category: 'Validation & Governance',
+    summary: 'Rileva contraddizioni tra affermazioni ancorate e drift delle fonti raw, producendo solo proposte di revisione.',
+    objective: 'Mantenere la qualità L4 segnalando incoerenze e hash di fonte cambiati entro un ciclo schedulato, senza correzioni automatiche.',
+    steps: [
+      {
+        stepNumber: 1,
+        title: 'Detect Contradictions and Source Drift',
+        description: 'Esegue i controlli ontologici e genera finding read-only per contraddizioni e digest di fonte modificati.',
+        scriptId: 'ontology_rules',
+        defaultArgs: { wiki_dir: 'wiki' },
+      },
+      {
+        stepNumber: 2,
+        title: 'Measure Stale and Needs-Review Notes',
+        description: 'Raccoglie le statistiche OKF sul ciclo di vita, incluse le note in needs_review.',
+        scriptId: 'okf_stats',
+        defaultArgs: { wiki_dir: 'wiki' },
+      },
+    ],
+  },
   ke_wiki_program_change: {
     id: 'ke_wiki_program_change',
     title: 'Use Case 8: Wiki-to-Program Change',

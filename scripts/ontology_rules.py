@@ -16,9 +16,10 @@ import os
 import re
 import sys
 import json
+import hashlib
 import argparse
 from pathlib import Path
-from okf_common import resolve_dir
+from okf_common import load_findings_api, repo_root, resolve_dir
 
 try:
     import yaml
@@ -49,26 +50,35 @@ def parse_note(file_path: Path):
 
     raw_links = re.findall(r"\[\[([^\]]+)\]\]", body)
     outbound_links = []
+    typed_links = {"supports": [], "contradicts": []}
     for link in raw_links:
         clean = link.split("|")[0].strip().lower()
         if clean and clean not in outbound_links:
             outbound_links.append(clean)
+        for predicate in typed_links:
+            prefix = f"{predicate}::"
+            if clean.startswith(prefix):
+                target = clean.split("::", 1)[1].strip()
+                if target and target not in typed_links[predicate]:
+                    typed_links[predicate].append(target)
 
     note_id = file_path.stem.lower()
-    return note_id, frontmatter, outbound_links, str(file_path)
+    return note_id, frontmatter, outbound_links, str(file_path), typed_links
 
 
-def run_ontology_checks(wiki_dir: Path):
+def run_ontology_checks(wiki_dir: Path, repo_root: Path | None = None):
     """Executes logical ontology checks across notes in wiki_dir."""
     notes = {}
     outbound = {}
     inbound = {}
+    typed_outbound = {}
+    repo_root = repo_root or wiki_dir.parent
 
     for root, _, files in os.walk(wiki_dir):
         for f in files:
             if f.endswith(".md"):
                 file_path = Path(root) / f
-                note_id, fm, links, rel_path = parse_note(file_path)
+                note_id, fm, links, rel_path, typed_links = parse_note(file_path)
 
                 notes[note_id] = {
                     "id": note_id,
@@ -76,6 +86,7 @@ def run_ontology_checks(wiki_dir: Path):
                     "path": rel_path
                 }
                 outbound[note_id] = links
+                typed_outbound[note_id] = typed_links
                 if note_id not in inbound:
                     inbound[note_id] = []
 
@@ -150,6 +161,63 @@ def run_ontology_checks(wiki_dir: Path):
                     "message": f"Stable note '{note_id}' lacks required human verification in frontmatter 'verified' list."
                 })
 
+    reported_contradictions = set()
+    for source_id, typed in typed_outbound.items():
+        local_targets = sorted(set(typed["supports"]) & set(typed["contradicts"]))
+        for target_id in local_targets:
+            key = tuple(sorted([source_id, target_id]))
+            if key in reported_contradictions:
+                continue
+            reported_contradictions.add(key)
+            violations.append({
+                "rule": "Rule 4 (Contradictory Claims)",
+                "note_id": source_id,
+                "path": notes.get(source_id, {}).get("path", source_id),
+                "message": f"Note '{source_id}' both supports and contradicts '{target_id}'."
+            })
+        for target_id in typed["contradicts"]:
+            target_typed = typed_outbound.get(target_id, {})
+            if source_id not in target_typed.get("supports", []):
+                continue
+            key = tuple(sorted([source_id, target_id]))
+            if key in reported_contradictions:
+                continue
+            reported_contradictions.add(key)
+            violations.append({
+                "rule": "Rule 4 (Contradictory Claims)",
+                "note_id": source_id,
+                "path": notes.get(source_id, {}).get("path", source_id),
+                "message": f"Contradictory link pair detected between '{key[0]}' and '{key[1]}'."
+            })
+
+    for note_id, data in notes.items():
+        sources = data["frontmatter"].get("sources") or []
+        if isinstance(sources, dict):
+            sources = [sources]
+        for source in sources:
+            if not isinstance(source, dict):
+                continue
+            resource = str(source.get("resource") or source.get("id") or "").strip()
+            expected = str(source.get("sha256") or "").strip()
+            if not resource or not expected:
+                continue
+            candidates = [
+                repo_root / resource,
+                repo_root / "raw" / resource,
+                wiki_dir / resource,
+            ]
+            source_file = next((candidate for candidate in candidates if candidate.is_file()), None)
+            if source_file is None:
+                continue
+            actual = hashlib.sha256(source_file.read_bytes()).hexdigest()
+            if actual.lower() != expected.lower():
+                violations.append({
+                    "rule": "Rule 5 (Source Drift)",
+                    "note_id": note_id,
+                    "path": data["path"],
+                    "message": f"Source digest changed for '{resource}' in note '{note_id}'."
+                })
+
     return {
         "total_notes": len(notes),
         "violations_count": len(violations),
@@ -162,6 +230,7 @@ def main():
     parser.add_argument("wiki_dir", nargs="?", default="wiki", help="Path to wiki directory (default: wiki)")
     parser.add_argument("--json", action="store_true", help="Output execution results as JSON on stdout")
     parser.add_argument("--strict", action="store_true", help="Exit with non-zero code if violations exist")
+    parser.add_argument("--findings", action="store_true", help="Emit unified read-only findings JSON")
 
     args = parser.parse_args()
     wiki_path = resolve_dir(args.wiki_dir, default="wiki")
@@ -174,7 +243,36 @@ def main():
             print(f"ERROR: {msg}", file=sys.stderr)
         sys.exit(1)
 
-    result = run_ontology_checks(wiki_path)
+    result = run_ontology_checks(wiki_path, repo_root=repo_root())
+
+    if args.findings:
+        api = load_findings_api()
+        findings = []
+        for violation in result["violations"]:
+            rule = violation["rule"]
+            target = os.path.relpath(violation["path"], repo_root())
+            if "Source Drift" in rule:
+                kind = "source_drift"
+                confidence = 0.95
+                action = f"status:needs_review:{target}"
+            elif "Contradictory Claims" in rule:
+                kind = "contradiction"
+                confidence = 0.92
+                action = "review-contradiction"
+            else:
+                kind = "inconsistency"
+                confidence = 0.8
+                action = "review-ontology-violation"
+            findings.append(api.make_finding(
+                kind=kind,
+                confidence=confidence,
+                evidence=(violation["message"], target),
+                targetPath=target,
+                proposedAction=action,
+                slug_source=violation["note_id"],
+            ))
+        api.print_findings(sorted(findings, key=lambda item: item.findingId))
+        return
 
     if args.json:
         print(json.dumps({

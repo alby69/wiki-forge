@@ -140,3 +140,15 @@ project = "wikiforge"
 args = { proposal = "output/program-changes/proposal.json", stage_dir = "output/program-changes" }
 auto_apply = false
 max_retries = 1
+
+[[agent.scheduler.jobs]]
+id = "weekly-staleness-drift"
+role = "Knowledge Engineer"
+use_case = "ke_weekly_staleness"
+steps = [0, 1]
+schedule = "0 8 * * 1"
+enabled = true
+project = "default"
+args = { wiki_dir = "wiki" }
+auto_apply = false
+max_retries = 1

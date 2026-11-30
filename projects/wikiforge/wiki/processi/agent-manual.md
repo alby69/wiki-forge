@@ -124,7 +124,7 @@ Mandatory structure:
 - [ ] `type` valid according to `config.toml` controlled vocabulary (`Concept`, `Paper`, `Book`, `Tool`, `Process`, `Playbook`, `Reference`, `StudyGuide`, `Quiz`, `Attested Computation`).
 - [ ] `generated.by` and `generated.at` populated in ISO 8601 UTC.
 - [ ] `sources` array contains traceable `id`, `resource`, `title`, `author`, `last_modified`.
-- [ ] `status` set to `draft`, `stable`, or `deprecated`.
+- [ ] `status` set to `draft`, `needs_review`, `stable`, or `deprecated`.
 - [ ] `wiki/log.md` updated under current date (`## YYYY-MM-DD`).
 
 ---

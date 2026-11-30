@@ -169,4 +169,24 @@ describe('A3 — Finding → changeset (propose)', () => {
     assert.equal((await store.list()).length, 1);
     assert.equal(await fs.readFile(path.join(tmpDir, 'wiki', 'target.md'), 'utf-8'), ORIGINAL);
   });
+
+  it('stages source drift as a needs_review proposal without mutating the note', async () => {
+    const original = '---\ntitle: Target\ntype: note\nstatus: stable\n---\n\n# Target\n';
+    await fs.writeFile(path.join(tmpDir, 'wiki', 'target.md'), original, 'utf-8');
+    const finding = {
+      ...envelope('wiki/target.md').findings[0],
+      findingId: 'source_drift-target-abcdefabcdef',
+      kind: 'source_drift',
+      proposedAction: 'status:needs_review:wiki/target.md',
+    };
+    const input = await findingToStageInput(finding, tmpDir);
+    const proposed = input.edits[0].proposed_content ?? '';
+    assert.match(proposed, /status: needs_review/);
+    assert.match(proposed, /## Proposta A3 — source_drift/);
+    assert.equal(await fs.readFile(path.join(tmpDir, 'wiki', 'target.md'), 'utf-8'), original);
+
+    const staged = await post('/api/v1/changesets', input);
+    assert.equal(staged.status, 201, JSON.stringify(staged.body));
+    assert.equal((staged.body as any).changeset.finding.kind, 'source_drift');
+  });
 });

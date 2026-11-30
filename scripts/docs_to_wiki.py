@@ -275,7 +275,7 @@ def build_frontmatter(
     if source.startswith("docs/help/"):
         tags += ", help"
     extra_status = fields.get("status", "stable")
-    if extra_status not in ("draft", "stable", "deprecated"):
+    if extra_status not in ("draft", "needs_review", "stable", "deprecated"):
         extra_status = "stable"
     return "\n".join([
         "---",

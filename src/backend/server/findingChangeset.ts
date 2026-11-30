@@ -22,6 +22,8 @@ export const FINDING_KINDS = [
   'knowledge_gap',
   'orphan_node',
   'inconsistency',
+  'contradiction',
+  'source_drift',
   'odp_suggestion',
 ] as const;
 
@@ -143,11 +145,18 @@ export async function findingToStageInput(
   const original = await fs.readFile(target.absolute, 'utf-8').catch(() => '');
   const isMarkdown = target.relative.toLowerCase().endsWith('.md');
   const body = proposalBody(finding);
+  const proposedStatus = finding.proposedAction.match(/^status:needs_review:(.+)$/);
+  let proposedOriginal = original;
+  if (isMarkdown && original && proposedStatus) {
+    proposedOriginal = /^status:\s*.*$/m.test(original)
+      ? original.replace(/^status:\s*.*$/m, 'status: needs_review')
+      : original.replace(/^(---\s*\n)/, '$1status: needs_review\n');
+  }
   const edit = isMarkdown && original
     ? {
       file: target.relative,
       action: 'modify' as const,
-      proposed_content: `${original.replace(/\s*$/, '')}\n\n## Proposta A3 — ${finding.kind}\n\n${body}`,
+      proposed_content: `${proposedOriginal.replace(/\s*$/, '')}\n\n## Proposta A3 — ${finding.kind}\n\n${body}`,
       requireOriginal: true,
     }
     : {
