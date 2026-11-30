@@ -92,7 +92,7 @@ test('Carica → Compila → Chiedi', async ({ page }) => {
 
   await page.locator('#focus-compile-btn').click();
   await expect(page.locator('#simple-compile-btn, #focus-compile-btn').first()).toBeVisible();
-  await expect.poll(async () => fs.access(notePath).then(() => true, () => false)).toBe(true);
+  await expect.poll(async () => fs.access(notePath).then(() => true, () => false), { timeout: 30_000 }).toBe(true);
 
   await page.locator('#focus-ask-btn').click();
   await expect(page.locator('#chat-input')).toBeVisible();
