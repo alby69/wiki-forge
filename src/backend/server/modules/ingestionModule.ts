@@ -6,10 +6,12 @@
  * adapts to the response, keeping the SSE frames byte-for-byte compatible.
  */
 
-import { spawn } from 'node:child_process';
+import * as path from 'node:path';
 import { error, sse, type ApiResult } from '../api/http';
 import type { DomainModule, MessageBus } from '../bus/messageBus';
-import { buildAllowedEnv } from '../process/scriptRunner';
+import { spawnManaged } from '../process/scriptRunner';
+import { assertSandboxAvailable } from '../process/sandbox';
+import { loadPrivacyMode } from '../privacy/policy';
 import { runPythonJson, type PythonTool } from './pythonTool';
 
 export interface EnqueuePayload {
@@ -45,20 +47,43 @@ export class IngestionModule implements DomainModule {
     try {
       const cwd = await this.tool.resolveRoot(projectId);
       const script = this.tool.pathFor('scripts/conv2md.py');
+      const privacyMode = await loadPrivacyMode(cwd);
+      if (privacyMode === 'airgapped') assertSandboxAvailable();
       return sse((res) => {
-        res.write(`data: ${JSON.stringify({ type: 'start', message: 'Starting two-step CoT queue processing...' })}\n\n`);
-        const child = spawn(this.tool.pythonCmd, [script, '--cot', '--json'], {
+        res.write(`data: ${JSON.stringify({ type: 'start', message: 'Starting ingestion queue processing...' })}\n\n`);
+        const managed = spawnManaged({
+          command: this.tool.pythonCmd,
+          args: [script, '--json'],
           cwd,
-          env: buildAllowedEnv(),
+          extraEnv: {
+            PYTHONUNBUFFERED: '1',
+            PYTHONIOENCODING: 'utf-8',
+            WIKIFORGE_PROJECT_ID: projectId,
+            WIKI_FORGE_WIKI_DIR: path.join(cwd, 'wiki'),
+          },
+          sandbox: privacyMode === 'airgapped'
+            ? {
+                rootDir: cwd,
+                writableDirs: [cwd, path.join(cwd, '.wiki-forge')],
+                timeoutSeconds: 900,
+                maxMemoryMb: 1024,
+              }
+            : undefined,
+          onStdout: (text) => {
+            res.write(`data: ${JSON.stringify({ type: 'stdout', text })}\n\n`);
+          },
+          onStderr: (text) => {
+            res.write(`data: ${JSON.stringify({ type: 'stderr', text })}\n\n`);
+          },
         });
-        child.stdout.on('data', (chunk) => {
-          res.write(`data: ${JSON.stringify({ type: 'stdout', text: chunk.toString('utf-8') })}\n\n`);
-        });
-        child.stderr.on('data', (chunk) => {
-          res.write(`data: ${JSON.stringify({ type: 'stderr', text: chunk.toString('utf-8') })}\n\n`);
-        });
-        child.on('close', (code) => {
-          res.write(`data: ${JSON.stringify({ type: 'exit', code: code ?? 0 })}\n\n`);
+        void managed.done.then((result) => {
+          if (result.error) {
+            res.write(`data: ${JSON.stringify({ type: 'stderr', text: `Failed to start process: ${result.error.message}` })}\n\n`);
+          }
+          if (result.truncated) {
+            res.write(`data: ${JSON.stringify({ type: 'stderr', text: 'Output truncated by subprocess limit' })}\n\n`);
+          }
+          res.write(`data: ${JSON.stringify({ type: 'exit', code: result.code })}\n\n`);
           res.write('data: [DONE]\n\n');
           res.end();
         });

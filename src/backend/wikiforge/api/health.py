@@ -24,6 +24,7 @@ from src.backend.wikiforge.state_root import (
 )
 from src.backend.wikiforge.semantics.shacl_validator import validate_shacl
 from src.backend.wikiforge.semantics.markdown_parser import parse_markdown_file
+from src.backend.wikiforge.ingest.quality_report import read_report
 from rdflib import Graph
 
 try:
@@ -283,6 +284,11 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
 
     # 5. Retrieval evaluation (Phase 94)
     retrieval_eval = read_retrieval_eval(repo_root)
+    ingestion_report = read_report(repo_root)
+    ingestion_summary = ingestion_report["summary"]
+    ingestion_losses = int(ingestion_summary.get("losses", 0) or 0)
+    ingestion_warnings = int(ingestion_summary.get("warnings", 0) or 0)
+    ingestion_duplicates = int(ingestion_summary.get("duplicates", 0) or 0)
 
     contradictions = count_contradictions(all_notes)
     source_drift_notes = count_source_drift(all_notes, repo_root)
@@ -327,6 +333,7 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
         and (stable_count == 0 or verified_stable_count == stable_count)
         and contradictions == 0
         and source_drift_notes == 0
+        and ingestion_losses == 0
     ):
         maturity_level = "L4"
         maturity_label = "L4 - Trusted"
@@ -349,6 +356,8 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
         health_score -= min(10, contradictions * 5)
     if source_drift_notes > 0:
         health_score -= min(15, source_drift_notes * 5)
+    if ingestion_losses > 0:
+        health_score -= min(10, ingestion_losses * 2)
 
     health_score = max(0.0, round(health_score, 1))
 
@@ -375,6 +384,21 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
             "impact": "high",
             "effort": "medium",
             "priority": 8.0,
+        })
+
+    if ingestion_losses > 0:
+        next_best_actions.append({
+            "id": "ingest.quality-review",
+            "title": "Review ingestion quality warnings",
+            "description": (
+                f"Resolve {ingestion_losses} conversion losses "
+                f"({ingestion_warnings} total warnings, {ingestion_duplicates} duplicates) "
+                "from the latest ingestion report."
+            ),
+            "severity": "high",
+            "impact": "high",
+            "effort": "medium",
+            "priority": 7.0,
         })
 
     if broken_links > 0 or orphan_ratio > 0.05:
@@ -462,6 +486,10 @@ def compute_health_metrics(repo_root: Path, wiki_dir: Optional[Path] = None) -> 
             "contradictions": contradictions,
             "source_drift_notes": source_drift_notes,
             "needs_review_notes": needs_review_notes,
+            "ingestion_report_available": ingestion_report["available"],
+            "ingestion_warnings": ingestion_warnings,
+            "ingestion_losses": ingestion_losses,
+            "ingestion_duplicates": ingestion_duplicates,
             "retrieval_eval_available": retrieval_eval["available"],
             "retrieval_eval_passed": retrieval_eval["passed"],
         },
@@ -515,6 +543,8 @@ def generate_status_markdown(data: Dict[str, Any]) -> str:
 | **Contradictions** | `{m['contradictions']}` | Target: `0` |
 | **Source Drift Notes** | `{m['source_drift_notes']}` | Target: `0` |
 | **Needs Review Notes** | `{m['needs_review_notes']}` | Review proposals only |
+| **Ingestion Losses** | `{m['ingestion_losses']}` | Target: `0` |
+| **Ingestion Warnings** | `{m['ingestion_warnings']}` | `{m['ingestion_duplicates']}` duplicates skipped |
 | **Retrieval Eval** | {eval_row} | Target: hybrid > lexical baseline + fixed margin |
 
 ---

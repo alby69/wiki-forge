@@ -23,6 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Ingestione robusta con report di qualità (Phase 110) — 2026-11-30
+
+- Nuovo `src/backend/wikiforge/ingest/quality_report.py`: report per conversione con pagine senza testo, tabelle/immagini perse, encoding, lingua, metadati e flag rischio in `.wiki-forge/health/ingestion/latest.json`.
+- `conv2md.py` stampa un avviso per ogni perdita e non sovrascrive i file `raw/`; `ingest_queue.py` deduplica per SHA-256 e simhash con distanza ≤3 e marca i duplicati senza riconvertirli.
+- `ingestionModule.ts` usa `spawnManaged`, rimuove il flag `--cot` non supportato e applica il sandbox bubblewrap in modalità air-gapped.
+- Health Score espone `ingestion_warnings`, `ingestion_losses` e `ingestion_duplicates`; il gate L4 resta chiuso finché restano perdite di conversione.
+- Verifica: `pytest tests/python/test_ingestion_quality.py`, `npm run verify` e `git diff --check` verdi.
+
 ### Contraddizioni, invecchiamento e drift delle fonti (Phase 109) — 2026-11-30
 
 - `ontology_rules.py` emette finding A1 `contradiction` e `source_drift` per wikilink tipizzati in conflitto e digest `raw/` non più validi.
