@@ -176,3 +176,25 @@ temperature = 0.2
     assert.ok(updated.includes(`opencode_command = "${resolved}"`));
   });
 });
+
+test('createFromTomlFile fails closed for a provider blocked in airgapped mode', async t => {
+  const previousMode = process.env.WIKI_FORGE_PRIVACY_MODE;
+  process.env.WIKI_FORGE_PRIVACY_MODE = 'airgapped';
+  t.after(() => {
+    if (previousMode === undefined) delete process.env.WIKI_FORGE_PRIVACY_MODE;
+    else process.env.WIKI_FORGE_PRIVACY_MODE = previousMode;
+  });
+
+  const tmpDir = path.join(process.cwd(), 'tests', 'tmp-llm-failclosed-' + Date.now());
+  await fs.mkdir(tmpDir, { recursive: true });
+  t.after(async () => {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  });
+
+  const configPath = path.join(tmpDir, 'config.toml');
+  await fs.writeFile(configPath, '[agent.llm]\nprovider = "opencode"\n', 'utf-8');
+  await assert.rejects(
+    () => LlmClientFactory.createFromTomlFile(configPath),
+    /disabled in airgapped mode/,
+  );
+});

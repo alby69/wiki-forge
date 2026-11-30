@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/run_eval_e2e.mjs` calcola faithfulness, citazioni verificate, astensioni corrette e tool-accuracy con provider mock; il giudice LLM è consultivo e non partecipa al gate.
 - `npm run eval:nightly` registra il trend in `.wiki-forge/health/eval/history.jsonl` e applica ratchet −3 punti; `npm run eval:e2e` entra in `verify`.
 - `tests/evalE2E.test.ts` verifica gate verde, regressione artificiale intercettata e invarianza del gate con giudice avversariale; `read_retrieval_eval()` ora legge `metrics.hybrid`.
+- E2E air-gapped usa il provider `local` mock dentro sandbox; `LlmClientFactory.createFromTomlFile()` non silenzia più i provider bloccati dal profilo privacy.
 - Verifica: `npm run eval:e2e`, `npm test`, `npm run verify` verdi.
 
 ### Isolamento, supply chain dei modelli e air-gapped verificato (Phase 107) — 2026-11-30

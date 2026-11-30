@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
-const mockOpencode = path.resolve(process.cwd(), 'tests/e2e/fixtures/mock-opencode.mjs');
+const mockLocalLlm = path.resolve(process.cwd(), 'tests/e2e/fixtures/mock-local-llm.mjs');
 const userStore = path.join(os.tmpdir(), 'wiki-forge-e2e-users.json');
 const stateDir = path.join(os.tmpdir(), 'wiki-forge-e2e-state');
 fs.rmSync(userStore, { force: true });
@@ -34,8 +34,8 @@ export default defineConfig({
     env: {
       PORT: '3101',
       WIKIFORGE_EMBED_SCHEDULER: 'false',
-      OPENCODE_BIN: mockOpencode,
-      WIKIFORGE_LLM_PROVIDER: 'opencode',
+      WIKIFORGE_PYTHON_BIN: mockLocalLlm,
+      WIKIFORGE_LLM_PROVIDER: 'local',
       WIKIFORGE_LOCAL_ACTOR: 'e2e',
       WIKIFORGE_USER_STORE_FILE: userStore,
       WIKIFORGE_STATE_DIR: stateDir,

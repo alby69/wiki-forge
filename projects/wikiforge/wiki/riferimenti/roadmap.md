@@ -560,6 +560,7 @@ accettazione verificati e `npm run verify` verde.
 - `scripts/run_eval_e2e.mjs` valuta `answers` (faithfulness e citazioni verificate con resolver deterministico), `tools` (schema + bus + profilo) e `retrieval` esistente, con provider mock e giudice LLM solo consultivo.
 - `npm run eval:e2e` è nel gate `verify`; `npm run eval:nightly` accelera il trend in `.wiki-forge/health/eval/history.jsonl` con ratchet −3 punti e richieste `core` ≥90%.
 - `tests/evalE2E.test.ts` copre suite verdi, regressione artificiale intercettata dal ratchet e giudice avversariale che non modifica il gate; `read_retrieval_eval()` legge correttamente `metrics.hybrid`.
+- E2E air-gapped usa il provider `local` mock in sandbox e la factory LLM non degrada silenziosamente i provider vietati dal profilo privacy.
 
 ## Phase 109 — Contraddizioni, invecchiamento e drift delle fonti ⬜ Todo
 
