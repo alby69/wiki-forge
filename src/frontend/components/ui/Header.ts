@@ -465,7 +465,7 @@ export class Header {
     moreBtn?.addEventListener('click', () => {
       const menu = this.container.querySelector('#header-more-menu') as HTMLElement | null;
       if (!menu) return;
-      this.toggleMoreMenu(menu.hidden);
+      this.toggleMoreMenu(Boolean(menu.hidden));
     });
 
     if (typeof document !== 'undefined' && !this.onOutsideClick) {
