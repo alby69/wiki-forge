@@ -36,7 +36,7 @@ async function main() {
       console.error(`Command manifest has route-without-bus gaps: ${busGaps.map((gap) => gap.id).join(', ')}`);
       process.exitCode = 1;
     }
-    const GAP_THRESHOLD = 32;
+    const GAP_THRESHOLD = 10;
     if (manifest.gaps.length > GAP_THRESHOLD) {
       console.error(`Command manifest gaps ${manifest.gaps.length} exceed threshold ${GAP_THRESHOLD}.`);
       process.exitCode = 1;

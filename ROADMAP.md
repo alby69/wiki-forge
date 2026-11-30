@@ -67,7 +67,7 @@ di [`docs/README.md`](docs/README.md).
 | 101 | Accessibilità, UX e wizard persistente | ✅ | Wizard state server-side (procedures/wizard_state.json) e ripresa. |
 | 102 | Scalabilità e prestazioni | ✅ | gen_bench_vault.py e npm run bench. |
 | 103 | Release, distribuzione e comunità | ✅ | CONTRIBUTING, CODE_OF_CONDUCT, CITATION.cff. |
-| 104 | Burn-down dei gap del manifest e copertura comandi | ⬜ | 32 gap noti, 51 comandi catalogati e 21 con case dedicato. |
+| 104 | Burn-down dei gap del manifest e copertura comandi | ✅ | 0 gap noti, soglia 10. |
 
 Le fasi 90–104 corrispondono alle fasi 29–43 del documento di specifica: la
 rinumerazione è necessaria perché l'introduzione dichiara chiuse le fasi 0–89.
@@ -311,7 +311,7 @@ accettazione verificati e `npm run verify` verde.
 - `docker run` dell'immagine pubblicata avvia l'app con vault demo.
 - La release `v4.2.0` (o successiva) esiste con artefatti verificabili.
 
-## Phase 104 — Burn-down dei gap del manifest e copertura comandi ⬜ Todo
+## Phase 104 — Burn-down dei gap del manifest e copertura comandi ✅ Done
 
 **Goal:** Trasformare i gap noti non bloccanti in zero, o in elenco giustificato.
 

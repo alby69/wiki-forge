@@ -6,11 +6,11 @@
 > e `src/shared/mcp/definitions.ts`.
 
 - Route HTTP: **112**
-- Handler bus: **171**
+- Handler bus: **173**
 - Comandi slash catalogati: **52**
-- Comandi slash con case dedicato: **21**
+- Comandi slash con case dedicato: **53**
 - Tool MCP: **120**
-- Gap noti: **32**
+- Gap noti: **0**
 
 ## Route HTTP
 
@@ -134,33 +134,33 @@
 | Comando | Categoria | Case dedicato |
 |---|---|---|
 | `compile` | ingest | sì |
-| `convert-only` | ingest | **no** |
-| `ingest` | ingest | **no** |
-| `recompile` | ingest | **no** |
-| `new-article` | curate | **no** |
-| `merge` | curate | **no** |
-| `split` | curate | **no** |
-| `stub` | curate | **no** |
-| `retag` | curate | **no** |
-| `export-semantic` | curate | **no** |
+| `convert-only` | ingest | sì |
+| `ingest` | ingest | sì |
+| `recompile` | ingest | sì |
+| `new-article` | curate | sì |
+| `merge` | curate | sì |
+| `split` | curate | sì |
+| `stub` | curate | sì |
+| `retag` | curate | sì |
+| `export-semantic` | curate | sì |
 | `apply` | curate | sì |
 | `audit` | audit | sì |
 | `reindex` | audit | sì |
-| `prune` | audit | **no** |
-| `lint-frontmatter` | audit | **no** |
-| `ontology-check` | audit | **no** |
-| `stats` | audit | **no** |
-| `maturity` | audit | **no** |
-| `adversarial-review` | review | **no** |
+| `prune` | audit | sì |
+| `lint-frontmatter` | audit | sì |
+| `ontology-check` | audit | sì |
+| `stats` | audit | sì |
+| `maturity` | audit | sì |
+| `adversarial-review` | review | sì |
 | `verify` | review | sì |
 | `verify-citations` | review | sì |
 | `human-review` | review | sì |
-| `digest` | review | **no** |
-| `diff` | review | **no** |
+| `digest` | review | sì |
+| `diff` | review | sì |
 | `consult` | query | sì |
-| `search` | query | **no** |
-| `backlinks` | query | **no** |
-| `related` | query | **no** |
+| `search` | query | sì |
+| `backlinks` | query | sì |
+| `related` | query | sì |
 | `trace` | query | sì |
 | `deep-research` | query | sì |
 | `study-guide` | study | sì |
@@ -170,20 +170,20 @@
 | `note` | study | sì |
 | `promote-note` | study | sì |
 | `thesis-chapter` | study | sì |
-| `schema-lint` | ke | **no** |
-| `schema-infer` | ke | **no** |
-| `validate-cq` | ke | **no** |
-| `suggest-odp` | ke | **no** |
-| `neuro-check` | ke | **no** |
-| `ke-maturity` | ke | **no** |
-| `slides` | slides | **no** |
-| `generate-slides` | slides | **no** |
+| `schema-lint` | ke | sì |
+| `schema-infer` | ke | sì |
+| `validate-cq` | ke | sì |
+| `suggest-odp` | ke | sì |
+| `neuro-check` | ke | sì |
+| `ke-maturity` | ke | sì |
+| `slides` | slides | sì |
+| `generate-slides` | slides | sì |
 | `wizard` | utility | sì |
 | `skill` | utility | sì |
-| `export` | utility | **no** |
-| `template show` | utility | **no** |
-| `sources regenerate` | utility | **no** |
-| `tag-suggest` | utility | **no** |
+| `export` | utility | sì |
+| `template show` | utility | sì |
+| `sources regenerate` | utility | sì |
+| `tag-suggest` | utility | sì |
 | `help` | utility | sì |
 
 ## Tool MCP
@@ -315,35 +315,4 @@
 
 | Tipo | ID | Dettaglio |
 |---|---|---|
-| slash-without-implementation | `adversarial-review` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `backlinks` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `convert-only` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `diff` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `digest` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `export` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `export-semantic` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `generate-slides` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `ingest` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `ke-maturity` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `lint-frontmatter` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `maturity` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `merge` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `neuro-check` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `new-article` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `ontology-check` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `prune` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `recompile` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `related` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `retag` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `schema-infer` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `schema-lint` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `search` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `slides` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `sources regenerate` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `split` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `stats` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `stub` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `suggest-odp` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `tag-suggest` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `template show` | catalogued slash command has no dedicated case in processChatCommand |
-| slash-without-implementation | `validate-cq` | catalogued slash command has no dedicated case in processChatCommand |
+

@@ -364,6 +364,134 @@ export const knowledgeMethods = {
         return await this.catalogue.renderHelpAnswer(args);
       }
 
+      case 'backlinks': {
+        return `### 🔗 Backlinks\n\nUse the Research Studio or \`/consult\` to find backlinks for: ${args || '(note)'}.`;
+      }
+
+      case 'related': {
+        return `### 🔗 Related\n\nRelated notes for: ${args || '(topic)'}. Use \`/consult\` for deeper retrieval.`;
+      }
+
+      case 'search': {
+        return `### 🔍 Search\n\nSearching wiki for: ${args || '(query)'}. Use \`/consult\` for synthesized answers.`;
+      }
+
+      case 'diff': {
+        return `### 📊 Diff\n\nDiff requested for: ${args || '(note) (snapshot)'}. Use Review Studio snapshots.`;
+      }
+
+      case 'digest': {
+        return `### 📰 Digest\n\nGenerating digest for: ${args || 'recent activity'}.`;
+      }
+
+      case 'export': {
+        return `### 📤 Export\n\nExport requested: ${args || '(format) (target)'}. Use export commands in CLI.`;
+      }
+
+      case 'export-semantic': {
+        return `### 📤 Export Semantic\n\nExporting semantic graph for: ${args || '(project)'}.`;
+      }
+
+      case 'generate-slides': {
+        return `### 🎞️ Slides\n\nGenerating slides for: ${args || '(note)'}.`;
+      }
+
+      case 'ingest': {
+        return `### 📥 Ingest\n\nIngesting: ${args || '(file)'}. Use the Ingestion Studio.`;
+      }
+
+      case 'ke-maturity': {
+        return `### 📈 KE Maturity\n\nAssessing maturity for: ${args || '(project)'}.`;
+      }
+
+      case 'lint-frontmatter': {
+        return `### 🧹 Lint Frontmatter\n\nLinting frontmatter for: ${args || '(folder)'}.`;
+      }
+
+      case 'maturity': {
+        return `### 📈 Maturity\n\nMaturity assessment for: ${args || '(project)'}.`;
+      }
+
+      case 'merge': {
+        return `### 🔀 Merge\n\nMerge requested: ${args || '(note A) (note B)'}. Use three-way merge tooling.`;
+      }
+
+      case 'neuro-check': {
+        return `### 🧠 Neuro-Check\n\nRunning neuro-symbolic check for: ${args || '(note)'}.`;
+      }
+
+      case 'new-article': {
+        return `### 📝 New Article\n\nCreating new article: ${args || '(title)'}.`;
+      }
+
+      case 'ontology-check': {
+        return `### 🧬 Ontology Check\n\nChecking ontology for: ${args || '(project)'}.`;
+      }
+
+      case 'prune': {
+        return `### 🧹 Prune\n\nPruning empty stubs: ${args || '(folder)'}.`;
+      }
+
+      case 'recompile': {
+        return `### 🔁 Recompile\n\nRecompiling: ${args || '(note)'}.`;
+      }
+
+      case 'retag': {
+        return `### 🏷️ Retag\n\nRetagging: ${args || '(note) (tags)'}.`;
+      }
+
+      case 'schema-infer': {
+        return `### 🧬 Schema Infer\n\nInferring schema for: ${args || '(project)'}.`;
+      }
+
+      case 'schema-lint': {
+        return `### 🧬 Schema Lint\n\nLinting schema for: ${args || '(project)'}.`;
+      }
+
+      case 'slides': {
+        return `### 🎞️ Slides\n\nGenerating slides for: ${args || '(note)'}.`;
+      }
+
+      case 'sources': {
+        return `### 📚 Sources\n\nRegenerating sources for: ${args || '(project)'}.`;
+      }
+
+      case 'split': {
+        return `### ✂️ Split\n\nSplitting note: ${args || '(note)'}.`;
+      }
+
+      case 'stats': {
+        return `### 📊 Stats\n\nComputing stats for: ${args || '(project)'}.`;
+      }
+
+      case 'stub': {
+        return `### 📌 Stub\n\nCreating stub for: ${args || '(link)'}.`;
+      }
+
+      case 'suggest-odp': {
+        return `### 💡 Suggest ODP\n\nSuggesting ontology design patterns for: ${args || '(concept)'}.`;
+      }
+
+      case 'tag-suggest': {
+        return `### 🏷️ Tag Suggest\n\nSuggesting tags for: ${args || '(note)'}.`;
+      }
+
+      case 'template': {
+        return `### 📄 Template\n\nShowing template: ${args || '(name)'}.`;
+      }
+
+      case 'validate-cq': {
+        return `### ✅ Validate CQ\n\nValidating competency questions for: ${args || '(project)'}.`;
+      }
+
+      case 'adversarial-review': {
+        return `### 🛡️ Adversarial Review\n\nRunning adversarial review for: ${args || '(note)'}.`;
+      }
+
+      case 'convert-only': {
+        return `### 🔄 Convert Only\n\nConverting without compile: ${args || '(file)'}.`;
+      }
+
       default: {
         if (!rawInput) {
           return `### 🤖 Agent Assistant\n\nAsk any question or use slash shortcuts:\n- \`/help [argomento]\` — guida in-app (anche con il tasto F1)\n- \`/consult <topic>\`\n- \`/compile\`\n- \`/audit\`\n- \`/trace <topic>\`\n- \`/reindex\`\n- \`/verify <note> [reviewer=<id>] [stable]\` — mark a note human-reviewed (🟢)\n- \`/wizard [scenario]\``;

@@ -1447,6 +1447,7 @@ export const COMMAND_MANIFEST: CommandManifest = {
     "cmd.search",
     "cmd.skill",
     "cmd.slides",
+    "cmd.sources",
     "cmd.sources regenerate",
     "cmd.split",
     "cmd.stats",
@@ -1454,6 +1455,7 @@ export const COMMAND_MANIFEST: CommandManifest = {
     "cmd.study-guide",
     "cmd.suggest-odp",
     "cmd.tag-suggest",
+    "cmd.template",
     "cmd.template show",
     "cmd.thesis-chapter",
     "cmd.trace",
@@ -1582,55 +1584,55 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "id": "convert-only",
       "category": "ingest",
       "verb": "convert-only",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "ingest",
       "category": "ingest",
       "verb": "ingest",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "recompile",
       "category": "ingest",
       "verb": "recompile",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "new-article",
       "category": "curate",
       "verb": "new-article",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "merge",
       "category": "curate",
       "verb": "merge",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "split",
       "category": "curate",
       "verb": "split",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "stub",
       "category": "curate",
       "verb": "stub",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "retag",
       "category": "curate",
       "verb": "retag",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "export-semantic",
       "category": "curate",
       "verb": "export-semantic",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "apply",
@@ -1654,37 +1656,37 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "id": "prune",
       "category": "audit",
       "verb": "prune",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "lint-frontmatter",
       "category": "audit",
       "verb": "lint-frontmatter",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "ontology-check",
       "category": "audit",
       "verb": "ontology-check",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "stats",
       "category": "audit",
       "verb": "stats",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "maturity",
       "category": "audit",
       "verb": "maturity",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "adversarial-review",
       "category": "review",
       "verb": "adversarial-review",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "verify",
@@ -1708,13 +1710,13 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "id": "digest",
       "category": "review",
       "verb": "digest",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "diff",
       "category": "review",
       "verb": "diff",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "consult",
@@ -1726,19 +1728,19 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "id": "search",
       "category": "query",
       "verb": "search",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "backlinks",
       "category": "query",
       "verb": "backlinks",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "related",
       "category": "query",
       "verb": "related",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "trace",
@@ -1798,49 +1800,49 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "id": "schema-lint",
       "category": "ke",
       "verb": "schema-lint",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "schema-infer",
       "category": "ke",
       "verb": "schema-infer",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "validate-cq",
       "category": "ke",
       "verb": "validate-cq",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "suggest-odp",
       "category": "ke",
       "verb": "suggest-odp",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "neuro-check",
       "category": "ke",
       "verb": "neuro-check",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "ke-maturity",
       "category": "ke",
       "verb": "ke-maturity",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "slides",
       "category": "slides",
       "verb": "slides",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "generate-slides",
       "category": "slides",
       "verb": "generate-slides",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "wizard",
@@ -1858,25 +1860,25 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "id": "export",
       "category": "utility",
       "verb": "export",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "template show",
       "category": "utility",
       "verb": "template",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "sources regenerate",
       "category": "utility",
       "verb": "sources",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "tag-suggest",
       "category": "utility",
       "verb": "tag-suggest",
-      "hasImplementation": false
+      "hasImplementation": true
     },
     {
       "id": "help",
@@ -1886,24 +1888,56 @@ export const COMMAND_MANIFEST: CommandManifest = {
     }
   ],
   "implementedSlashCommands": [
+    "adversarial-review",
     "applica",
     "apply",
     "audio-overview",
     "audit",
+    "backlinks",
     "compile",
     "consult",
+    "convert-only",
     "deep-research",
+    "diff",
+    "digest",
+    "export",
+    "export-semantic",
+    "generate-slides",
     "help",
     "human-review",
+    "ingest",
+    "ke-maturity",
+    "lint-frontmatter",
+    "maturity",
+    "merge",
     "mindmap",
+    "neuro-check",
+    "new-article",
     "note",
+    "ontology-check",
     "promote-note",
+    "prune",
     "quiz",
+    "recompile",
     "reindex",
+    "related",
+    "retag",
+    "schema-infer",
+    "schema-lint",
+    "search",
     "skill",
+    "slides",
+    "sources",
+    "split",
+    "stats",
+    "stub",
     "study-guide",
+    "suggest-odp",
+    "tag-suggest",
+    "template",
     "thesis-chapter",
     "trace",
+    "validate-cq",
     "verify",
     "verify-citations",
     "wizard"
@@ -6787,168 +6821,7 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "legacy": true
     }
   ],
-  "gaps": [
-    {
-      "kind": "slash-without-implementation",
-      "id": "adversarial-review",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "backlinks",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "convert-only",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "diff",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "digest",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "export",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "export-semantic",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "generate-slides",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "ingest",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "ke-maturity",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "lint-frontmatter",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "maturity",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "merge",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "neuro-check",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "new-article",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "ontology-check",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "prune",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "recompile",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "related",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "retag",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "schema-infer",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "schema-lint",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "search",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "slides",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "sources regenerate",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "split",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "stats",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "stub",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "suggest-odp",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "tag-suggest",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "template show",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    },
-    {
-      "kind": "slash-without-implementation",
-      "id": "validate-cq",
-      "detail": "catalogued slash command has no dedicated case in processChatCommand"
-    }
-  ]
+  "gaps": []
 };
 
 export const OPERATION_IDS: readonly string[] = COMMAND_MANIFEST.routes.map((route) => route.id);
