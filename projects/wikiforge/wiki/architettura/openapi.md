@@ -159,7 +159,7 @@ AgentServer.handleRequest()
        └─ UiModule               3    ui.access, ui.preferences.get/put
 ```
 
-Degli **112 endpoint** del catalogo, tutti sono instradati su **171 handler** del
+Degli **112 endpoint** del catalogo, tutti sono instradati su **173 handler** del
 bus. I contatori storici (95/98/99/101/104/105 endpoint, 90/99 comandi) appartengono
 ai checkpoint precedenti: `docs.openapi` e `docs.swagger` ora sono comandi
 pubblici dispatchati con middleware saltato (`handleDocsRequest()` resta come
@@ -167,7 +167,7 @@ fallback), mentre i tre `graph.sync|validate|rag` passano dal gate B4 come ogni
 ingresso non pubblico e preservano byte-per-byte il proxy FastAPI.
 Il manifest generato (`src/shared/api/generated/commandManifest.generated.ts`,
 [`COMMAND_MANIFEST.md`](../riferimenti/command-manifest.md)) riporta **52 comandi slash
-catalogati / 21 con case dedicato**, **120 tool MCP** e **32 gap noti non
+catalogati / 53 con case dedicato**, **120 tool MCP** e **0 gap noti non
 bloccanti**, tutti di tipo `slash-without-implementation`: `npm run
 manifest:check` vieta ogni `route-without-bus`.
 
@@ -261,7 +261,7 @@ ROUTES ──► src/shared/api/endpoints.ts   EndpointTypes (112 id, assertion 
 | Fase | Stato | Contenuto |
 |---|---|---|
 | 1 — Contratti e browser API | ✅ completata | `ROUTES`, OpenAPI 3.1, Swagger self-hosted, merge FastAPI/MCP |
-| 2 — Bus backend e moduli di dominio | ✅ completata | `MessageBus`, risultati HTTP-neutrali, validazione Ajv, kernel/modules/ports con 20 moduli di dominio, 171 handler su bus e zero `route-without-bus` |
+| 2 — Bus backend e moduli di dominio | ✅ completata | `MessageBus`, risultati HTTP-neutrali, validazione Ajv, kernel/modules/ports con 20 moduli di dominio, 173 handler su bus e zero `route-without-bus` |
 | 3 — Client unico e bus UI | ✅ completata | `EndpointTypes` (112 id), client generato, `apiBus`, facciate senza `fetch` diretto e senza fallback `FileStorage` |
 | 4 — Documentazione e collaudo | ✅ completata | wiki rigenerata da `docs/`, drift check, `npm run manifest:check` e verifica completa |
 

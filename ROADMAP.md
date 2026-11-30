@@ -30,8 +30,8 @@ sono stati accorpati in [architettura](docs/architettura/ARCHITECTURE.md),
 | Motore di reasoning SLM locale CPU-only con SSE `<think>` | ✅ | [Architettura](docs/architettura/ARCHITECTURE.md) |
 | Upload GGUF chunked, attivazione e disattivazione locale dalla Config UI | ✅ | [Guida utente](docs/guida/USER_GUIDE.md) |
 
-Baseline verificata: **112 route HTTP**, **171 handler bus** in 20 moduli,
-**52 comandi slash / 21 con caso dedicato**, **120 tool MCP**, **32 gap noti**,
+Baseline verificata: **112 route HTTP**, **173 handler bus** in 20 moduli,
+**52 comandi slash / 21 con caso dedicato**, **120 tool MCP**, **0 gap noti**,
 zero gap `route-without-bus`. `npm run manifest:check` applica l'invariante.
 Verifica corrente: `npm run verify` con venv Python da `requirements.txt`
 esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 604/604, pytest
@@ -165,7 +165,7 @@ accettazione verificati e `npm run verify` verde.
 - Route `review.citations` + slash `/verify-citations` + scheda "Citazioni OKF" in Review Studio; `ApiStorage.checkCitations`; `executeVerifyCitationsWorkflow` per nota o cartella (≤50) con report markdown; verdict LLM opzionale (max 8 ancore, advisory).
 - Nuovo `src/backend/wikiforge/semantics/prov_exporter.py` (`ProvGraphExporter`) ed `scripts/export_prov.py`: nota come `prov:Entity`, ogni ancora come span derivato (`prov:wasDerivedFrom`, `wf:lineAnchor/startLine/endLine/sourceSha256`), ogni `verified:` come `prov:Activity` (`prov:wasGeneratedBy`, `prov:wasAssociatedWith`); output `output/prov_export.ttl` e `.jsonld`.
 - Nuovo `docs/standard/OKF_EXTENSIONS.md`; `docs/README.md` lo indicizza; `docs_to_wiki.py` / `docs_book.py` rigenerati.
-- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 112 route, 171 handler bus, 52 comandi slash (21 con case dedicato), 120 tool MCP, 32 gap.
+- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 112 route, 173 handler bus, 52 comandi slash (53 con case dedicato), 120 tool MCP, 0 gap.
 - Verifica: `npm run verify` verde (TS coverage 93.10%+), `git diff --check` verde.
 
 **Goal:** Far sì che ogni frase importante di una nota stabile riconduca al punto esatto della fonte.

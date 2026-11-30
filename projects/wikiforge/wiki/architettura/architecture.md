@@ -70,9 +70,9 @@ UI TypeScript/Vite ──HTTP/SSE──> Node API Gateway (:3001, kernel/modules
 metodo, percorso, schemi, `operationId`, comando bus e ambito progetto. Da esso
 derivano OpenAPI 3.1, il client tipizzato e il manifest generato
 (`src/shared/api/generated/commandManifest.generated.ts`), consumato da CLI,
-MCP e Swagger. Stato verificato: **112 route HTTP**, **171 handler bus** in
-20 moduli, **52 comandi slash catalogati / 21 con case dedicato**, **119 tool
-MCP**, **32 gap noti non bloccanti**, zero gap `route-without-bus`.
+MCP e Swagger. Stato verificato: **112 route HTTP**, **173 handler bus** in
+20 moduli, **52 comandi slash catalogati / 53 con case dedicato**, **119 tool
+MCP**, **0 gap noti non bloccanti**, zero gap `route-without-bus`.
 `npm run manifest:check` applica quest'ultima invariante. Dettagli in
 [`OPENAPI.md`](openapi.md) e nel manifest generato.
 
@@ -82,11 +82,11 @@ MCP**, **32 gap noti non bloccanti**, zero gap `route-without-bus`.
 | Metrica | Valore |
 |---|---:|
 | Route HTTP | 112 |
-| Handler bus | 171 |
+| Handler bus | 173 |
 | Comandi slash catalogati | 52 |
-| Comandi slash con case dedicato | 21 |
+| Comandi slash con case dedicato | 53 |
 | Tool MCP | 120 |
-| Gap noti | 32 |
+| Gap noti | 0 |
 
 <!-- metrics:end -->
 
