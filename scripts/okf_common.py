@@ -98,12 +98,13 @@ def _project_roots() -> list[Path]:
 
 
 def _candidates(value: str) -> list[Path]:
-    bases = [Path.cwd(), repo_root()]
     project_id = detect_project_id()
+    bases = []
     if project_id:
         scoped = repo_root() / "projects" / project_id
-        if scoped not in bases:
-            bases.insert(1, scoped)
+        bases.append(scoped)
+    bases.append(Path.cwd())
+    bases.append(repo_root())
     return bases + _project_roots()
 
 
