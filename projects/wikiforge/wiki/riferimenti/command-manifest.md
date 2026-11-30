@@ -22,7 +22,7 @@ sources:
 > e `src/shared/mcp/definitions.ts`.
 
 - Route HTTP: **112**
-- Handler bus: **166**
+- Handler bus: **171**
 - Comandi slash catalogati: **52**
 - Comandi slash con case dedicato: **21**
 - Tool MCP: **120**

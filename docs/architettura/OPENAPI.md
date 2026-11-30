@@ -143,7 +143,7 @@ AgentServer.handleRequest()
        └─ UiModule               3    ui.access, ui.preferences.get/put
 ```
 
-Degli **112 endpoint** del catalogo, tutti sono instradati su **166 handler** del
+Degli **112 endpoint** del catalogo, tutti sono instradati su **171 handler** del
 bus. I contatori storici (95/98/99/101/104/105 endpoint, 90/99 comandi) appartengono
 ai checkpoint precedenti: `docs.openapi` e `docs.swagger` ora sono comandi
 pubblici dispatchati con middleware saltato (`handleDocsRequest()` resta come
@@ -245,7 +245,7 @@ ROUTES ──► src/shared/api/endpoints.ts   EndpointTypes (112 id, assertion 
 | Fase | Stato | Contenuto |
 |---|---|---|
 | 1 — Contratti e browser API | ✅ completata | `ROUTES`, OpenAPI 3.1, Swagger self-hosted, merge FastAPI/MCP |
-| 2 — Bus backend e moduli di dominio | ✅ completata | `MessageBus`, risultati HTTP-neutrali, validazione Ajv, kernel/modules/ports con 20 moduli di dominio, 166 handler su bus e zero `route-without-bus` |
+| 2 — Bus backend e moduli di dominio | ✅ completata | `MessageBus`, risultati HTTP-neutrali, validazione Ajv, kernel/modules/ports con 20 moduli di dominio, 171 handler su bus e zero `route-without-bus` |
 | 3 — Client unico e bus UI | ✅ completata | `EndpointTypes` (112 id), client generato, `apiBus`, facciate senza `fetch` diretto e senza fallback `FileStorage` |
 | 4 — Documentazione e collaudo | ✅ completata | wiki rigenerata da `docs/`, drift check, `npm run manifest:check` e verifica completa |
 

@@ -11,6 +11,7 @@ import * as fs from 'node:fs/promises';
 import * as fsSync from 'node:fs';
 import * as path from 'node:path';
 import * as toml from 'smol-toml';
+import { applyAclFile, applyAclFileSync } from './aclFile';
 
 /** Canonical roles mirrored by the Python schema and the config catalogue. */
 export const DEFAULT_ROLES = ['Reader', 'Contributor', 'KnowledgeEngineer', 'Admin'] as const;
@@ -166,13 +167,14 @@ export async function loadRbacConfig(
   for (const relative of ['config/config.toml', 'config.toml']) {
     try {
       const content = await fs.readFile(path.join(rootDir, relative), 'utf-8');
-      return normalizeRbacConfig(toml.parse(content) as unknown, env);
+      const config = normalizeRbacConfig(toml.parse(content) as unknown, env);
+      return await applyAclFile(config, rootDir);
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') continue;
       throw err;
     }
   }
-  return defaultRbacConfig(env);
+  return applyAclFileSync(defaultRbacConfig(env), rootDir);
 }
 
 /**
@@ -188,11 +190,12 @@ export function loadRbacConfigSync(
   for (const relative of ['config/config.toml', 'config.toml']) {
     try {
       const content = fsSync.readFileSync(path.join(rootDir, relative), 'utf-8');
-      return normalizeRbacConfig(toml.parse(content) as unknown, env);
+      const config = normalizeRbacConfig(toml.parse(content) as unknown, env);
+      return applyAclFileSync(config, rootDir);
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') continue;
-      return defaultRbacConfig(env);
+      return applyAclFileSync(defaultRbacConfig(env), rootDir);
     }
   }
-  return defaultRbacConfig(env);
+  return applyAclFileSync(defaultRbacConfig(env), rootDir);
 }

@@ -46,7 +46,7 @@ sono stati accorpati in [architettura](../architettura/architecture.md),
 | Motore di reasoning SLM locale CPU-only con SSE `<think>` | ✅ | [Architettura](../architettura/architecture.md) |
 | Upload GGUF chunked, attivazione e disattivazione locale dalla Config UI | ✅ | [Guida utente](../guida/user-guide.md) |
 
-Baseline verificata: **112 route HTTP**, **166 handler bus** in 20 moduli,
+Baseline verificata: **112 route HTTP**, **171 handler bus** in 20 moduli,
 **52 comandi slash / 21 con caso dedicato**, **120 tool MCP**, **32 gap noti**,
 zero gap `route-without-bus`. `npm run manifest:check` applica l'invariante.
 Verifica corrente: `npm run verify` con venv Python da `requirements.txt`
@@ -77,7 +77,7 @@ di [`docs/README.md`](docs-readme.md).
 | 95 | Provenienza per affermazione e verifica delle citazioni | ✅ | Ancore `[^src:ID#Lx-Ly]`, gate L4/stable, `/verify-citations`, scheda Review Studio, export PROV-O. |
 | 96 | Sicurezza dei contenuti non fidati e prompt injection | ⬜ | Sanitizzazione HTML presente; marcatura `untrusted` e confine esplicito nei prompt assenti. |
 | 97 | Osservabilità LLM, costi e quote | ⬜ | `/api/metrics` esiste; token, costi e budget non misurati. |
-| 98 | Collaborazione multi-utente | ⬜ | SSE e RBAC opt-in presenti; ETag `If-Match` e merge a tre vie assenti. |
+| 98 | Collaborazione multi-utente | ✅ | SQLite WAL adapter, ACL `.wiki-forge/acl.toml`, presenza/lock SSE, merge a tre vie, activity feed. |
 | 99 | Pubblicazione e interoperabilità accademica | ⬜ | PDF presente; BibTeX/CSL, DOCX ed export statico non presenti. |
 | 100 | Pack di dominio (verticali) | ⬜ | Nessun pack installabile presente. |
 | 101 | Accessibilità, UX e wizard persistente | ⬜ | Stato wizard lato server presente; ripresa UI dopo reload e audit WCAG assenti. |
@@ -181,7 +181,7 @@ accettazione verificati e `npm run verify` verde.
 - Route `review.citations` + slash `/verify-citations` + scheda "Citazioni OKF" in Review Studio; `ApiStorage.checkCitations`; `executeVerifyCitationsWorkflow` per nota o cartella (≤50) con report markdown; verdict LLM opzionale (max 8 ancore, advisory).
 - Nuovo `src/backend/wikiforge/semantics/prov_exporter.py` (`ProvGraphExporter`) ed `scripts/export_prov.py`: nota come `prov:Entity`, ogni ancora come span derivato (`prov:wasDerivedFrom`, `wf:lineAnchor/startLine/endLine/sourceSha256`), ogni `verified:` come `prov:Activity` (`prov:wasGeneratedBy`, `prov:wasAssociatedWith`); output `output/prov_export.ttl` e `.jsonld`.
 - Nuovo `docs/standard/OKF_EXTENSIONS.md`; `docs/README.md` lo indicizza; `docs_to_wiki.py` / `docs_book.py` rigenerati.
-- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 112 route, 166 handler bus, 52 comandi slash (21 con case dedicato), 120 tool MCP, 32 gap.
+- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 112 route, 171 handler bus, 52 comandi slash (21 con case dedicato), 120 tool MCP, 32 gap.
 - Verifica: `npm run verify` verde (TS coverage 93.10%+), `git diff --check` verde.
 
 **Goal:** Far sì che ogni frase importante di una nota stabile riconduca al punto esatto della fonte.
@@ -238,7 +238,7 @@ accettazione verificati e `npm run verify` verde.
 - `/api/metrics` include le metriche LLM accanto a quelle HTTP.
 - `LlmCompletionParams` esteso con `command` e `correlationId`.
 
-## Phase 98 — Collaborazione multi-utente ⬜ Todo
+## Phase 98 — Collaborazione multi-utente ✅ Done
 
 **Goal:** Far lavorare più persone sulla stessa wiki senza pestarsi i piedi.
 
@@ -251,6 +251,14 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Due scritture simultanee sulla stessa nota non producono perdita di dati né file corrotto.
 - Un `viewer` che chiama una route di scrittura riceve 403.
+
+**Done:**
+- Nuovo `src/backend/server/state/sqliteStore.ts`: adapter `StateStore` SQLite (WAL) con versioning, conflitti ETag e eventi append-only; backend `sqlite` registrato in `state/index.ts`.
+- Nuovo `src/backend/server/auth/aclFile.ts` + integrazione in `rbacConfig`: ACL per cartella/nota lette da `.wiki-forge/acl.toml` e applicate dal bus.
+- Nuovo `src/backend/server/presenceHub.ts`: presenza con TTL, lock cooperativi a scadenza e fan-out SSE.
+- Nuovo `src/shared/domain/threeWayMerge.ts`: merge a tre vie con marker di conflitto per blocchi.
+- Nuovo `src/backend/server/activityFeed.ts`: feed attività da `command:handled`, esposto via `collab.activity.list`.
+- Test: `tests/sqliteStateStore.test.ts`, `tests/presenceHub.test.ts`, `tests/aclFile.test.ts`, `tests/threeWayMerge.test.ts`.
 
 ## Phase 99 — Pubblicazione e interoperabilità accademica ⬜ Todo
 

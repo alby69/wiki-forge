@@ -83,9 +83,12 @@ import { ChangesetStore, type ChangesetStatus, type StageChangesetInput } from '
 import { AutonomyEngine, loadAutonomyConfigSync } from './autonomy';
 import { collectRepairFindings, repairFindingToStageInput } from './orphanRepair';
 import { GraphEventHub } from './graphEvents';
+import { ActivityFeed } from './activityFeed';
+import { PresenceHub } from './presenceHub';
 import { handleDocsRequest } from './api/docsBrowser';
 import {
   correlationIdFor,
+  error,
   json,
   maxBodyBytes,
   prepareCorrelationId,
@@ -272,6 +275,8 @@ export class AgentServer {
   private readonly scheduleClients = new Set<http.ServerResponse>();
   private scheduleHeartbeat?: NodeJS.Timeout;
   private readonly graphEvents = new GraphEventHub();
+  private readonly activityFeed = new ActivityFeed();
+  private readonly presenceHub = new PresenceHub();
   private readonly projects: ProjectService;
   private readonly rbacConfig: RbacConfig;
   private readonly corsPolicy = corsPolicyFromEnv();
@@ -318,6 +323,15 @@ export class AgentServer {
     // The catalogue is read once at construction; no connection is opened.
     this.bus.use(createRbacMiddleware(this.rbacConfig));
     this.bus.use(createValidationMiddleware());
+    this.bus.on('command:handled', (payload: { command?: string; correlationId?: string }, context) => {
+      this.activityFeed.record({
+        command: payload?.command ?? 'unknown',
+        correlationId: payload?.correlationId ?? '',
+        actor: context?.principal?.actor,
+        projectId: context?.projectId,
+      });
+    });
+    this.registerCollabCommands();
     // B7 — identity introspection. The gateway injects `authenticated` after a
     // best-effort credential check; the actor itself is always server-derived.
     this.bus.register<{ authenticated?: boolean }>('auth.me', (payload, context) => {
@@ -493,6 +507,38 @@ export class AgentServer {
   }
 
   /** Dispatch a catalogue command and write its transport-neutral result. */
+  private registerCollabCommands(): void {
+    this.bus.register('collab.presence.touch', (payload, context) => {
+      const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+      const clientId = String(body.clientId ?? context.correlationId);
+      const entry = this.presenceHub.touch(clientId, context.principal?.actor ?? 'anonymous', context.projectId, typeof body.notePath === 'string' ? body.notePath : undefined);
+      return json({ success: true, presence: entry });
+    });
+    this.bus.register('collab.presence.list', (_payload, context) => {
+      const entries = this.presenceHub.list(context.projectId);
+      return json({ success: true, presence: entries });
+    });
+    this.bus.register('collab.lock.acquire', (payload, context) => {
+      const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+      const resource = String(body.resource ?? '');
+      const lock = this.presenceHub.acquireLock(resource, context.principal?.actor ?? 'anonymous');
+      if (!lock) return error('Lock held', 409);
+      return json({ success: true, lock });
+    });
+    this.bus.register('collab.lock.release', (payload, context) => {
+      const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+      const resource = String(body.resource ?? '');
+      const token = String(body.token ?? '');
+      const ok = this.presenceHub.releaseLock(resource, token);
+      return json({ success: ok });
+    });
+    this.bus.register('collab.activity.list', (payload) => {
+      const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+      const limit = typeof body.limit === 'number' ? body.limit : 50;
+      return json({ success: true, events: this.activityFeed.list(limit) });
+    });
+  }
+
   private async dispatchApiCommand(
     command: string,
     payload: unknown,
