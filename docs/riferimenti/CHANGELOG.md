@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Audit di veridicità della ROADMAP (Phase 105) — 2026-11-30
+
+- Nuovo `docs/riferimenti/ROADMAP_AUDIT.md`: tabella `fase | deliverable | prova | esito` per le fasi 90–104, con residui espliciti e prove nei file/test.
+- Riconciliazione dashboard e sezioni: fasi 93, 96–103 riportate a 🔄 e sotto-voci `93b`, `96b`, `97b`, `98b`, `99b`, `100b`, `101b`, `102b`, `103b` con il solo lavoro rimasto; rimosso il blocco duplicato della Fase 95.
+- Nuovo `scripts/check_roadmap.py` e `tests/python/test_check_roadmap.py`: gate su coerenza dashboard/sezioni, titoli duplicati, `Done:` obbligatorio per ✅ e blocchi metrica generati; integrato in `npm run verify`.
+- `scripts/gen_doc_metrics.py` genera il blocco metriche anche in `ROADMAP.md`; `README.md` allineato sulla rimozione del fallback `.wikiforge/`.
+- Verifica: `npm run roadmap:check`, `pytest tests/python/test_check_roadmap.py`, `git diff --check` verdi.
+
 ### Osservabilità LLM, costi e quote (Phase 97) — 2026-11-27
 
 - Nuovo `src/backend/server/observability/llmObservability.ts`: stato d'uso giornaliero in `.wiki-forge/llm-usage.json`, stima token, `LlmBudgetExceededError` e metriche LLM.

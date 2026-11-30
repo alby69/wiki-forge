@@ -36,7 +36,7 @@ L'applicazione si avvierà e il tuo browser si aprirà automaticamente su **http
 ## ✨ System Architecture & Key Enhancements (v4.1)
 
 - **🚀 Health & Maturity API**: Unified `/api/v1/health` endpoint computing a 0-100 Health Score, L1-L4 Maturity Level, and prioritized "Next Best Actions". Generates `.wiki-forge/health/STATUS.md` and tracks metrics history in `.wiki-forge/health/metrics/history.jsonl`.
-- **⚙️ Stateful Procedure Engine Core**: Executes TOML-based procedures (`config/procedures/*.toml`) with DAG dependency resolution, automated script execution, human review pauses, exit criteria validation, and state persistence in `.wiki-forge/procedures/state/<run_id>.json`. Existing `.wikiforge/` data is read as a compatibility fallback until migrated.
+- **⚙️ Stateful Procedure Engine Core**: Executes TOML-based procedures (`config/procedures/*.toml`) with DAG dependency resolution, automated script execution, human review pauses, exit criteria validation, and state persistence in `.wiki-forge/procedures/state/<run_id>.json`. Legacy `.wikiforge/` data is handled only by the explicit migration tool.
 - **🧠 Local Reasoning SLM (CPU-only)**: provider additivo basato su `llama-cpp-python` e GGUF Q4_K_M, inizializzato lazy solo quando `[llm.local].enabled = true`; `n_gpu_layers = 0`, streaming token per token con blocchi `<think>` collassabili in Review Studio e Chat. L'endpoint FastAPI `POST /api/v1/llm/reasoning/stream` emette SSE `{"token","is_thinking"}`; impostando `[agent.llm].provider = "local"` (o lasciando il provider vuoto con `[llm.local]` attivo) il provider locale sostituisce quelli cloud senza modificarli. Gli Admin possono caricare un GGUF dalla scheda **LLM & Agent** delle impostazioni: le API chunked base64 salvano il file in `models/`, ne registrano nome/dimensione/SHA256 in `.wiki-forge/llm/models.json` e attivano il provider locale senza riavvio.
 - **🔒 Safe Vault & Changeset Review Manager**: Atomic file writes, soft-delete recovery to `.wiki-forge/trash/`, and staged Changeset JSON proposals (`.wiki-forge/changesets/`) ensuring Plan-Review-Apply safety (applied from the chat via `wiki-edit` blocks + **Applica modifica**).
 - **🧐 Review Studio**: One modal with four horizontal tabs — **Verifica**, **Critica**, **Digest**, **Confronta versioni** — opened by right-clicking a note, with the **🧐 Revisione** editor button, or via `Ctrl+Alt+R/C/D/F`. Reuses the `/verify` path plus the deterministic quality-gate, digest and snapshot logic, keeps a local pre-write history in `.wiki-forge/snapshots/` (25 snapshots per note), and falls back deterministically when no LLM is configured for the critique tab.
@@ -187,7 +187,7 @@ A single study console for the knowledge base, built from seven horizontal tabs:
 └── wiki/                     # Knowledge Base viva ed interconnessa
 ```
 
-I vault che usano ancora `.wikiforge/` leggono i vecchi artefatti in fallback;
+I vault che usano ancora `.wikiforge/` devono essere migrati con `scripts/migrate_state_roots.py`;
 le scritture vanno solo in `.wiki-forge/`, con lo stato Node in
 `.wiki-forge/state/`. Per migrare:
 `python3 scripts/migrate_state_roots.py --status`, poi `--apply`; `--rollback`

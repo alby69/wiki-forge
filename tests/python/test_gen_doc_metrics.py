@@ -32,7 +32,8 @@ def _fixture(tmp_path: Path) -> Path:
         path.write_text(content, encoding="utf-8")
     roadmap = tmp_path / "ROADMAP.md"
     roadmap.write_text(
-        "Baseline: **2 route HTTP**, **3 handler bus**, **4 comandi slash / 1 con case dedicato**, "
+        roadmap.read_text(encoding="utf-8")
+        + "Baseline: **2 route HTTP**, **3 handler bus**, **4 comandi slash / 1 con case dedicato**, "
         "**5 tool MCP**, **1 gap noti**.\n",
         encoding="utf-8",
     )

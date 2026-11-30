@@ -16,7 +16,7 @@ MANIFEST_REL = "src/shared/api/generated/commandManifest.generated.ts"
 MANIFEST_PREFIX = "export const COMMAND_MANIFEST: CommandManifest = "
 METRICS_START = "<!-- metrics:start -->"
 METRICS_END = "<!-- metrics:end -->"
-METRIC_DOCS = ("README.md", "docs/architettura/ARCHITECTURE.md")
+METRIC_DOCS = ("README.md", "ROADMAP.md", "docs/architettura/ARCHITECTURE.md")
 ACTIVE_DOCS = (
     "README.md",
     "ROADMAP.md",
