@@ -18,6 +18,7 @@ import {
   renderTypescript,
   renderMarkdown,
 } from './lib/commandManifest.mjs';
+import { lintMcpToolProfiles } from '../src/shared/mcp/profiles.ts';
 
 const CHECK = process.argv.includes('--check');
 const TS_OUTPUT = path.join(REPO_ROOT, 'src', 'shared', 'api', 'generated', 'commandManifest.generated.ts');
@@ -25,6 +26,10 @@ const MD_OUTPUT = path.join(REPO_ROOT, 'docs', 'riferimenti', 'COMMAND_MANIFEST.
 
 async function main() {
   const manifest = await deriveCommandManifest();
+  const profileErrors = lintMcpToolProfiles(manifest.mcpTools);
+  if (profileErrors.length > 0) {
+    throw new Error(`MCP tool profile lint failed:\n  - ${profileErrors.join('\n  - ')}`);
+  }
   const outputs = [
     { file: TS_OUTPUT, content: renderTypescript(manifest) },
     { file: MD_OUTPUT, content: renderMarkdown(manifest) },

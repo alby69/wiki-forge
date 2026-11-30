@@ -35,6 +35,7 @@ from typing import Any
 CONFIG_SCHEMA: dict[str, Any] = {
     "project": {"name": str, "title": str, "language": str, "context": str},
     "paths": {"*": str},
+    "mcp": {"profile": str},
     "conversion": {"ocr": bool},
     "audio": {
         "enabled": bool,
@@ -208,6 +209,9 @@ def _validate(value: Any, spec: Any, path: str, problems: list[str]) -> None:
     problems.append(f"{path}: unsupported schema spec {spec!r}")
 
 
+MCP_PROFILES = frozenset({"core", "research", "study", "review", "automation", "admin"})
+
+
 def validate_config_shape(data: Any, *, source: str = "config.toml") -> list[str]:
     """Return a list of shape problems; an empty list means ``data`` is valid.
 
@@ -218,6 +222,10 @@ def validate_config_shape(data: Any, *, source: str = "config.toml") -> list[str
     if not isinstance(data, dict):
         return [f"{source}: root must be a TOML table, got {type(data).__name__}"]
     _validate(data, CONFIG_SCHEMA, source, problems)
+    mcp = data.get("mcp")
+    if isinstance(mcp, dict) and isinstance(mcp.get("profile"), str):
+        if mcp["profile"] not in MCP_PROFILES:
+            problems.append(f"{source}.mcp.profile: unknown profile {mcp['profile']!r}")
     return problems
 
 

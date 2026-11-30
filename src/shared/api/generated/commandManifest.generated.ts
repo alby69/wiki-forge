@@ -25,6 +25,8 @@ export interface CommandManifestGap {
   readonly detail: string;
 }
 
+export type McpProfile = 'core' | 'research' | 'study' | 'review' | 'automation' | 'admin';
+
 export interface CommandManifestMcpTool {
   readonly name: string;
   readonly operationId: string;
@@ -32,6 +34,7 @@ export interface CommandManifestMcpTool {
   readonly inputSchema: Record<string, unknown>;
   readonly mutating: boolean;
   readonly legacy: boolean;
+  readonly profiles: readonly McpProfile[];
 }
 
 export interface CommandManifest {
@@ -1973,7 +1976,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "research"
+      ]
     },
     {
       "name": "wf_docs_swagger",
@@ -2005,7 +2012,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "research"
+      ]
     },
     {
       "name": "wf_auth_me",
@@ -2037,7 +2047,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "admin"
+      ]
     },
     {
       "name": "wf_auth_login",
@@ -2081,7 +2095,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_users_list",
@@ -2113,7 +2130,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_users_create",
@@ -2168,7 +2188,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_users_update",
@@ -2223,7 +2246,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_users_delete",
@@ -2262,7 +2288,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_ui_access",
@@ -2294,7 +2323,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "admin"
+      ]
     },
     {
       "name": "wf_ui_preferences_get",
@@ -2326,7 +2359,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_ui_preferences_put",
@@ -2358,7 +2394,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_graph_sync",
@@ -2401,7 +2440,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_graph_validate",
@@ -2444,7 +2486,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_graph_rag",
@@ -2484,7 +2529,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_graph_clusters",
@@ -2516,7 +2564,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "research"
+      ]
     },
     {
       "name": "wf_graph_insights",
@@ -2548,7 +2599,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "research"
+      ]
     },
     {
       "name": "wf_graph_cypher",
@@ -2598,7 +2652,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_graph_sync_neo4j",
@@ -2637,7 +2694,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_graph_status",
@@ -2669,7 +2729,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "research"
+      ]
     },
     {
       "name": "wf_graph_events",
@@ -2701,7 +2765,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "research"
+      ]
     },
     {
       "name": "wf_graph_reconcile",
@@ -2740,7 +2807,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_skills_list",
@@ -2772,7 +2842,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "research"
+      ]
     },
     {
       "name": "wf_help_list",
@@ -2804,7 +2878,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "research"
+      ]
     },
     {
       "name": "wf_help_get",
@@ -2843,7 +2921,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "research"
+      ]
     },
     {
       "name": "wf_scripts_list",
@@ -2875,12 +2957,15 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_scripts_registry",
       "operationId": "scripts.registry",
-      "description": "Alias of GET /api/scripts/list kept for older tools · GET /api/scripts/registry",
+      "description": "Get alias of GET /api/scripts/list kept for older tools · GET /api/scripts/registry",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2907,7 +2992,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_scripts_schedule",
@@ -2986,7 +3074,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_scripts_unschedule",
@@ -3025,7 +3116,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_scripts_execute",
@@ -3077,7 +3171,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_ke_useCases_list",
@@ -3109,7 +3206,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_ke_useCases_execute",
@@ -3161,7 +3261,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_reviews_list",
@@ -3193,7 +3296,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_reviews_add",
@@ -3243,7 +3349,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_reviews_action",
@@ -3291,7 +3400,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_ingest_queue_list",
@@ -3323,7 +3435,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_ingest_queue_add",
@@ -3363,7 +3478,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_ingest_queue_process",
@@ -3395,7 +3513,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_projects_list",
@@ -3432,7 +3553,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_create",
@@ -3475,7 +3599,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_import",
@@ -3508,7 +3635,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_clone",
@@ -3563,7 +3693,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_archive",
@@ -3602,7 +3735,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_restore",
@@ -3641,7 +3777,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_export",
@@ -3680,7 +3819,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_exportMarkdownZip",
@@ -3719,7 +3861,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_stats",
@@ -3758,7 +3903,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_config_get",
@@ -3797,7 +3946,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_config_put",
@@ -3837,7 +3989,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_gguf_list",
@@ -3876,12 +4031,15 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_gguf_uploadStart",
       "operationId": "projects.gguf.uploadStart",
-      "description": "Start a chunked GGUF upload into the installation-wide models directory · POST /api/projects/:id/models/gguf/start",
+      "description": "Get start a chunked GGUF upload into the installation-wide models directory · POST /api/projects/:id/models/gguf/start",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3933,7 +4091,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_gguf_uploadChunk",
@@ -3989,7 +4150,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_gguf_uploadFinalize",
@@ -4035,7 +4199,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_gguf_activate",
@@ -4082,7 +4249,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_gguf_deactivate",
@@ -4121,7 +4291,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_rename",
@@ -4167,7 +4340,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_projects_delete",
@@ -4226,7 +4402,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_changesets_list",
@@ -4268,7 +4447,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "review"
+      ]
     },
     {
       "name": "wf_changesets_stage",
@@ -4327,7 +4510,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_changesets_get",
@@ -4366,7 +4552,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_changesets_apply",
@@ -4405,12 +4594,15 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_changesets_reject",
       "operationId": "changesets.reject",
-      "description": "Reject a changeset with an optional reason · POST /api/v1/changesets/:id/reject",
+      "description": "Get reject a changeset with an optional reason · POST /api/v1/changesets/:id/reject",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4450,7 +4642,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_schedule_status",
@@ -4482,7 +4677,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_schedule_events",
@@ -4514,7 +4712,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_schedule_runs",
@@ -4554,7 +4755,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_schedule_run",
@@ -4593,7 +4797,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_schedule_cancel",
@@ -4632,12 +4839,15 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_schedule_patch",
       "operationId": "schedule.patch",
-      "description": "Enable/disable a job or change its cron schedule at runtime · PATCH /api/ke/schedule/:jobId",
+      "description": "Get enable/disable a job or change its cron schedule at runtime · PATCH /api/ke/schedule/:jobId",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4681,7 +4891,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_schedule_decisions",
@@ -4721,7 +4934,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_schedule_approvals",
@@ -4767,7 +4983,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_schedule_trigger",
@@ -4820,7 +5039,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_schedule_approvalDecision",
@@ -4873,7 +5095,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_files_download",
@@ -4912,7 +5137,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_review_meta",
@@ -4952,7 +5180,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_review_verify",
@@ -5001,7 +5232,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_review_citations",
@@ -5044,7 +5278,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_review_digest",
@@ -5093,7 +5330,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "review"
+      ]
     },
     {
       "name": "wf_review_critique",
@@ -5151,7 +5392,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_review_snapshots",
@@ -5190,7 +5434,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "review"
+      ]
     },
     {
       "name": "wf_review_diff",
@@ -5233,7 +5481,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_review_restore",
@@ -5276,7 +5527,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "wf_research_search",
@@ -5319,7 +5573,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "research"
+      ]
     },
     {
       "name": "wf_research_backlinks",
@@ -5358,7 +5616,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "research"
+      ]
     },
     {
       "name": "wf_research_related",
@@ -5401,7 +5663,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "research"
+      ]
     },
     {
       "name": "wf_research_trace",
@@ -5440,7 +5705,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "research"
+      ]
     },
     {
       "name": "wf_research_consult",
@@ -5479,7 +5747,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "research"
+      ]
     },
     {
       "name": "wf_research_promoteAnswer",
@@ -5536,7 +5807,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "research"
+      ]
     },
     {
       "name": "wf_research_deepResearch",
@@ -5575,7 +5849,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "research"
+      ]
     },
     {
       "name": "wf_study_guide",
@@ -5613,7 +5890,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_study_quiz",
@@ -5654,7 +5934,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_study_mindmap",
@@ -5693,7 +5976,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_study_audioOverview",
@@ -5731,7 +6017,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_study_note",
@@ -5771,7 +6060,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_study_promoteNote",
@@ -5814,7 +6106,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_study_thesisChapter",
@@ -5858,7 +6153,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_wiki_notes_list",
@@ -5890,7 +6188,11 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "core",
+        "study"
+      ]
     },
     {
       "name": "wf_templates_list",
@@ -5922,7 +6224,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_wiki_folders_list",
@@ -5954,7 +6259,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_wiki_scratchpad_list",
@@ -5986,7 +6294,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_wiki_scratchpad_delete",
@@ -6025,7 +6336,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_note_save",
@@ -6082,7 +6396,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_note_applyEdit",
@@ -6129,12 +6446,15 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_note_attach",
       "operationId": "wiki.note.attach",
-      "description": "Attach generated content to a note (append, create or overwrite) · POST /api/wiki/attach",
+      "description": "Get attach generated content to a note (append, create or overwrite) · POST /api/wiki/attach",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6187,12 +6507,15 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_chat_send",
       "operationId": "chat.send",
-      "description": "Send a chat command (plain JSON or SSE when stream=true) · POST /api/chat",
+      "description": "Get send a chat command (plain JSON or SSE when stream=true) · POST /api/chat",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6239,7 +6562,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "wf_wiki_folder_create",
@@ -6279,7 +6605,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_file_create",
@@ -6327,7 +6656,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_rename",
@@ -6399,7 +6731,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_move",
@@ -6453,7 +6788,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_delete",
@@ -6499,7 +6837,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_trash_list",
@@ -6531,7 +6872,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "wf_wiki_trash_restore",
@@ -6571,7 +6915,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_upload",
@@ -6619,7 +6966,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "wf_wiki_ingest",
@@ -6666,7 +7016,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": false
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
     },
     {
       "name": "search_wiki",
@@ -6690,12 +7043,16 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": true
+      "legacy": true,
+      "profiles": [
+        "core",
+        "study"
+      ]
     },
     {
       "name": "get_concept_metadata",
       "operationId": "wiki.notes.list",
-      "description": "Restituisce frontmatter OKF, tag e struttura di una nota.",
+      "description": "Get restituisce frontmatter OKF, tag e struttura di una nota.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6710,7 +7067,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": true
+      "legacy": true,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "get_line_anchored_citation",
@@ -6737,7 +7097,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": true
+      "legacy": true,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "list_trust_tiers",
@@ -6749,12 +7112,15 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": true
+      "legacy": true,
+      "profiles": [
+        "study"
+      ]
     },
     {
       "name": "get_version_history",
       "operationId": "review.snapshots",
-      "description": "Restituisce lo storico degli snapshot di una nota.",
+      "description": "Get restituisce lo storico degli snapshot di una nota.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -6768,7 +7134,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": true
+      "legacy": true,
+      "profiles": [
+        "review"
+      ]
     },
     {
       "name": "validate_competency_question",
@@ -6787,7 +7156,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": true
+      "legacy": true,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "get_ontology_gaps",
@@ -6799,7 +7171,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": false,
-      "legacy": true
+      "legacy": true,
+      "profiles": [
+        "automation"
+      ]
     },
     {
       "name": "execute_ke_use_case",
@@ -6818,7 +7193,10 @@ export const COMMAND_MANIFEST: CommandManifest = {
         "additionalProperties": false
       },
       "mutating": true,
-      "legacy": true
+      "legacy": true,
+      "profiles": [
+        "automation"
+      ]
     }
   ],
   "gaps": []

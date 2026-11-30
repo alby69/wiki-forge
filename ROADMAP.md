@@ -92,7 +92,7 @@ di [`docs/README.md`](docs/README.md).
 | 102b | Benchmark e limiti noti | 🔄 | Residuo Fase 102: suite benchmark, `PERFORMANCE.md`, virtualizzazione e backpressure. |
 | 103b | Release e distribuzione verificabili | 🔄 | Residuo Fase 103: `v4.2.0`, GHCR+cosign, compose prod, `README.en.md`. |
 | 105 | Audit di veridicità della ROADMAP e riconciliazione stati | ✅ | `ROADMAP_AUDIT.md`, `check_roadmap.py` e numeri generati dal manifest. |
-| 106 | Profili di tool MCP e superficie minima | ⬜ | Profili tool e `tools/list` filtrato per RBAC. |
+| 106 | Profili di tool MCP e superficie minima | ✅ | Profili condivisi, `core` ≤15 tool, filtro RBAC e lint nel manifest. |
 | 107 | Isolamento, supply chain dei modelli e air-gapped verificato | ⬜ | Sandbox, red-team esteso, fuzz GGUF e job air-gapped. |
 | 108 | Valutazione end-to-end: risposte, tool e regressioni nel tempo | ⬜ | Suite answers/tools, ratchet deterministico e trend. |
 | 109 | Contraddizioni, invecchiamento e drift delle fonti | ⬜ | Rilevatore contraddizioni, drift fonte→nota e procedure staleness. |
@@ -489,7 +489,7 @@ accettazione verificati e `npm run verify` verde.
 - `scripts/gen_doc_metrics.py` genera il blocco metriche anche in `ROADMAP.md`; `check_docs_sync.py` verifica la prosa.
 - `tests/security/injection/detector.test.ts` asserisce almeno 20 payload e tutti i payload sono rilevati dal detector.
 
-## Phase 106 — Profili di tool MCP e superficie minima ⬜ Todo
+## Phase 106 — Profili di tool MCP e superficie minima ✅ Done
 
 **Goal:** Un agente vede solo i tool che servono e che il suo ruolo consente.
 
@@ -500,6 +500,12 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - `core` ≤15 tool e ≤3.000 token; tool non classificati o view con scrittura fanno fallire `manifest:check`.
+
+**Done:**
+- `src/shared/mcp/profiles.ts` dichiara i sei profili, la classificazione deterministica di ogni tool, lo stima-token e il lint; la classificazione è usata sia da `src/shared/mcp/tools.ts` sia da `scripts/lib/commandManifest.mjs`, quindi il manifest generato espone `profiles` e la colonna "Profili" in `COMMAND_MANIFEST.md`.
+- Profilo `core` con 15 tool non mutanti (1.682 token stimati); [`mcp].profile` defaults a `core` in `config/config.toml`, nei progetti e in `src/backend/mcp/config.ts`, con override `WIKI_FORGE_MCP_PROFILE` e `wf mcp --profile`.
+- `createMcpServer()` filtra `tools/list` per profilo e per le operazioni restituite da `ui.access`; se `ui.access` non è disponibile la superficie è vuota (fail-closed).
+- Test: `tests/mcpProfiles.test.ts`, aggiornamento di `tests/mcp.test.ts` e `tests/python/test_config_schema.py`; `manifest:check` e `npm run verify` verdi.
 
 ## Phase 107 — Isolamento, supply chain dei modelli e air-gapped verificato ⬜ Todo
 
