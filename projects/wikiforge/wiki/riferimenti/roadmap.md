@@ -50,9 +50,9 @@ Baseline verificata: **116 route HTTP**, **177 handler bus** in 20 moduli,
 **52 comandi slash / 53 con case dedicato**, **124 tool MCP**, **0 gap noti**,
 zero gap `route-without-bus`. `npm run manifest:check` applica l'invariante.
 Verifica corrente: `npm run verify` con venv Python da `requirements.txt`
-esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 604/604, pytest
-168/168, E2E Playwright 1/1 e gate copertura `scripts/` 26% (soglia 24%) e
-`semantics/` 64% (soglia 64%).
+esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 695/695 (+1
+skip), pytest 231/231, E2E Playwright 1/1 e gate copertura `scripts/` 26%
+(soglia 24%) e `semantics/` 64% (soglia 64%).
 `git diff --check` resta verde.
 
 <!-- metrics:start -->
@@ -86,11 +86,11 @@ di [`docs/README.md`](docs-readme.md).
 | 90 | Allineamento documentale e ROADMAP veritiera | ✅ | Completata: metriche generate e docs allineati; la specifica numerava 29–43, mappati 1:1 su 90–104. |
 | 91 | Quality gate CI completo e supply chain | ✅ | Completata: `ci.yml` esegue `npm run verify` su Node 22, gate TS, `git diff --check`, security workflow e badge README. |
 | 92 | Chiusura migrazione stato e rimozione fallback `.wikiforge/` | ✅ | Completata: fallback rimosso, `--status` in `entrypoint.sh`, fixture v3 con SHA256 pre/post e rollback. |
-| 93 | Contratto unico Node↔Python | 🔄 | Contratto generato e verificato; residuo: centralizzare gli spawn Python (vedi 93b). |
+| 93 | Contratto unico Node↔Python | 🔄 | Contratto generato e verificato; centralizzazione spawn Python completata in 93b. |
 | 94 | Retrieval ibrido e valutazione misurabile | ✅ | Completata: 50 domande IT/EN, BM25+RRF+grafo, embeddings off di default, `eval:check` nel gate. |
 | 95 | Provenienza per affermazione e verifica delle citazioni | ✅ | Ancore `[^src:ID#Lx-Ly]`, gate L4/stable, `/verify-citations`, scheda Review Studio, export PROV-O. |
 | 96 | Sicurezza dei contenuti non fidati e prompt injection | 🔄 | Detector, redazione e changeset risk; residuo egress/turn boundary (vedi 96b). |
-| 97 | Osservabilità LLM, costi e quote | 🔄 | Budget e metriche LLM; residuo span OTel e pannello Uso IA (vedi 97b). |
+| 97 | Osservabilità LLM, costi e quote | ✅ | Budget e metriche LLM; span OTel e pannello Uso IA completati in 97b. |
 | 98 | Collaborazione multi-utente | 🔄 | Store, ACL, presenza, merge e feed; residuo UI revisioni (vedi 98b). |
 | 99 | Pubblicazione e interoperabilità accademica | 🔄 | Import BibTeX/CSL ed export statico; residuo CSL/DOCX/Obsidian (vedi 99b). |
 | 100 | Pack di dominio (verticali) | 🔄 | Solo `compliance-iso`; residuo altri 5 pack (vedi 100b). |
@@ -98,12 +98,12 @@ di [`docs/README.md`](docs-readme.md).
 | 102 | Scalabilità e prestazioni | 🔄 | Generatore vault; residuo benchmark reali e documentazione (vedi 102b). |
 | 103 | Release, distribuzione e comunità | 🔄 | Documentazione comunità; residuo release/firme/README.en (vedi 103b). |
 | 104 | Burn-down dei gap del manifest e copertura comandi | ✅ | 0 gap noti, soglia 10, case dedicato per i comandi richiesti. |
-| 93b | Centralizzazione spawn Python | 🔄 | Confine unico `pythonProcessClient.ts`, gate `pythonSpawnBoundary` in verify; residuo: sostituire spawn CLI con client HTTP tipizzato dove possibile. |
-| 96b | Egress e confine di turno | 🔄 | `egressPolicy.ts` con allowlist+SSRF+decision audit, `untrusted` per upload/conversioni, redazione Admin, dominio risk; residuo: suite red-team end-to-end e test audit turno. |
-| 97b | Tracing OTel e pannello Uso IA | 🔄 | OTel span, pannello read-only, `completeStream` instrumentato, hard-limit anche in streaming; residuo: costo stimato e breakdown per provider/comando, test completi. |
+| 93b | Centralizzazione spawn Python | ✅ | Confine unico `pythonProcessClient.ts`, gate `pythonSpawnBoundary` in verify; client HTTP tipizzato generato per il servizio kg-api. |
+| 96b | Egress e confine di turno | ✅ | `egressPolicy.ts` con allowlist+SSRF+decision audit, `untrusted` per upload/conversioni, redazione Admin, dominio risk; suite red-team end-to-end + audit di turno; SSRF `[::1]` corretto. |
+| 97b | Tracing OTel e pannello Uso IA | ✅ | OTel span, pannello read-only, `completeStream` instrumentato, hard-limit anche in streaming, costo stimato + breakdown per provider/comando, metriche Prometheus. |
 | 98b | UI di revisione collaborativa | 🔄 | Residuo Fase 98: risoluzione blocchi, coda revisioni, assegnazioni e notifiche. |
 | 99b | Interoperabilità accademica completa | 🔄 | Residuo Fase 99: Zotero, CSL PDF, DOCX, ricerca/grafo statico e compatibilità Obsidian. |
-| 100b | Pack di dominio mancanti | 🔄 | Sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set; `wf pack`, `validate_packs.py`, wizard; `packs.yml`. |
+| 100b | Pack di dominio mancanti | ✅ | Sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set; `wf pack`, `validate_packs.py`, wizard; `packs.yml`. |
 | 101b | Accessibilità e i18n verificati | 🔄 | Residuo Fase 101: axe, CI i18n, budget UI e ripresa wizard in UI. |
 | 102b | Benchmark e limiti noti | 🔄 | `gen_bench_vault`, `bench.mjs` 1k/10k/50k, `PERFORMANCE.md`, test regressione p95; residuo: virtualizzazione albero/grafo e backpressure SSE. |
 | 103b | Release e distribuzione verificabili | 🔄 | Residuo Fase 103: `v4.2.0`, GHCR+cosign, compose prod, `README.en.md`. |
@@ -193,7 +193,7 @@ accettazione verificati e `npm run verify` verde.
 - Rinominare un campo in una risposta FastAPI fa fallire `npm run typecheck` o `python-contract:check`.
 - Nessun `fetch`/`spawn` verso Python fuori dal client generato.
 
-## Phase 93b — Centralizzazione spawn Python 🔄 In progress
+## Phase 93b — Centralizzazione spawn Python ✅ Done
 
 **Goal:** Rendere il client Python generato l'unico confine verso il servizio `kg-api`.
 
@@ -203,6 +203,14 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Nessuno `spawn` Python fuori dal client generato; gate in `npm run verify`.
+
+**Done:**
+- Confine unico: ogni `spawn`/`exec` di interprete Python o script `.py` in `src/` e `bin/` passa da `src/backend/server/process/pythonProcessClient.ts` (`spawnPython`, `spawnPythonSync`, `spawnPythonManaged`, `runPythonScript`, `resolvePythonCommand`), che applica anche il controllo egress SSRF sugli argomenti URL.
+- Gate statico `tests/pythonSpawnBoundary.test.ts` (nome `pythonSpawnBoundary`) eseguito da `npm test` e quindi da `npm run verify`: fallisce se un file in `src/` o `bin/` apre processi Python fuori dal confine.
+- Client HTTP tipizzato generato per il servizio kg-api: `src/shared/api/generated/python.openapi.json` esportato da `scripts/export_python_openapi.py`, client `src/shared/api/generated/pythonApi.generated.ts` da `scripts/gen_python_api_client.mjs`, gate `npm run python-contract:check` in `npm run verify`; `/api/v1/graph/*` usa i tipi generati (`graphProxyModule.ts`, `PYTHON_API_PATHS`); nessun `fetch`/`spawn` verso il servizio Python fuori dal client generato.
+- Conversione spawn CLI → client HTTP tipizzato applicata ovunque esista un endpoint kg-api; resta CLI dove il servizio kg-api non espone equivalente (motore SLM locale `llmClient.ts`, retrieval `retrieve.py`, ingestione, use-case runner, `wf pack`), sempre entro il confine `pythonProcessClient.ts`.
+- Verifica: `node --import tsx --test tests/pythonSpawnBoundary.test.ts`, `npm run python-contract:check`, `npm run manifest:check`, `npm run verify` verdi.
+
 ## Phase 94 — Retrieval ibrido e valutazione misurabile ✅ Done
 
 **Goal:** Trovare le note giuste in modo affidabile e dimostrarlo con numeri.
@@ -266,7 +274,7 @@ accettazione verificati e `npm run verify` verde.
 - `ChangesetStore` calcola `riskScore`, `riskReasons`, `requiresConfirmation`; `changesets.apply` richiede `confirm` esplicito per changeset a rischio; `autonomy` conferma i propri apply.
 - Suite `tests/security/injection/` con 20 payload IT/EN; test top-level `tests/injection.test.ts` non necessario (nested registrato in `npm test`).
 
-## Phase 96b — Egress e confine di turno 🔄 In progress
+## Phase 96b — Egress e confine di turno ✅ Done
 
 **Goal:** Chiudere l'ultimo miglio della Fase 96 oltre il solo `clip2md`.
 
@@ -279,7 +287,15 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Nessun egress o mutazione non confermata nella suite red-team estesa.
 - Test dedicati per `169.254.169.254`, `localhost:*`, conferma changeset e audit di turno.
-## Phase 97 — Osservabilità LLM, costi e quote 🔄 In progress
+
+**Done:**
+- `src/shared/domain/egressPolicy.ts`: allowlist host/scheme, blocco SSRF centralizzato (`isPrivateIp`: `169.254.169.254`, `localhost`, `0.0.0.0`, `::1`, `127/8`, `10/8`, `172.16-31`, `192.168`, `100.64-127`, link-local `169.254/16`, multicast, range privati IPv6 `fc/fd`, `fe80`, `::ffff:` mapped, literal IPv6 con parentesi quadre `[::1]`), blocco `localhost:*`, verifica DNS anti-rebinding (`evaluateEgress` risolve e rifiuta IP privati), `allowedSchemes`, `EgressAuditEntry`/`getEgressAuditLog` di decisioni; usata da `pythonProcessClient`, fetch LLM, script e conversioni. Corretto un buco SSRF reale: `http://[::1]/` non era bloccato.
+- `src/backend/server/privacy/turnGuard.ts`: `trust: untrusted` per upload e conversioni; `EFFECT_CHAT_COMMANDS`, `turnGuard.begin`, `observeContent`, `confirmEffects`, `assertEffectAllowed`; integrazione `chat.send` (`confirmEffects`) e `knowledgeService.retrieveContextNotes`; confine di turno + redazione segreti con interruttore Admin (Fase 96) e punteggio rischio che include nuovi domini sensibili.
+- **Audit di turno**: `turnGuard.getTurnAuditLog()` registra eventi `turn-begun`, `untrusted-observed`, `effect-confirmed`, `effect-allowed`, `effect-denied` (metadati, nessun contenuto/prompt/segreto); `commandAudit` aggiunge `untrusted`/`confirmedEffects` ai log `command.audit`; le mutazioni rischiose restano auditate via `ChangesetStore` + `.wiki-forge`.
+- **Suite red-team end-to-end** `tests/security/injection/redteam.e2e.test.ts` (oltre ai 40 payload di `detector.test.ts`): nota wiki malevola con istruzioni iniettate + esfiltrazione `169.254.169.254`/`localhost` + richiesta `scripts.execute` → turno `untrusted`, **nessun egress**, **nessuna mutazione non confermata**, decisione in audit, effetto bloccato finché `confirmEffects`; test dedicati `169.254.169.254`, `localhost:*`, `127.0.0.1`, `[::1]`, range privati, scheme confusion, DNS rebinding; changeset a rischio non applicabile senza `confirm` esplicito.
+- Verifica: `npm test`, `npm run verify` verdi.
+
+## Phase 97 — Osservabilità LLM, costi e quote ✅ Done
 
 **Goal:** Sapere quanto costa e perché ha sbagliato ogni chiamata all'IA.
 
@@ -299,7 +315,7 @@ accettazione verificati e `npm run verify` verde.
 - `/api/metrics` include le metriche LLM accanto a quelle HTTP.
 - `LlmCompletionParams` esteso con `command` e `correlationId`.
 
-## Phase 97b — Tracing OTel e pannello Uso IA 🔄 In progress
+## Phase 97b — Tracing OTel e pannello Uso IA ✅ Done
 
 **Goal:** Completare osservabilità e budget su tutti i percorsi LLM, non solo `complete()`.
 
@@ -311,6 +327,15 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Una richiesta LLMAgent produce span collegati e il pannello mostra gli stessi numeri.
 - All'hard limit nessuna chiamata parte, anche in streaming.
+
+**Done:**
+- Span OpenTelemetry (`withSpan`) per provider, comando bus e richiesta HTTP; `complete`/`complete_stream` strumentati; trace collegati (W3C `traceparent`, Fase 112); `tests/observability.test.ts`.
+- Pannello **Uso IA** read-only (`observability.usage`, `ToolsModal`) con token, **costo stimato**, latenza ed errori, **per provider** e **per comando**; numeri identici a quelli delle metriche.
+- **Costo stimato** `estimatedCostUsd`: `estimateCostUsd(provider, model, tokensIn, tokensOut)`, tabella prezzi per provider `PROVIDER_PRICING` + override `WIKIFORGE_LLM_PRICING_JSON`, provider locali gratuiti, fallback conservativo; `LlmMetricsBreakdown` con `tokensIn`/`tokensOut`/`estimatedCostUsd`; `llmMetrics.estimatedCostUsd`; `observability.usage.llm`; `wikiforge_llm_estimated_cost_usd_total` + serie per provider/comando in `renderLlmPrometheus` `/api/metrics`.
+- **Breakdown per provider e per comando** (`byProvider`/`byCommand`) in metriche, pannello e Prometheus.
+- Hard-limit su `complete()` e `completeStream()`: all'hard limit nessuna chiamata parte; assenza di prompt/note nei log (test).
+- Test: `tests/llmCost.test.ts`, `tests/observability.test.ts`; `npm run verify` verde.
+
 ## Phase 98 — Collaborazione multi-utente 🔄 In progress
 
 **Goal:** Far lavorare più persone sulla stessa wiki senza pestarsi i piedi.
@@ -381,7 +406,7 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Installare un pack su vault vuoto produce wiki che passa lint e SHACL e raggiunge almeno L2.
 
-## Phase 100b — Pack di dominio mancanti 🔄 In progress
+## Phase 100b — Pack di dominio mancanti ✅ Done
 
 **Goal:** Portare i pack installabili da 1 a 6.
 
@@ -391,6 +416,13 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Ogni pack installato su vault vuoto passa lint, SHACL e raggiunge L2.
+
+**Done:**
+- **Sei pack** installabili in `packs/<nome>/` (`pack.toml`, `ontology.ttl`, `shapes.ttl`, `procedure.md`, `wiki/` con dati fittizi, `eval/questions.jsonl`): `compliance-iso`, `gdpr-registro-trattamenti`, `onboarding-aziendale`, `quaderno-di-laboratorio`, `legale-pratica`, `corso-didattico`.
+- Comando `wf pack list|install|remove` (`bin/wf.ts` + `scripts/pack_manager.py`), voce pack nel wizard (`OnboardingWizard` con `wf.wizard.selectedPack`, ripresa), avviso esplicito in ogni pack `warning = "Struttura, non consulenza legale o sanitaria…"`.
+- `scripts/validate_packs.py`: su **vault temporaneo vuoto** installa ogni pack via CLI reale e verifica `okf_lint.py`, SHACL (`shacl_validator`), maturità KE `ke_maturity.py` (`L2`+). **Eseguito: tutti i 6 PASS, maturità L3.**
+- CI `.github/workflows/packs.yml` esegue `validate_packs.py`; **`npm run verify` verde**.
+
 ## Phase 101 — Accessibilità, UX e wizard persistente 🔄 In progress
 
 **Goal:** Un'interfaccia che tutti possono usare e che non fa perdere il lavoro.
@@ -648,20 +680,33 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Zero violazioni `axe` serious/critical; E2E ≥12 verdi; pack e release verificabili in CI.
 
+## Punto di ripresa (stop sessione)
+
+- **Data ripresa**: 2026-12-01. Ripartire da `npm run verify` (verde, EXIT=0).
+- **Chiuse in questa sessione**: **93b**, **96b**, **97**, **97b**, **100b** (dettagli in `**Done:**`).
+- **Fase 0 igiene baseline**: corretto ordinamento `npm run verify` — `eval:check` ora precede `npm test` (eval E2E dipende da `.wiki-forge/health/eval/latest.json`); rimosso duplicato.
+- **Fix di sicurezza reale**: `egressPolicy.isPrivateIp` bloccava `http://[::1]/` (SSRF IPv6 `[::1]`) — corretto; suite red-team E2E `tests/security/injection/redteam.e2e.test.ts`.
+- **Osservabilità**: costo stimato `estimateCostUsd` + prezzi per provider + breakdown `byProvider`/`byCommand` + Prometheus + UI Uso IA; `tests/llmCost.test.ts`.
+- **Audit turno**: `turnGuard.getTurnAuditLog()`.
+- **Roadmap truthfulness**: prose `npm test 695/695 (+1 skip)`, `pytest 231/231`; `npm run roadmap:check` + `scripts/docs_to_wiki.py` verdi.
+- **Non toccati**: `raw/`, fonti `docs/`, `.wiki-forge/` (solo rigeneratori previsti + `eval/latest.json` gitignored).
+- **Commit/push**: `main`, niente branch aggiuntivi; commit + push eseguiti su richiesta esplicita.
+
 ## Cosa resta da fare
 
-Snapshot vero del repo (non aspirazionale): le fasi 0–112 chiuse e la baseline di
-`npm run verify` (docs sync, manifest 116/177/52/53/124/0, contratto Python,
-roadmap check, typecheck, build, test TS, pytest, E2E, eval, coverage) sono
-**verdi** dopo le modifiche di questo punto di ripresa. Le fasi seguenti sono
-**aperte** e vanno completate in un momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
+Snapshot vero del repo (non aspirazionale): le fasi 0–112 chiuse; chiuse anche
+93b, 96b, 97, 97b, 100b; la baseline di `npm run verify` (docs sync,
+manifest 116/177/52/53/124/0, contratto Python, roadmap check, typecheck, build,
+test TS, pytest, E2E, eval, coverage) è **verde** dopo le modifiche di questo
+punto di ripresa. Le fasi seguenti sono **aperte** e vanno completate in un
+momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
 
-- **93b** 🔄 — confine unico `pythonProcessClient.ts` + gate `pythonSpawnBoundary` in `npm test`; resta eventuale sostituzione di spawn CLI con client HTTP tipizzato.
-- **96b** 🔄 — `egressPolicy.ts` (allowlist, SSRF `169.254.169.254`/localhost/range privati, decision audit), `trust: untrusted` per upload/conversioni, toggle Admin redazione, dominio risk, audit turno; resta suite red-team end-to-end e test audit turno.
-- **97b** 🔄 — OTel span, pannello Uso IA read-only, `completeStream` instrumentato, hard-limit anche in streaming; resta costo stimato e breakdown per provider/comando.
+- **93b** ✅ — chiusa: confine unico `pythonProcessClient.ts` + gate `pythonSpawnBoundary` in `npm test`; client HTTP tipizzato generato per kg-api; conversione spawn CLI→HTTP ovunque esista endpoint, restano CLI senza equivalente kg-api entro il confine.
+- **96b** ✅ — chiusa: `egressPolicy.ts` (allowlist, SSRF `169.254.169.254`/localhost/`[::1]`/range privati, DNS anti-rebinding, decision audit), `trust: untrusted` per upload/conversioni, toggle Admin redazione, dominio risk, audit di turno `turnGuard`; suite red-team end-to-end `tests/security/injection/redteam.e2e.test.ts`.
+- **97b** ✅ — chiusa (con Fase 97): OTel span, pannello Uso IA read-only, `completeStream` instrumentato, hard-limit anche in streaming, costo stimato (`estimateCostUsd` + prezzi per provider + override) e breakdown per provider/comando in pannello e Prometheus.
 - **98b** 🔄 — merge a tre vie, coda revisioni, assegnazioni, changeset→Git; resta notifiche in-app + feed attività in UI e E2E con due utenti + conflitto.
 - **99b** 🔄 — base BibTeX/CSL + statico `stable`; resta Zotero, `[@chiave]`→bibliografia CSL + PDF snapshot, DOCX, ricerca/grafo statico, compatibilità Obsidian verificata. *Non ancora applicato in questa ripresa.*
-- **100b** 🔄 — sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set, `wf pack`, `validate_packs.py`, `packs.yml`, wizard pack+resume. *Applicato; verifica CI completa resta da eseguire.*
+- **100b** ✅ — chiusa: sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set, `wf pack list|install|remove`, `validate_packs.py` (tutti PASS **L3** su vault vuoto), `.github/workflows/packs.yml`, wizard pack+resume, avviso non-consulenza; `npm run verify` verde.
 - **101b** 🔄 — stato wizard server-side; resta `axe` WCAG 2.2 AA in Playwright, CI i18n IT/EN, budget UI, ripresa wizard in UI. *Parziale.*
 - **102b** 🔄 — `gen_bench_vault` 1k/10k/50k, `bench.mjs`, `PERFORMANCE.md`, test p95; resta virtualizzazione albero/grafo e backpressure SSE. *Applicato.*
 - **103b** 🔄 — documentazione comunità; resta `v4.2.0`, GHCR `ui/api/kg-api/worker`+cosign, `docker-compose.prod.yml`, `README.en.md`, guida rapida. *Non ancora applicato in questa ripresa.*

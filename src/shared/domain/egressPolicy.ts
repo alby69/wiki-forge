@@ -32,7 +32,11 @@ function record(decision: EgressDecision): EgressDecision {
 }
 
 export function isPrivateIp(ip: string): boolean {
-  const normalized = ip.trim().toLowerCase();
+  let normalized = ip.trim().toLowerCase();
+  // Node's URL.hostname keeps IPv6 literals in brackets (e.g. "[::1]").
+  if (normalized.startsWith('[') && normalized.endsWith(']')) {
+    normalized = normalized.slice(1, -1);
+  }
   if (normalized === '169.254.169.254') return true;
   if (normalized === 'localhost' || normalized === '0.0.0.0' || normalized === '::' || normalized === '::1') return true;
 

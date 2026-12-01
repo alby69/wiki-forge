@@ -159,13 +159,13 @@ export class ToolsModal {
              <div>
                <div style="font-size: 12px; color: #a0aec0; margin-bottom: 6px;">Per provider</div>
                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
-                 <tbody>${Object.entries((llm.byProvider ?? {}) as Record<string, any>).map(([k,v]) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#e2e8f0;">${this.escapeHtml(k)}</td><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#a0aec0;">${Number(v.calls??0)} chiamate · ${Number(v.tokens??0)} tok</td></tr>`).join('') || '<tr><td style="padding:8px;color:#718096;font-style:italic;">Nessun dato</td></tr>'}</tbody>
+                 <tbody>${Object.entries((llm.byProvider ?? {}) as Record<string, any>).map(([k,v]) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#e2e8f0;">${this.escapeHtml(k)}</td><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#a0aec0;">${Number(v.calls??0)} chiamate · ${Number(v.tokens??0)} tok · $${Number(v.estimatedCostUsd??0).toFixed(4)}</td></tr>`).join('') || '<tr><td style="padding:8px;color:#718096;font-style:italic;">Nessun dato</td></tr>'}</tbody>
                </table>
              </div>
              <div>
                <div style="font-size: 12px; color: #a0aec0; margin-bottom: 6px;">Per comando</div>
                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
-                 <tbody>${Object.entries((llm.byCommand ?? {}) as Record<string, any>).map(([k,v]) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#e2e8f0;">${this.escapeHtml(k)}</td><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#a0aec0;">${Number(v.calls??0)} chiamate · ${Number(v.tokens??0)} tok</td></tr>`).join('') || '<tr><td style="padding:8px;color:#718096;font-style:italic;">Nessun dato</td></tr>'}</tbody>
+                 <tbody>${Object.entries((llm.byCommand ?? {}) as Record<string, any>).map(([k,v]) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#e2e8f0;">${this.escapeHtml(k)}</td><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#a0aec0;">${Number(v.calls??0)} chiamate · ${Number(v.tokens??0)} tok · $${Number(v.estimatedCostUsd??0).toFixed(4)}</td></tr>`).join('') || '<tr><td style="padding:8px;color:#718096;font-style:italic;">Nessun dato</td></tr>'}</tbody>
                </table>
              </div>
            </div>

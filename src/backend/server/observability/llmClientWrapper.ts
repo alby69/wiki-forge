@@ -54,7 +54,7 @@ export class InstrumentedLlmClient implements LlmClient {
       try {
         const result = await this.inner.complete(params);
         const totalTokens = estimated + estimateTokens(result);
-        recordLlmCall({ tokens: totalTokens, latencyMs: Date.now() - start, error: false, provider: this.provider, model: this.model, command: params.command ?? 'unknown' });
+        recordLlmCall({ tokens: totalTokens, latencyMs: Date.now() - start, error: false, provider: this.provider, model: this.model, command: params.command ?? 'unknown', tokensIn: estimated, tokensOut: estimateTokens(result) });
         if (this.budget.hardTokenLimit > 0) {
           const usage = await readLlmUsage(this.stateDir);
           await writeLlmUsage(this.stateDir, { date: usage.date, tokens: usage.tokens + totalTokens });
@@ -71,7 +71,7 @@ export class InstrumentedLlmClient implements LlmClient {
         });
         return result;
       } catch (err) {
-        recordLlmCall({ tokens: estimated, latencyMs: Date.now() - start, error: true, provider: this.provider, model: this.model, command: params.command ?? 'unknown' });
+        recordLlmCall({ tokens: estimated, latencyMs: Date.now() - start, error: true, provider: this.provider, model: this.model, command: params.command ?? 'unknown', tokensIn: estimated, tokensOut: 0 });
         span.recordException(err);
         span.setAttribute('llm.tokens', estimated);
         span.setAttribute('llm.outcome', 'error');
@@ -113,7 +113,7 @@ export class InstrumentedLlmClient implements LlmClient {
       try {
         const result = await this.inner.completeStream!(params, onChunk);
         const totalTokens = estimated + estimateTokens(result);
-        recordLlmCall({ tokens: totalTokens, latencyMs: Date.now() - start, error: false, provider: this.provider, model: this.model, command: params.command ?? 'unknown' });
+        recordLlmCall({ tokens: totalTokens, latencyMs: Date.now() - start, error: false, provider: this.provider, model: this.model, command: params.command ?? 'unknown', tokensIn: estimated, tokensOut: estimateTokens(result) });
         if (this.budget.hardTokenLimit > 0) {
           const usage = await readLlmUsage(this.stateDir);
           await writeLlmUsage(this.stateDir, { date: usage.date, tokens: usage.tokens + totalTokens });
@@ -130,7 +130,7 @@ export class InstrumentedLlmClient implements LlmClient {
         });
         return result;
       } catch (err) {
-        recordLlmCall({ tokens: estimated, latencyMs: Date.now() - start, error: true, provider: this.provider, model: this.model, command: params.command ?? 'unknown' });
+        recordLlmCall({ tokens: estimated, latencyMs: Date.now() - start, error: true, provider: this.provider, model: this.model, command: params.command ?? 'unknown', tokensIn: estimated, tokensOut: 0 });
         span.recordException(err);
         span.setAttribute('llm.tokens', estimated);
         span.setAttribute('llm.outcome', 'error');
