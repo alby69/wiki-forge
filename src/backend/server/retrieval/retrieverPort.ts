@@ -7,10 +7,10 @@
  * helper so every route keeps working with zero new runtime dependencies.
  */
 
-import { spawnSync } from 'node:child_process';
 import type { WikiNote } from '@shared/domain/wiki';
 import { searchNotes } from '../researchHelpers';
 import { buildAllowedEnv } from '../process/scriptRunner';
+import { spawnPythonSync } from '../process/pythonProcessClient';
 import { resolveToolScript } from '../toolPaths';
 
 export interface RetrievalHit {
@@ -88,7 +88,7 @@ export class HybridRetriever implements Retriever {
     const spawnOptions = { cwd: rootDir, input, env: buildAllowedEnv() };
     try {
       if (this.options.runner) return this.options.runner(command, [script, ...commandArgs], spawnOptions);
-      const result = spawnSync(command, [script, ...commandArgs], {
+      const result = spawnPythonSync(command, [script, ...commandArgs], {
         ...spawnOptions,
         encoding: 'utf-8',
         maxBuffer: 16 * 1024 * 1024,

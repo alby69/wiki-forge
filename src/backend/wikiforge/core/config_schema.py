@@ -36,7 +36,7 @@ CONFIG_SCHEMA: dict[str, Any] = {
     "project": {"name": str, "title": str, "language": str, "context": str},
     "paths": {"*": str},
     "mcp": {"profile": str},
-    "privacy": {"mode": str},
+    "privacy": {"mode": str, "redact_secrets": bool},
     "conversion": {"ocr": bool},
     "audio": {
         "enabled": bool,
@@ -47,6 +47,7 @@ CONFIG_SCHEMA: dict[str, Any] = {
     },
     "agent": {
         "confirm_destructive": bool,
+        "redact_secrets": bool,
         "llm": {
             "provider": str,
             "opencode_command": str,

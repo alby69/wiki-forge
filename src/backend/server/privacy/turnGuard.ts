@@ -47,6 +47,14 @@ class TurnGuard {
     state.confirmedEffects = true;
   }
 
+  isUntrusted(projectId: string, actor: string): boolean {
+    return this.turns.get(keyFor(projectId, actor))?.untrusted === true;
+  }
+
+  hasConfirmedEffects(projectId: string, actor: string): boolean {
+    return this.turns.get(keyFor(projectId, actor))?.confirmedEffects === true;
+  }
+
   assertEffectAllowed(command: string, projectId: string, actor: string): void {
     if (!EFFECT_CHAT_COMMANDS.has(command.toLowerCase())) return;
     const state = this.turns.get(keyFor(projectId, actor));

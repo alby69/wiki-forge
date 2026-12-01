@@ -17,6 +17,7 @@ ocr = false
 
 [agent]
 confirm_destructive = true
+redact_secrets = true
 
 [agent.llm]
 provider = "opencode"
@@ -152,3 +153,4 @@ profile = "core"
 
 [privacy]
 mode = "normal"
+redact_secrets = true

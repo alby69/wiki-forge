@@ -54,7 +54,7 @@ export class InstrumentedLlmClient implements LlmClient {
       try {
         const result = await this.inner.complete(params);
         const totalTokens = estimated + estimateTokens(result);
-        recordLlmCall({ tokens: totalTokens, latencyMs: Date.now() - start, error: false });
+        recordLlmCall({ tokens: totalTokens, latencyMs: Date.now() - start, error: false, provider: this.provider, model: this.model, command: params.command ?? 'unknown' });
         if (this.budget.hardTokenLimit > 0) {
           const usage = await readLlmUsage(this.stateDir);
           await writeLlmUsage(this.stateDir, { date: usage.date, tokens: usage.tokens + totalTokens });
@@ -71,7 +71,7 @@ export class InstrumentedLlmClient implements LlmClient {
         });
         return result;
       } catch (err) {
-        recordLlmCall({ tokens: estimated, latencyMs: Date.now() - start, error: true });
+        recordLlmCall({ tokens: estimated, latencyMs: Date.now() - start, error: true, provider: this.provider, model: this.model, command: params.command ?? 'unknown' });
         span.recordException(err);
         span.setAttribute('llm.tokens', estimated);
         span.setAttribute('llm.outcome', 'error');
@@ -91,12 +91,33 @@ export class InstrumentedLlmClient implements LlmClient {
   async completeStream(params: LlmCompletionParams, onChunk: (chunk: string) => void): Promise<string> {
     if (!this.inner.completeStream) return this.complete(params);
     const start = Date.now();
-    const estimated = estimateTokens(`${params.systemPrompt}\n${params.userMessage}`);
+    const promptText = `${params.systemPrompt}\\n${params.userMessage}\\n${(params.contextNotes ?? []).map(n => n.content).join('\\n')}`;
+    const estimated = estimateTokens(promptText);
     return withSpan('wikiforge.llm.complete_stream', this.traceAttributes(params), async (span) => {
+      if (this.budget.hardTokenLimit > 0) {
+        const usage = await readLlmUsage(this.stateDir);
+        if (usage.tokens + estimated > this.budget.hardTokenLimit) {
+          span.recordException('llm-budget-exceeded');
+          throw new LlmBudgetExceededError(
+            `LLM daily hard limit exceeded (${usage.tokens}/${this.budget.hardTokenLimit} tokens)`,
+          );
+        }
+        if (this.budget.softTokenLimit > 0 && usage.tokens + estimated > this.budget.softTokenLimit) {
+          this.logger.warn('llm.soft_budget_exceeded', {
+            tokens: usage.tokens + estimated,
+            limit: this.budget.softTokenLimit,
+          });
+        }
+      }
+
       try {
         const result = await this.inner.completeStream!(params, onChunk);
         const totalTokens = estimated + estimateTokens(result);
-        recordLlmCall({ tokens: totalTokens, latencyMs: Date.now() - start, error: false });
+        recordLlmCall({ tokens: totalTokens, latencyMs: Date.now() - start, error: false, provider: this.provider, model: this.model, command: params.command ?? 'unknown' });
+        if (this.budget.hardTokenLimit > 0) {
+          const usage = await readLlmUsage(this.stateDir);
+          await writeLlmUsage(this.stateDir, { date: usage.date, tokens: usage.tokens + totalTokens });
+        }
         span.setAttribute('llm.tokens', totalTokens);
         span.setAttribute('llm.outcome', 'ok');
         this.logger.info('llm.stream', {
@@ -109,7 +130,7 @@ export class InstrumentedLlmClient implements LlmClient {
         });
         return result;
       } catch (err) {
-        recordLlmCall({ tokens: estimated, latencyMs: Date.now() - start, error: true });
+        recordLlmCall({ tokens: estimated, latencyMs: Date.now() - start, error: true, provider: this.provider, model: this.model, command: params.command ?? 'unknown' });
         span.recordException(err);
         span.setAttribute('llm.tokens', estimated);
         span.setAttribute('llm.outcome', 'error');

@@ -1,0 +1,4 @@
+name = "gdpr-registro-trattamenti"
+version = "0.1.0"
+description = "Struttura per registro trattamenti GDPR (non consulenza legale)"
+warning = "Struttura, non consulenza legale o sanitaria. Non sostituisce consulenza legale."

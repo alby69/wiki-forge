@@ -1,7 +1,7 @@
 /** Shared adapter for the repository's Python command-line tools. */
 
 import { binary, error, type ApiResult } from '../api/http';
-import { runScript } from '../process/scriptRunner';
+import { runPythonScript } from '../process/pythonProcessClient';
 import { withSpan } from '../observability/telemetry';
 
 export interface PythonTool {
@@ -30,7 +30,7 @@ export async function runPythonText(
     'python.arg_count': args.length,
     'wikiforge.project_id': projectId,
   }, async (span) => {
-    const result = await runScript({
+    const result = await runPythonScript({
       command: tool.pythonCmd,
       args: [script, ...args],
       cwd,

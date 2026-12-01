@@ -5,6 +5,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { AgentServer } from '@backend/server/agentServer';
 import { InstrumentedLlmClient } from '@backend/server/observability/llmClientWrapper';
+import { LlmBudgetExceededError } from '@backend/server/observability/llmObservability';
 import { clearRecordedSpans, listRecordedSpans } from '@backend/server/observability/telemetry';
 import type { LlmClient } from '@backend/server/llmClient';
 import type { WikiNote } from '@shared/domain/wiki';
@@ -116,5 +117,63 @@ describe('Fase 112 — tracing end-to-end e uso IA', () => {
     assert.ok(!serializedLogs.includes(secret), 'LLM logs must not contain prompt or note content');
     const serializedSpans = JSON.stringify(listRecordedSpans(50));
     assert.ok(!serializedSpans.includes(secret), 'span attributes must not contain prompt or note content');
+  });
+});
+
+describe('streaming hard token limit', () => {
+  it('throws before contacting provider when hard limit exceeded', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(process.cwd(), 'tmp-stream-'));
+    const stateDir = path.join(tmpDir, 'state');
+    await fs.mkdir(stateDir, { recursive: true });
+    await fs.writeFile(path.join(stateDir, 'llm-usage.json'), JSON.stringify({ date: new Date().toISOString().slice(0, 10), tokens: 1000 }), 'utf-8');
+
+    let called = false;
+    const inner: LlmClient = {
+      complete: async () => 'x',
+      completeStream: async (_p, onChunk) => { called = true; onChunk('x'); return 'x'; },
+    };
+    const client = new InstrumentedLlmClient(
+      inner,
+      'local',
+      'test-model',
+      { dailyTokenLimit: 0, softTokenLimit: 0, hardTokenLimit: 1001 },
+      stateDir,
+    );
+
+    await assert.rejects(
+      () => client.completeStream({ systemPrompt: 'a'.repeat(100), userMessage: 'b'.repeat(100) }, () => {}),
+      (err: unknown) => err instanceof LlmBudgetExceededError,
+    );
+    assert.equal(called, false);
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  });
+
+  it('does not leak prompt content in streaming logs', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(process.cwd(), 'tmp-stream-log-'));
+    const stateDir = path.join(tmpDir, 'state');
+    await fs.mkdir(stateDir, { recursive: true });
+    const lines: string[] = [];
+    const secret = 'PROMPT-SEGRETO-STREAM';
+    const inner: LlmClient = {
+      complete: async () => 'ok',
+      completeStream: async (_p, onChunk) => { onChunk('ok'); return 'ok'; },
+    };
+    const client = new InstrumentedLlmClient(
+      inner,
+      'local',
+      'test-model',
+      { dailyTokenLimit: 0, softTokenLimit: 0, hardTokenLimit: 0 },
+      stateDir,
+      {
+        debug: (m, f) => lines.push(JSON.stringify({ m, ...f })),
+        info: (m, f) => lines.push(JSON.stringify({ m, ...f })),
+        warn: (m, f) => lines.push(JSON.stringify({ m, ...f })),
+        error: (m, f) => lines.push(JSON.stringify({ m, ...f })),
+      },
+    );
+    await client.completeStream({ systemPrompt: `system ${secret}`, userMessage: `user ${secret}` }, () => {});
+    const serialized = lines.join('\n');
+    assert.ok(!serialized.includes(secret));
+    await fs.rm(tmpDir, { recursive: true, force: true });
   });
 });

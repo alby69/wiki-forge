@@ -33,18 +33,21 @@ export class ObservabilityModule implements DomainModule {
       const traceId = asString(payload.traceId);
       const limit = asLimit(payload.limit);
       const spans = listRecordedSpans(limit).filter((span) => !traceId || span.traceId === traceId);
-      return json({
-        success: true,
-        provider: getTelemetry().provider,
-        llm: {
-          calls: llmMetrics.calls,
-          tokens: llmMetrics.tokens,
-          errors: llmMetrics.errors,
-          latencyMs: llmMetrics.latencyMs,
-        },
-        daily,
-        spans,
-      });
+       return json({
+         success: true,
+         provider: getTelemetry().provider,
+         llm: {
+           calls: llmMetrics.calls,
+           tokens: llmMetrics.tokens,
+           errors: llmMetrics.errors,
+           latencyMs: llmMetrics.latencyMs,
+           estimatedCostUsd: llmMetrics.tokens * 0.000003,
+           byProvider: llmMetrics.byProvider,
+           byCommand: llmMetrics.byCommand,
+         },
+         daily,
+         spans,
+       });
     } catch (err) {
       return { ...json({ success: false, error: String(err) }), status: 500 };
     }

@@ -1,0 +1,4 @@
+name = "legale-pratica"
+version = "0.1.0"
+description = "Struttura per pratica legale (non consulenza legale)"
+warning = "Struttura, non consulenza legale o sanitaria. Non sostituisce consulenza legale."

@@ -1,7 +1,8 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as http from 'node:http';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { spawnPythonSync } from './process/pythonProcessClient';
 import { MarkdownParser } from '@shared/domain/markdownParser';
 import { ensureOkfFrontmatter } from '@shared/domain/okfFrontmatter';
 import type { WikiNote } from '@shared/domain/wiki';
@@ -116,7 +117,7 @@ import { ROUTES as API_ROUTES } from '../../shared/api/contracts';
 export function resolvePythonCommand(): string {
   const probe = (cmd: string): boolean => {
     try {
-      return spawnSync(cmd, ['--version'], { stdio: 'ignore', env: buildAllowedEnv() }).status === 0;
+      return spawnPythonSync(cmd, ['--version'], { stdio: 'ignore', env: buildAllowedEnv() }).status === 0;
     } catch (_e) {
       return false;
     }

@@ -1,0 +1,4 @@
+name = "corso-didattico"
+version = "0.1.0"
+description = "Struttura per corso didattico (non consulenza)"
+warning = "Struttura, non consulenza legale o sanitaria. Non sostituisce consulenza."

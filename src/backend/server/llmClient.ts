@@ -1,12 +1,14 @@
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import type { WikiNote } from '@shared/domain/wiki';
 import { parseLlamaFrames } from '@shared/api/pythonStream';
 import { redactSecrets, wrapUntrusted } from '@shared/domain/contentSecurity';
 import { buildAllowedEnv } from './process/scriptRunner';
 import { buildSandboxInvocation, assertSandboxAvailable, type SandboxSpec } from './process/sandbox';
+import { resolvePythonCommand, spawnPython } from './process/pythonProcessClient';
+import { evaluateEgress } from '@shared/domain/egressPolicy';
 import { AIRGAPPED_CLOUD_PROVIDERS, parsePrivacyMode, type PrivacyMode } from '@shared/privacy/mode';
 import { InstrumentedLlmClient } from './observability/llmClientWrapper';
 
@@ -171,7 +173,7 @@ export class LlamaCppClient implements LlmClient {
           };
           invocation = buildSandboxInvocation(command, args, sandbox);
         }
-        child = spawn(invocation.command, invocation.args, {
+        child = spawnPython(invocation.command, invocation.args, {
           cwd: process.cwd(),
           env: buildAllowedEnv(),
           stdio: ['pipe', 'pipe', 'pipe'],
@@ -287,6 +289,8 @@ export class HttpLlmClient implements LlmClient {
         const url = this.config.api_base_url || 'https://api.anthropic.com/v1/messages';
         const userContent = buildUserContentWithContext(params.userMessage, params.contextNotes);
 
+        const anthropicEgress = await evaluateEgress(url);
+        if (!anthropicEgress.allowed) throw new Error(`Egress blocked: ${anthropicEgress.reason}`);
         const res = await fetch(url, {
           method: 'POST',
           headers: {
@@ -326,6 +330,8 @@ export class HttpLlmClient implements LlmClient {
         const url = baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
         const userContent = buildUserContentWithContext(params.userMessage, params.contextNotes);
 
+        const openaiEgress = await evaluateEgress(url);
+        if (!openaiEgress.allowed) throw new Error(`Egress blocked: ${openaiEgress.reason}`);
         const res = await fetch(url, {
           method: 'POST',
           headers: {
@@ -393,6 +399,8 @@ export class OllamaClient implements LlmClient {
 
     try {
       const userContent = buildUserContentWithContext(params.userMessage, params.contextNotes);
+      const ollamaEgress = await evaluateEgress(url);
+      if (!ollamaEgress.allowed) throw new Error(`Egress blocked: ${ollamaEgress.reason}`);
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -754,22 +762,6 @@ export function parseConfigToml(tomlContent: string): { agentLlmConfig: LlmConfi
     projectContext,
     projectTitle,
   };
-}
-
-function resolvePythonCommand(): string {
-  const probe = (command: string): boolean => {
-    try {
-      return spawnSync(command, ['--version'], { stdio: 'ignore', env: buildAllowedEnv() }).status === 0;
-    } catch (_err) {
-      return false;
-    }
-  };
-  if (process.env.WIKIFORGE_PYTHON_BIN && probe(process.env.WIKIFORGE_PYTHON_BIN)) {
-    return process.env.WIKIFORGE_PYTHON_BIN;
-  }
-  if (probe('python3')) return 'python3';
-  if (probe('python')) return 'python';
-  return 'python3';
 }
 
 export class LlmClientFactory {

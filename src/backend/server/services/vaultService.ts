@@ -1,7 +1,6 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as http from 'node:http';
-import { spawn, spawnSync } from 'node:child_process';
 import { MarkdownParser } from '@shared/domain/markdownParser';
 import { ensureOkfFrontmatter } from '@shared/domain/okfFrontmatter';
 import type { WikiNote } from '@shared/domain/wiki';
@@ -71,6 +70,7 @@ import { EventTriggerBus, isSupportedTriggerEvent } from '../scheduler/eventTrig
 import { EventQueue } from '../scheduler/eventQueue';
 import { GENERATED_SCRIPT_REGISTRY } from '../generated/scriptRegistry.generated';
 import { buildAllowedEnv } from '../process/scriptRunner';
+import { spawnPythonSync } from '../process/pythonProcessClient';
 import { getScriptSafety } from '../scheduler/scriptSafety';
 import { resolveToolScript } from '../toolPaths';
 import { atomicWriteFile, listTrash, restoreFromTrash, softDelete, type TrashEntry } from '../safeFs';
@@ -920,9 +920,18 @@ export const vaultMethods = {
       const buffer = Buffer.from(data.content, 'base64');
       await atomicWriteFile(target, buffer);
     } else {
-      const markdown = /\.md$/i.test(data.fileName)
+      let markdown = /\.md$/i.test(data.fileName)
         ? ensureOkfFrontmatter(data.content, data.fileName.replace(/\.md$/i, ''), data.fileName)
         : data.content;
+      if (/\.md$/i.test(data.fileName)) {
+        if (/^---\s*\n/.test(markdown)) {
+          if (!/\ntrust\s*:/.test(markdown.split('---')[1] || '')) {
+            markdown = markdown.replace(/^---\s*\n/, '---\ntrust: untrusted\n');
+          }
+        } else {
+          markdown = `---\ntrust: untrusted\n---\n\n${markdown}`;
+        }
+      }
       await atomicWriteFile(target, markdown, 'utf-8');
     }
     if (/\.md$/i.test(data.fileName)) {
@@ -1227,7 +1236,7 @@ export const vaultMethods = {
 
     const scriptPath = resolveToolScript(this.rootDir, 'scripts/okf_reindex.py');
     const relWiki = path.relative(projRoot, wikiDir).replace(/\\/g, '/') || 'wiki';
-    const res = spawnSync(PYTHON_CMD, [scriptPath, relWiki], {
+    const res = spawnPythonSync(PYTHON_CMD, [scriptPath, relWiki], {
       cwd: projRoot,
       encoding: 'utf-8',
       env: buildAllowedEnv(),

@@ -1,5 +1,6 @@
 import type { CommandContext, MessageBus } from '../bus/messageBus';
 import { createLogger, type StructuredLogger } from './logger';
+import { turnGuard } from '../privacy/turnGuard';
 
 interface CommandEvent {
   readonly command: string;
@@ -9,11 +10,16 @@ interface CommandEvent {
 
 function auditFields(event: CommandEvent, status: 'handled' | 'failed', context: Partial<CommandContext>): Record<string, unknown> {
   const actor = context.principal?.actor;
+  const projectId = context.projectId;
+  const untrusted = projectId && actor ? turnGuard.isUntrusted(projectId, actor) : undefined;
+  const confirmedEffects = projectId && actor ? turnGuard.hasConfirmedEffects(projectId, actor) : undefined;
   return {
     command: event.command,
     status,
     correlationId: event.correlationId ?? null,
     ...(actor ? { actor } : {}),
+    ...(untrusted !== undefined ? { untrusted } : {}),
+    ...(confirmedEffects !== undefined ? { confirmedEffects } : {}),
     ...(status === 'failed' ? { error: String(event.error ?? '') } : {}),
   };
 }

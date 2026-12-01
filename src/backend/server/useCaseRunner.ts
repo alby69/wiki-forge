@@ -1,7 +1,8 @@
 import * as path from 'node:path';
-import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import type { KEUseCaseDef, ScriptDef } from '@shared/domain/scripts';
 import { buildAllowedEnv } from './process/scriptRunner';
+import { spawnPython } from './process/pythonProcessClient';
 import { resolveToolScript } from './toolPaths';
 
 /**
@@ -166,7 +167,7 @@ export async function runUseCase(
         projectId && projectId !== 'default'
           ? { WIKIFORGE_PROJECT_ID: projectId, WIKI_FORGE_WIKI_DIR: path.join(projectRoot, 'wiki') }
           : {};
-      child = spawn(pythonCmd, [scriptPath, ...cliArgs], {
+      child = spawnPython(pythonCmd, [scriptPath, ...cliArgs], {
         cwd: projectRoot,
         // Force UTF-8 so script output containing emoji/accents never hits a
         // Windows `charmap` UnicodeEncodeError and fails an otherwise valid step.

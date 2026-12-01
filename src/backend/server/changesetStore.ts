@@ -368,7 +368,7 @@ function hasConflictMarkers(content: string): boolean {
 }
 
 function isSensitive(file: string): boolean {
-  return /(^|\/)(AGENT\.md|config\/|scripts\/)/i.test(file)
+  return /(^|\/)(AGENT\.md|config\/|scripts\/|process\/|privacy\/|observability\/|egressPolicy)/i.test(file)
     || /\.(toml|json)$/i.test(file);
 }
 

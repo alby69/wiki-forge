@@ -1,10 +1,10 @@
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as fsSync from 'node:fs';
 import * as path from 'node:path';
 import * as toml from 'smol-toml';
 import { buildAllowedEnv } from './process/scriptRunner';
+import { spawnPythonSync, resolvePythonCommand } from './process/pythonProcessClient';
 import type { Changeset, ChangesetStore, StageChangesetInput } from './changesetStore';
 import type { Finding } from './findingChangeset';
 
@@ -185,10 +185,6 @@ export function validatorCommand(name: string, paths: ValidatorPaths): string[] 
   return VALIDATOR_COMMANDS[name]?.(paths);
 }
 
-function pythonCommand(): string {
-  return process.env.WIKIFORGE_PYTHON || 'python3';
-}
-
 function relativeToRoot(rootDir: string, absolute: string): string {
   return path.relative(rootDir, absolute).replace(/\\/g, '/') || '.';
 }
@@ -233,7 +229,7 @@ export function createScriptRevalidator(rootDir: string): Revalidator {
         failures.push(`${requested}: unsupported validator`);
         continue;
       }
-      const result = spawnSync(pythonCommand(), args, {
+      const result = spawnPythonSync(resolvePythonCommand(), args, {
         cwd: rootDir,
         encoding: 'utf-8',
         maxBuffer: 8 * 1024 * 1024,

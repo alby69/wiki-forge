@@ -1,0 +1,4 @@
+name = "quaderno-di-laboratorio"
+version = "0.1.0"
+description = "Struttura per quaderno di laboratorio (non consulenza medica)"
+warning = "Struttura, non consulenza legale o sanitaria. Non sostituisce consulenza medica."

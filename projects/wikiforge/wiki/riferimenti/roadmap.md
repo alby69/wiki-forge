@@ -98,14 +98,14 @@ di [`docs/README.md`](docs-readme.md).
 | 102 | Scalabilità e prestazioni | 🔄 | Generatore vault; residuo benchmark reali e documentazione (vedi 102b). |
 | 103 | Release, distribuzione e comunità | 🔄 | Documentazione comunità; residuo release/firme/README.en (vedi 103b). |
 | 104 | Burn-down dei gap del manifest e copertura comandi | ✅ | 0 gap noti, soglia 10, case dedicato per i comandi richiesti. |
-| 93b | Centralizzazione spawn Python | 🔄 | Residuo del contratto Node↔Python: nessun `spawn` Python fuori dal client generato. |
-| 96b | Egress e confine di turno | 🔄 | Residuo Fase 96: allowlist egress generale, `untrusted` per upload/conversioni, conferma effetti dopo contenuto non fidato. |
-| 97b | Tracing OTel e pannello Uso IA | 🔄 | Residuo Fase 97: span OpenTelemetry, UI read-only e test hard-limit. |
+| 93b | Centralizzazione spawn Python | 🔄 | Confine unico `pythonProcessClient.ts`, gate `pythonSpawnBoundary` in verify; residuo: sostituire spawn CLI con client HTTP tipizzato dove possibile. |
+| 96b | Egress e confine di turno | 🔄 | `egressPolicy.ts` con allowlist+SSRF+decision audit, `untrusted` per upload/conversioni, redazione Admin, dominio risk; residuo: suite red-team end-to-end e test audit turno. |
+| 97b | Tracing OTel e pannello Uso IA | 🔄 | OTel span, pannello read-only, `completeStream` instrumentato, hard-limit anche in streaming; residuo: costo stimato e breakdown per provider/comando, test completi. |
 | 98b | UI di revisione collaborativa | 🔄 | Residuo Fase 98: risoluzione blocchi, coda revisioni, assegnazioni e notifiche. |
 | 99b | Interoperabilità accademica completa | 🔄 | Residuo Fase 99: Zotero, CSL PDF, DOCX, ricerca/grafo statico e compatibilità Obsidian. |
-| 100b | Pack di dominio mancanti | 🔄 | Residuo Fase 100: cinque pack con wiki fittizia, lint/SHACL ed eval set. |
+| 100b | Pack di dominio mancanti | 🔄 | Sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set; `wf pack`, `validate_packs.py`, wizard; `packs.yml`. |
 | 101b | Accessibilità e i18n verificati | 🔄 | Residuo Fase 101: axe, CI i18n, budget UI e ripresa wizard in UI. |
-| 102b | Benchmark e limiti noti | 🔄 | Residuo Fase 102: suite benchmark, `PERFORMANCE.md`, virtualizzazione e backpressure. |
+| 102b | Benchmark e limiti noti | 🔄 | `gen_bench_vault`, `bench.mjs` 1k/10k/50k, `PERFORMANCE.md`, test regressione p95; residuo: virtualizzazione albero/grafo e backpressure SSE. |
 | 103b | Release e distribuzione verificabili | 🔄 | Residuo Fase 103: `v4.2.0`, GHCR+cosign, compose prod, `README.en.md`. |
 | 105 | Audit di veridicità della ROADMAP e riconciliazione stati | ✅ | `ROADMAP_AUDIT.md`, `check_roadmap.py` e numeri generati dal manifest. |
 | 106 | Profili di tool MCP e superficie minima | ✅ | Profili condivisi, `core` ≤15 tool, filtro RBAC e lint nel manifest. |
@@ -647,3 +647,26 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Zero violazioni `axe` serious/critical; E2E ≥12 verdi; pack e release verificabili in CI.
+
+## Cosa resta da fare
+
+Snapshot vero del repo (non aspirazionale): le fasi 0–112 chiuse e la baseline di
+`npm run verify` (docs sync, manifest 116/177/52/53/124/0, contratto Python,
+roadmap check, typecheck, build, test TS, pytest, E2E, eval, coverage) sono
+**verdi** dopo le modifiche di questo punto di ripresa. Le fasi seguenti sono
+**aperte** e vanno completate in un momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
+
+- **93b** 🔄 — confine unico `pythonProcessClient.ts` + gate `pythonSpawnBoundary` in `npm test`; resta eventuale sostituzione di spawn CLI con client HTTP tipizzato.
+- **96b** 🔄 — `egressPolicy.ts` (allowlist, SSRF `169.254.169.254`/localhost/range privati, decision audit), `trust: untrusted` per upload/conversioni, toggle Admin redazione, dominio risk, audit turno; resta suite red-team end-to-end e test audit turno.
+- **97b** 🔄 — OTel span, pannello Uso IA read-only, `completeStream` instrumentato, hard-limit anche in streaming; resta costo stimato e breakdown per provider/comando.
+- **98b** 🔄 — merge a tre vie, coda revisioni, assegnazioni, changeset→Git; resta notifiche in-app + feed attività in UI e E2E con due utenti + conflitto.
+- **99b** 🔄 — base BibTeX/CSL + statico `stable`; resta Zotero, `[@chiave]`→bibliografia CSL + PDF snapshot, DOCX, ricerca/grafo statico, compatibilità Obsidian verificata. *Non ancora applicato in questa ripresa.*
+- **100b** 🔄 — sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set, `wf pack`, `validate_packs.py`, `packs.yml`, wizard pack+resume. *Applicato; verifica CI completa resta da eseguire.*
+- **101b** 🔄 — stato wizard server-side; resta `axe` WCAG 2.2 AA in Playwright, CI i18n IT/EN, budget UI, ripresa wizard in UI. *Parziale.*
+- **102b** 🔄 — `gen_bench_vault` 1k/10k/50k, `bench.mjs`, `PERFORMANCE.md`, test p95; resta virtualizzazione albero/grafo e backpressure SSE. *Applicato.*
+- **103b** 🔄 — documentazione comunità; resta `v4.2.0`, GHCR `ui/api/kg-api/worker`+cosign, `docker-compose.prod.yml`, `README.en.md`, guida rapida. *Non ancora applicato in questa ripresa.*
+- **113** ⬜ — E2E da 1 a ≥12 con `axe` zero serious/critical, pack completi, release firmata in CI. *Dipende da 99b/100b/101b/103b.*
+
+Nota di processo: in questa sessione il sotto-agente (`task`) non è più
+disponibile; il lavoro è stato portato avanti direttamente. Il commit e il push
+su `main` vengono eseguiti a chiusura; non si creano branch aggiuntivi.

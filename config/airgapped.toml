@@ -3,6 +3,7 @@
 
 [privacy]
 mode = "airgapped"
+redact_secrets = true
 
 [agent.llm]
 provider = "local"

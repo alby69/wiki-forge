@@ -46,18 +46,46 @@ export function estimateTokens(text: string): number {
   return Math.max(1, Math.ceil(text.length / 4));
 }
 
+export interface LlmMetricsBreakdown {
+  calls: number;
+  tokens: number;
+  errors: number;
+  latencyMs: number;
+}
+
 export const llmMetrics = {
   calls: 0,
   tokens: 0,
   errors: 0,
   latencyMs: 0,
+  byProvider: {} as Record<string, LlmMetricsBreakdown>,
+  byCommand: {} as Record<string, LlmMetricsBreakdown>,
 };
 
-export function recordLlmCall(metric: { tokens: number; latencyMs: number; error: boolean }): void {
+function ensureBreakdown(map: Record<string, LlmMetricsBreakdown>, key: string): LlmMetricsBreakdown {
+  if (!map[key]) map[key] = { calls: 0, tokens: 0, errors: 0, latencyMs: 0 };
+  return map[key];
+}
+
+export function recordLlmCall(metric: { tokens: number; latencyMs: number; error: boolean; provider?: string; model?: string; command?: string }): void {
   llmMetrics.calls += 1;
   llmMetrics.tokens += metric.tokens;
   llmMetrics.latencyMs += metric.latencyMs;
   if (metric.error) llmMetrics.errors += 1;
+
+  const provider = metric.provider || 'unknown';
+  const command = metric.command || 'unknown';
+  const providerBucket = ensureBreakdown(llmMetrics.byProvider, provider);
+  providerBucket.calls += 1;
+  providerBucket.tokens += metric.tokens;
+  providerBucket.latencyMs += metric.latencyMs;
+  if (metric.error) providerBucket.errors += 1;
+
+  const commandBucket = ensureBreakdown(llmMetrics.byCommand, command);
+  commandBucket.calls += 1;
+  commandBucket.tokens += metric.tokens;
+  commandBucket.latencyMs += metric.latencyMs;
+  if (metric.error) commandBucket.errors += 1;
 }
 
 export function renderLlmPrometheus(): string {

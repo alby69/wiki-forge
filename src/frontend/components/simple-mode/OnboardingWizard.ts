@@ -16,6 +16,7 @@ export class OnboardingWizard {
   private currentStep: 1 | 2 | 3 = 1;
 
   private selectedScenario: string = 'academic';
+  private selectedPack: string = '';
   private selectedModel: string = 'claude-sonnet-4-6';
   private uploadedCount: number = 0;
 
@@ -30,8 +31,38 @@ export class OnboardingWizard {
     document.body.appendChild(this.container);
   }
 
+  private storageKey(step: boolean = false): string {
+    return step ? 'wf.wizard.currentStep' : 'wf.wizard.state';
+  }
+
+  private persistState(): void {
+    try {
+      localStorage.setItem('wf.wizard.currentStep', String(this.currentStep));
+      localStorage.setItem('wf.wizard.selectedScenario', this.selectedScenario);
+      localStorage.setItem('wf.wizard.selectedModel', this.selectedModel);
+      localStorage.setItem('wf.wizard.selectedPack', this.selectedPack);
+    } catch (_e) {
+      // ignore storage errors
+    }
+  }
+
+  private restoreState(): void {
+    try {
+      const step = Number(localStorage.getItem('wf.wizard.currentStep'));
+      if (step === 1 || step === 2 || step === 3) this.currentStep = step as 1 | 2 | 3;
+      const scenario = localStorage.getItem('wf.wizard.selectedScenario');
+      if (scenario) this.selectedScenario = scenario;
+      const model = localStorage.getItem('wf.wizard.selectedModel');
+      if (model) this.selectedModel = model;
+      const pack = localStorage.getItem('wf.wizard.selectedPack');
+      if (pack) this.selectedPack = pack;
+    } catch (_e) {
+      // ignore storage errors
+    }
+  }
+
   public open(): void {
-    this.currentStep = 1;
+    this.restoreState();
     this.container.style.display = 'flex';
     setHelpContext('wizard');
     this.render();
@@ -125,6 +156,16 @@ export class OnboardingWizard {
               <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Personaggi, luoghi e trame interconnesse.</div>
             </div>
           </div>
+
+          <h3 style="margin: 16px 0 8px 0; font-size: 14px; color: #f8fafc;">Pack (opzionale)</h3>
+          <p style="margin: 0 0 12px 0; font-size: 12px; color: #94a3b8;">Seleziona un pack di struttura da installare.</p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            ${['compliance-iso','gdpr-registro-trattamenti','onboarding-aziendale','quaderno-di-laboratorio','legale-pratica','corso-didattico'].map(pack => `
+              <div class="pack-card ${this.selectedPack === pack ? 'selected' : ''}" data-pack="${pack}" style="padding: 10px; border: 2px solid ${this.selectedPack === pack ? '#6366f1' : '#334155'}; border-radius: 10px; background: rgba(30, 41, 59, 0.5); cursor: pointer; font-size: 12px; color: #f8fafc;">
+                ${pack}
+              </div>
+            `).join('')}
+          </div>
         </div>
       `;
     }
@@ -197,6 +238,7 @@ export class OnboardingWizard {
       prevBtn.addEventListener('click', () => {
         if (this.currentStep > 1) {
           this.currentStep--;
+          this.persistState();
           this.render();
         }
       });
@@ -206,6 +248,7 @@ export class OnboardingWizard {
       nextBtn.addEventListener('click', async () => {
         if (this.currentStep < 3) {
           this.currentStep++;
+          this.persistState();
           this.render();
         } else {
           await this.finishOnboarding();
@@ -218,6 +261,18 @@ export class OnboardingWizard {
         const scenario = card.getAttribute('data-scenario');
         if (scenario) {
           this.selectedScenario = scenario;
+          this.persistState();
+          this.render();
+        }
+      });
+    });
+
+    this.container.querySelectorAll('.pack-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const pack = card.getAttribute('data-pack');
+        if (pack) {
+          this.selectedPack = pack;
+          this.persistState();
           this.render();
         }
       });
@@ -226,6 +281,7 @@ export class OnboardingWizard {
     this.container.querySelectorAll('input[name="wizard-model"]').forEach(radio => {
       radio.addEventListener('change', (e) => {
         this.selectedModel = (e.target as HTMLInputElement).value;
+        this.persistState();
       });
     });
   }
@@ -260,6 +316,7 @@ export class OnboardingWizard {
     }
 
     appStore.setOnboardingCompleted(true);
+    this.persistState();
     this.close();
     if (this.onCompleteCb) this.onCompleteCb();
   }

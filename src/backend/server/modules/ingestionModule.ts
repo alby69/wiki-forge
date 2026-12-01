@@ -9,7 +9,7 @@
 import * as path from 'node:path';
 import { error, sse, type ApiResult } from '../api/http';
 import type { DomainModule, MessageBus } from '../bus/messageBus';
-import { spawnManaged } from '../process/scriptRunner';
+import { spawnPythonManaged } from '../process/pythonProcessClient';
 import { assertSandboxAvailable } from '../process/sandbox';
 import { loadPrivacyMode } from '../privacy/policy';
 import { runPythonJson, type PythonTool } from './pythonTool';
@@ -51,7 +51,7 @@ export class IngestionModule implements DomainModule {
       if (privacyMode === 'airgapped') assertSandboxAvailable();
       return sse((res) => {
         res.write(`data: ${JSON.stringify({ type: 'start', message: 'Starting ingestion queue processing...' })}\n\n`);
-        const managed = spawnManaged({
+        const managed = spawnPythonManaged({
           command: this.tool.pythonCmd,
           args: [script, '--json'],
           cwd,

@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
+import { spawnPython, resolvePythonCommand } from '@backend/server/process/pythonProcessClient';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { Command, Option } from 'commander';
 
 import { ApiClientError, createApiClient } from '@shared/api/client';
@@ -388,6 +390,42 @@ function buildProgram(): Command {
       }
       if (options.format !== 'text') throw new CliError(`Formato non supportato: ${options.format}`, 2);
       process.stdout.write(`${COMMAND_MANIFEST.routes.length} routes, ${COMMAND_MANIFEST.busCommands.length} comandi bus, ${COMMAND_MANIFEST.gaps.length} gap\n`);
+    });
+
+
+  const packScript = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'pack_manager.py');
+
+  const runPackScript = async (args: string[]): Promise<void> => {
+    const child = spawnPython(resolvePythonCommand(), [packScript, ...args], { stdio: 'inherit' });
+    await new Promise<void>((resolve, reject) => {
+      child.once('error', reject);
+      child.once('exit', (code, signal) => {
+        if (code === 0) resolve();
+        else reject(new CliError(`pack command failed (${signal ?? `exit ${code ?? 1}`})`, code ?? 5));
+      });
+    });
+  };
+
+  const pack = program.command('pack').description('gestione domain pack');
+
+  pack.command('list')
+    .description('elenca i pack disponibili')
+    .action(async () => {
+      await runPackScript(['list']);
+    });
+
+  pack.command('install <name>')
+    .description('installa un pack nel vault')
+    .option('--target <dir>', 'cartella wiki di destinazione', 'wiki')
+    .action(async (name: string, options: { target: string }) => {
+      await runPackScript(['install', name, '--target', options.target]);
+    });
+
+  pack.command('remove <name>')
+    .description('rimuove un pack dal vault (solo file del pack)')
+    .option('--target <dir>', 'cartella wiki di destinazione', 'wiki')
+    .action(async (name: string, options: { target: string }) => {
+      await runPackScript(['remove', name, '--target', options.target]);
     });
 
   return program;

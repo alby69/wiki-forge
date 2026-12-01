@@ -143,17 +143,32 @@ export class ToolsModal {
             </div>
             <button id="tools-usage-refresh" style="background: #3182ce; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer;">Aggiorna</button>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;">
-            ${[
-              ['Token oggi', Number(daily.tokens ?? 0)],
-              ['Chiamate', Number(llm.calls ?? 0)],
-              ['Token totali', Number(llm.tokens ?? 0)],
-              ['Errori', Number(llm.errors ?? 0)],
-            ].map(([label, value]) => `<div style="background: #121316; border: 1px solid #2d3748; border-radius: 6px; padding: 10px;">
-              <div style="font-size: 11px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px;">${label}</div>
-              <div style="font-size: 20px; font-weight: 700; color: #e2e8f0; margin-top: 4px;">${value}</div>
-            </div>`).join('')}
-          </div>
+           <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;">
+             ${[
+               ['Token oggi', Number(daily.tokens ?? 0)],
+               ['Chiamate', Number(llm.calls ?? 0)],
+               ['Token totali', Number(llm.tokens ?? 0)],
+               ['Errori', Number(llm.errors ?? 0)],
+               ['Costo stimato', `$${Number(llm.estimatedCostUsd ?? 0).toFixed(4)}`],
+             ].map(([label, value]) => `<div style="background: #121316; border: 1px solid #2d3748; border-radius: 6px; padding: 10px;">
+               <div style="font-size: 11px; color: #718096; text-transform: uppercase; letter-spacing: 0.5px;">${label}</div>
+               <div style="font-size: 20px; font-weight: 700; color: #e2e8f0; margin-top: 4px;">${value}</div>
+             </div>`).join('')}
+           </div>
+           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+             <div>
+               <div style="font-size: 12px; color: #a0aec0; margin-bottom: 6px;">Per provider</div>
+               <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                 <tbody>${Object.entries((llm.byProvider ?? {}) as Record<string, any>).map(([k,v]) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#e2e8f0;">${this.escapeHtml(k)}</td><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#a0aec0;">${Number(v.calls??0)} chiamate · ${Number(v.tokens??0)} tok</td></tr>`).join('') || '<tr><td style="padding:8px;color:#718096;font-style:italic;">Nessun dato</td></tr>'}</tbody>
+               </table>
+             </div>
+             <div>
+               <div style="font-size: 12px; color: #a0aec0; margin-bottom: 6px;">Per comando</div>
+               <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                 <tbody>${Object.entries((llm.byCommand ?? {}) as Record<string, any>).map(([k,v]) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#e2e8f0;">${this.escapeHtml(k)}</td><td style="padding:4px 8px;border-bottom:1px solid #2d3748;color:#a0aec0;">${Number(v.calls??0)} chiamate · ${Number(v.tokens??0)} tok</td></tr>`).join('') || '<tr><td style="padding:8px;color:#718096;font-style:italic;">Nessun dato</td></tr>'}</tbody>
+               </table>
+             </div>
+           </div>
           <div>
             <div style="font-size: 12px; color: #a0aec0; margin-bottom: 6px;">Span recenti (${spans.length})</div>
             <table style="width: 100%; border-collapse: collapse; font-size: 12px;">

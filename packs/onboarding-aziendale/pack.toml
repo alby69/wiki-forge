@@ -1,0 +1,4 @@
+name = "onboarding-aziendale"
+version = "0.1.0"
+description = "Struttura per onboarding aziendale (non consulenza legale)"
+warning = "Struttura, non consulenza legale o sanitaria. Non sostituisce consulenza legale."
