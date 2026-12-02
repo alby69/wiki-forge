@@ -20,7 +20,10 @@ test.describe('Phase 101b — WCAG 2.2 AA axe sweep', () => {
   });
 
   test('Review Studio has no serious/critical axe violations', async ({ page }) => {
-    await page.locator('[data-action-key="global:review"]').first().dispatchEvent('click');
+    // Review Studio needs a selected note (`openReviewStudio` returns without one).
+    await page.locator('.tree-file').first().click({ force: true }).catch(() => {});
+    const reviewBtn = page.locator('[data-action-key="global:review"]').first();
+    await reviewBtn.dispatchEvent('click');
     await page.waitForSelector('.wf-rs-overlay', { timeout: 15_000 });
     await page.waitForSelector('.wf-rs-overlay .wf-rs-tab', { timeout: 15_000 });
     await page.waitForTimeout(200);
