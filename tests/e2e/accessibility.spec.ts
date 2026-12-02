@@ -15,6 +15,8 @@ test.describe('Phase 101b — WCAG 2.2 AA axe sweep', () => {
   test('Review Studio has no serious/critical axe violations', async ({ page }) => {
     await page.locator('[data-action-key="global:review"]').first().dispatchEvent('click');
     await page.waitForSelector('.wf-rs-overlay', { timeout: 15_000 });
+    await page.waitForSelector('.wf-rs-overlay .wf-rs-tab', { timeout: 15_000 });
+    await page.waitForTimeout(200);
     await expectNoSeriousAxeViolations(page, '.wf-rs-overlay');
   });
 

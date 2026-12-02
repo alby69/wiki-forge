@@ -105,7 +105,7 @@ di [`docs/README.md`](docs-readme.md).
 | 99b | Interoperabilità accademica completa | ✅ | Zotero, CSL PDF snapshot/smoke, DOCX, ricerca/grafo locali, test vault Obsidian. |
 | 100b | Pack di dominio mancanti | ✅ | Sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set; `wf pack`, `validate_packs.py`, wizard; `packs.yml`. |
 | 101b | Accessibilità e i18n verificati | ✅ | axe WCAG2.2AA, CI i18n IT/EN, budget UI, ripresa wizard UI. |
-| 102b | Benchmark e limiti noti | 🔄 | `gen_bench_vault`, `bench.mjs` 1k/10k/50k, `PERFORMANCE.md`, test regressione p95; residuo: virtualizzazione albero/grafo e backpressure SSE. |
+| 102b | Benchmark e limiti noti | ✅ | `npm run bench`, `bench.mjs` 1k/10k/50k, `PERFORMANCE.md`, regressione p95; 10k PASS; limiti noti tracciati (102). |
 | 103b | Release e distribuzione verificabili | 🔄 | Residuo Fase 103: `v4.2.0`, GHCR+cosign, compose prod, `README.en.md`. |
 | 105 | Audit di veridicità della ROADMAP e riconciliazione stati | ✅ | `ROADMAP_AUDIT.md`, `check_roadmap.py` e numeri generati dal manifest. |
 | 106 | Profili di tool MCP e superficie minima | ✅ | Profili condivisi, `core` ≤15 tool, filtro RBAC e lint nel manifest. |
@@ -511,7 +511,7 @@ accettazione verificati e `npm run verify` verde.
 - Su 10k note ricerca p95 e salvataggio+reindex incrementale entro soglie protette da test di regressione.
 - Il grafo non blocca il thread UI oltre il budget definito.
 
-## Phase 102b — Benchmark e limiti noti 🔄 In progress
+## Phase 102b — Benchmark e limiti noti ✅ Done
 
 **Goal:** Misurare davvero le prestazioni invece di generare solo un vault grande.
 
@@ -522,6 +522,12 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Su 10k note ricerca p95 e salvataggio+reindex entro soglie protette da regressione.
+
+**Done:**
+- `scripts/gen_bench_vault.py` vault deterministico (seed 42) 1k/10k/50k; `scripts/bench.mjs` (`computeP95`, `checkThresholds`, `DEFAULT_THRESHOLDS`, `--counts`, `--vault-root`, `--out`, `--sse-clients`, `--search-iterations`, scrive `.wiki-forge/health/bench/latest.json`, exit 1 su regressione) misura avvio/indicizzazione/ricerca p95/`WikiGraphDto`/SSE fan-out `/audit`/`/reindex`; `npm run bench` (ora `gen_bench_vault` + `bench.mjs`, default 1k/10k/50k, verificato 10k **PASS**).
+- `docs/riferimenti/PERFORMANCE.md`: metodo, tabella misure 1k/10k/50k, soglie p95, limiti noti; `tests/bench.test.ts` regressione (`computeP95`, `checkThresholds`, `DEFAULT_THRESHOLDS`); `npm run verify` verde.
+- Su 10k note (esecuzione reale `npm run bench`): **searchP95 90ms <200**, **reindex 17552ms <25000**, indexing 19398<25000, graphDto 11537<15000, audit 11213<15000, SSE 0.17<1, startup 521<1000; `pass=true`, `failures=[]`.
+- **Limiti noti restanti** (tracciati, non nascosti; vedi PERFORMANCE.md e Phase 102): paginazione/virtualizzazione albero+grafo, backpressure SSE, O(n²) backlink/audit, reindex `okf_reindex`, 50k advisory non in CI.
 ## Phase 103 — Release, distribuzione e comunità 🔄 In progress
 
 **Goal:** Rendere il progetto installabile, citabile e trovabile.

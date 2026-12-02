@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-12-02T12:10:50.414Z",
+  "counts": [
+    10000
+  ],
+  "sseClients": 10,
+  "results": [
+    {
+      "count": 10000,
+      "notes": 10000,
+      "graphNodes": 10000,
+      "graphLinks": 35031,
+      "startupMs": 520.844839,
+      "startupImportMs": 516.022275,
+      "startupConstructMs": 4.822563999999943,
+      "indexingMs": 19398.006534,
+      "searchIterations": 10,
+      "searchSamplesMs": [
+        85.15655200000037,
+        53.42643400000088,
+        50.658212000002095,
+        51.6488360000003,
+        90.3596609999986,
+        47.04151499999716,
+        48.11275100000057,
+        45.94613499999832,
+        41.36829299999954,
+        48.352977999998984
+      ],
+      "searchP95Ms": 90.3596609999986,
+      "graphDtoMs": 11537.265055,
+      "sseClients": 10,
+      "sseFanoutSamplesMs": [
+        0.17439099999683094,
+        0.020937000001140404,
+        0.0062360000010812655,
+        0.004917000002023997,
+        0.004587999999785097,
+        0.02419200000076671,
+        0.006811999999627005,
+        0.00459200000113924,
+        0.0048390000010840595,
+        0.004677000000810949
+      ],
+      "sseFanoutMs": 0.17439099999683094,
+      "auditMs": 11212.986950999995,
+      "reindexMs": 17552.144105
+    }
+  ],
+  "thresholds": {
+    "1000": {
+      "startupMs": 1000,
+      "indexingMs": 1000,
+      "searchP95Ms": 50,
+      "graphDtoMs": 200,
+      "sseFanoutMs": 1,
+      "auditMs": 200,
+      "reindexMs": 1000
+    },
+    "10000": {
+      "startupMs": 1000,
+      "indexingMs": 25000,
+      "searchP95Ms": 200,
+      "graphDtoMs": 15000,
+      "sseFanoutMs": 1,
+      "auditMs": 15000,
+      "reindexMs": 25000
+    },
+    "50000": {
+      "startupMs": 1000,
+      "indexingMs": 900000,
+      "searchP95Ms": 500,
+      "graphDtoMs": 750000,
+      "sseFanoutMs": 1,
+      "auditMs": 800000,
+      "reindexMs": 850000
+    }
+  },
+  "pass": true,
+  "failures": []
+}
