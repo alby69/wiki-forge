@@ -9,7 +9,12 @@ test.describe('Phase 101b — WCAG 2.2 AA axe sweep', () => {
   test('editor has no serious/critical axe violations', async ({ page }) => {
     const editorBtn = page.locator('#view-mode-editor').first();
     await expect(editorBtn).toBeVisible({ timeout: 15_000 });
-    await editorBtn.dispatchEvent('click');
+    await editorBtn.click();
+    // split also shows the editor; retry both until #editor-root becomes visible
+    const splitBtn = page.locator('#view-mode-split').first();
+    if (!(await page.locator('#editor-root').isVisible().catch(() => false))) {
+      await splitBtn.dispatchEvent('click').catch(() => {});
+    }
     await page.waitForSelector('#editor-root', { state: 'visible', timeout: 15_000 });
     await expectNoSeriousAxeViolations(page);
   });
