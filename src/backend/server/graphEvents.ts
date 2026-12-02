@@ -23,6 +23,8 @@ export interface GraphChangedFrame {
 }
 
 export class GraphEventHub {
+  /** Max bytes buffered per client before dropping frames (backpressure). */
+  public static readonly MAX_CLIENT_BUFFER_BYTES = 1_000_000;
   private readonly clients = new Map<http.ServerResponse, string>();
   private heartbeat?: NodeJS.Timeout;
 
@@ -56,7 +58,14 @@ export class GraphEventHub {
     let delivered = 0;
     for (const [client, projectId] of this.clients) {
       if (frame.projectId !== undefined && frame.projectId !== projectId) continue;
+      // Phase 102 — backpressure SSE: never queue unboundedly on a slow client.
+      // If the kernel send buffer is already saturated, drop this frame for that
+      // client (it will re-sync on reconnect / next change) instead of growing
+      // memory; slow clients never block other subscribers.
       try {
+        const buffered = (client as http.ServerResponse & { writableLength?: number }).writableLength ?? 0;
+        if (buffered >= GraphEventHub.MAX_CLIENT_BUFFER_BYTES) continue;
+        // `write` returning false means backpressure; we still don't queue.
         client.write(payload);
         delivered += 1;
       } catch {

@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write          # cosign keyless OIDC (Phase 103b)
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          python3 -m pip install --break-system-packages -r requirements.txt
+          sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Full verification gate
+        run: npm run verify
+
+      # semantic versioning automatico + changelog + tag + GitHub Release.
+      # On release, docker-publish.yml (on: release) builds + cosign-signs GHCR images.
+      - name: Semantic Release
+        id: semantic
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx -p semantic-release -p @semantic-release/changelog -p @semantic-release/git -p @semantic-release/github -p @semantic-release/npm semantic-release
+
+      - name: Show cosign verification
+        if: steps.semantic.outputs.new_release_published == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          echo "Published signed images; verify with:"
+          echo "cosign verify ghcr.io/${GITHUB_REPOSITORY_OWNER}/wiki-forge-ui:${{ steps.semantic.outputs.new_release_version || 'v4.2.0' }} --certificate-identity-regexp=.* --certificate-oidc-issuer=https://token.actions.githubusercontent.com"

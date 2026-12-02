@@ -10,10 +10,19 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write          # cosign keyless OIDC
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { image: wiki-forge,      dockerfile: Dockerfile }
+          - { image: wiki-forge-ui,   dockerfile: Dockerfile.ui }
+          - { image: wiki-forge-api,  dockerfile: Dockerfile.api }
+          - { image: wiki-forge-kg-api, dockerfile: Dockerfile.kg-api }
+          - { image: wiki-forge-worker, dockerfile: Dockerfile.worker }
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -31,44 +40,40 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Image 1: Wiki Toolchain (Python + Pandoc)
-      - name: Extract metadata for wiki image
-        id: meta-wiki
+      - name: Extract metadata
+        id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository_owner }}/wiki-forge
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=v4.2.0,enable=${{ github.ref_name == 'v4.2.0' }}
 
-      - name: Build and push wiki image
+      - name: Build and push
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: Dockerfile
+          file: ${{ matrix.dockerfile }}
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ steps.meta-wiki.outputs.tags }}
-          labels: ${{ steps.meta-wiki.outputs.labels }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
 
-      # Image 2: Wiki UI/API Image (Node.js)
-      - name: Extract metadata for ui image
-        id: meta-ui
-        uses: docker/metadata-action@v6
-        with:
-          images: ghcr.io/${{ github.repository_owner }}/wiki-forge-ui
-          tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+      - name: Install cosign
+        if: matrix.image != 'wiki-forge'
+        uses: sigstore/cosign-installer@v3
 
-      - name: Build and push ui image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: Dockerfile.ui
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta-ui.outputs.tags }}
-          labels: ${{ steps.meta-ui.outputs.labels }}
+      - name: Sign image with cosign (keyless OIDC)
+        if: matrix.image != 'wiki-forge'
+        run: |
+          for tag in $(echo "${{ steps.meta.outputs.tags }}" | tr ',' ' '); do
+            cosign sign --yes "$tag"
+          done
+
+      - name: Verify signature
+        if: matrix.image != 'wiki-forge'
+        run: |
+          tag=$(echo "${{ steps.meta.outputs.tags }}" | tr ',' '\n' | head -n1)
+          cosign verify "$tag" --certificate-identity-regexp=.* --certificate-oidc-issuer=https://token.actions.githubusercontent.com

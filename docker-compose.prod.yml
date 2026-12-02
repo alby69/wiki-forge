@@ -1,0 +1,73 @@
+# docker-compose.prod.yml — production-style composition (Phase 103/103b).
+# Uses published GHCR images where available; build locally with `docker compose -f docker-compose.prod.yml build`.
+name: wiki-forge-prod
+
+services:
+  ui:
+    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-ui:${WF_VERSION:-v4.2.0}
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3101"
+      WIKIFORGE_STATE_DIR: /app/.wiki-forge/state
+      WIKIFORGE_PROJECT_ROOT: /app/projects
+    ports:
+      - "${WF_PORT:-3101}:3101"
+    volumes:
+      - ./projects:/app/projects
+      - wf-state:/app/.wiki-forge/state
+      - ./config:/app/config
+    depends_on:
+      kg-api:
+        condition: service_started
+
+  api:
+    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-api:${WF_VERSION:-v4.2.0}
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      WIKIFORGE_STATE_DIR: /app/.wiki-forge/state
+    ports:
+      - "${WF_API_PORT:-3101}:3101"
+    volumes:
+      - ./projects:/app/projects
+      - wf-state:/app/.wiki-forge/state
+      - ./config:/app/config
+    profiles: ["api"]
+
+  kg-api:
+    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-kg-api:${WF_VERSION:-v4.2.0}
+    build:
+      context: .
+      dockerfile: Dockerfile.kg-api
+    restart: unless-stopped
+    environment:
+      WIKIFORGE_STATE_DIR: /wiki/.wiki-forge/state
+    volumes:
+      - ./projects:/wiki/projects
+      - wf-state:/wiki/.wiki-forge/state
+      - ./config:/wiki/config
+
+  # `worker` shares the kg-api image; run scheduled scheduler separately when needed.
+  worker:
+    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-worker:${WF_VERSION:-v4.2.0}
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    restart: unless-stopped
+    profiles: ["worker"]
+    environment:
+      WIKIFORGE_STATE_DIR: /wiki/.wiki-forge/state
+    volumes:
+      - ./projects:/wiki/projects
+      - wf-state:/wiki/.wiki-forge/state
+      - ./config:/wiki/config
+
+volumes:
+  wf-state:

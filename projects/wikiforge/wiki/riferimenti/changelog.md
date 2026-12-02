@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Release e distribuzione verificabili (Phase 103b, locale) — 2026-12-02
+
+- `.github/workflows/release.yml`: gate `npm run verify`, semantic-release automatico (`.releaserc.json`: changelog `docs/riferimenti/CHANGELOG.md`, tag `v${version}`, npm no-publish, GitHub Release), `id-token: write`.
+- `.github/workflows/docker-publish.yml`: GHCR `wiki-forge`, `wiki-forge-ui`, `wiki-forge-api`, `wiki-forge-kg-api`, `wiki-forge-worker`; multi-arch; tag `v4.2.0`; **cosign keyless** sign + verify.
+- Nuovi `Dockerfile.api`, `Dockerfile.kg-api`, `Dockerfile.worker`; `docker-compose.prod.yml` `ui`/`api`/`kg-api`/`worker`.
+- **Non pubblicato in questo ambiente**: nessun push GHCR / `cosign verify` eseguito / GitHub Release `v4.2.0` creata. `docker compose config` valido; `npm run verify` verde.
+
 ### Accessibilità, UX e wizard persistente (Phase 101) — 2026-12-02
 
 - Wizard **persistente lato server**: `OnboardingWizard` salva stato in `config.toml` `[wizard]` + `localStorage`; ripresa dopo reload; localStorage non clobberato; (oltre alla persistenza server già prevista).
