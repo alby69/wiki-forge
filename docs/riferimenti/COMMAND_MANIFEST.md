@@ -5,12 +5,12 @@
 > `src/frontend/components/chat/commandCatalog.ts`, `src/backend/server/agentServer.ts`
 > e `src/shared/mcp/definitions.ts`.
 
-- Route HTTP: **116**
-- Handler bus: **177**
+- Route HTTP: **123**
+- Handler bus: **179**
 - Comandi slash catalogati: **52**
 - Comandi slash con case dedicato: **53**
-- Tool MCP: **124**
-- Profili MCP: `core` (15) · `research` (16) · `study` (15) · `review` (17) · `automation` (26) · `admin` (50)
+- Tool MCP: **131**
+- Profili MCP: `core` (15) · `research` (16) · `study` (15) · `review` (19) · `automation` (26) · `admin` (55)
 - Gap noti: **0**
 
 ## Route HTTP
@@ -51,6 +51,13 @@
 | `reviews.list` | GET | `/api/reviews` | sì |
 | `reviews.add` | POST | `/api/reviews/add` | sì |
 | `reviews.action` | POST | `/api/reviews/action` | sì |
+| `reviews.notifications` | GET | `/api/reviews/notifications` | sì |
+| `reviews.notifications.ack` | POST | `/api/reviews/notifications/ack` | sì |
+| `collab.presence.list` | GET | `/api/collab/presence` | sì |
+| `collab.presence.touch` | POST | `/api/collab/presence` | sì |
+| `collab.activity.list` | GET | `/api/collab/activity` | sì |
+| `collab.lock.acquire` | POST | `/api/collab/locks` | sì |
+| `collab.lock.release` | POST | `/api/collab/locks/release` | sì |
 | `ingest.queue.list` | GET | `/api/ingest/queue` | sì |
 | `ingest.queue.add` | POST | `/api/ingest/queue/add` | sì |
 | `ingest.queue.process` | POST | `/api/ingest/queue/process` | sì |
@@ -229,6 +236,13 @@
 | `wf_reviews_list` | `reviews.list` | review | no | no |
 | `wf_reviews_add` | `reviews.add` | review | sì | no |
 | `wf_reviews_action` | `reviews.action` | review | sì | no |
+| `wf_reviews_notifications` | `reviews.notifications` | review | no | no |
+| `wf_reviews_notifications_ack` | `reviews.notifications.ack` | review | sì | no |
+| `wf_collab_presence_list` | `collab.presence.list` | admin | no | no |
+| `wf_collab_presence_touch` | `collab.presence.touch` | admin | sì | no |
+| `wf_collab_activity_list` | `collab.activity.list` | admin | no | no |
+| `wf_collab_lock_acquire` | `collab.lock.acquire` | admin | sì | no |
+| `wf_collab_lock_release` | `collab.lock.release` | admin | sì | no |
 | `wf_ingest_queue_list` | `ingest.queue.list` | automation | no | no |
 | `wf_ingest_queue_add` | `ingest.queue.add` | automation | sì | no |
 | `wf_ingest_queue_process` | `ingest.queue.process` | automation | sì | no |

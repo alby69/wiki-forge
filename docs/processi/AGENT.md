@@ -134,8 +134,8 @@ The command surface is modularized into ten Skills under `skills/`. Load the req
 The CLI (`bin/wf.ts`), the MCP adapter (`bin/mcp.ts`, `npm run mcp`) and
 OpenAPI all consume the generated command manifest
 (`src/shared/api/generated/commandManifest.generated.ts`,
-[`docs/riferimenti/COMMAND_MANIFEST.md`](../riferimenti/COMMAND_MANIFEST.md)): 116 HTTP routes, 177 bus
-handlers, 52 catalogued slash commands / 53 with a dedicated case, 124 MCP tools
+[`docs/riferimenti/COMMAND_MANIFEST.md`](../riferimenti/COMMAND_MANIFEST.md)): 123 HTTP routes, 179 bus
+handlers, 52 catalogued slash commands / 53 with a dedicated case, 131 MCP tools
 and 0 non-blocking gaps. `npm run manifest:check` enforces zero
 `route-without-bus` gaps. `wf mcp` spawns the standalone Node adapter;
 `src/backend/server/mcp_server.py` is only a compatibility shim. No adapter

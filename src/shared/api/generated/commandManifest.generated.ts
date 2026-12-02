@@ -459,6 +459,92 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "hasBusHandler": true
     },
     {
+      "id": "reviews.notifications",
+      "method": "GET",
+      "path": "/api/reviews/notifications",
+      "command": "reviews.notifications",
+      "tags": [
+        "Review Queue",
+        "Collaboration"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
+      "id": "reviews.notifications.ack",
+      "method": "POST",
+      "path": "/api/reviews/notifications/ack",
+      "command": "reviews.notifications.ack",
+      "tags": [
+        "Review Queue",
+        "Collaboration"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
+      "id": "collab.presence.list",
+      "method": "GET",
+      "path": "/api/collab/presence",
+      "command": "collab.presence.list",
+      "tags": [
+        "Collaboration"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
+      "id": "collab.presence.touch",
+      "method": "POST",
+      "path": "/api/collab/presence",
+      "command": "collab.presence.touch",
+      "tags": [
+        "Collaboration"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
+      "id": "collab.activity.list",
+      "method": "GET",
+      "path": "/api/collab/activity",
+      "command": "collab.activity.list",
+      "tags": [
+        "Collaboration"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
+      "id": "collab.lock.acquire",
+      "method": "POST",
+      "path": "/api/collab/locks",
+      "command": "collab.lock.acquire",
+      "tags": [
+        "Collaboration"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
+      "id": "collab.lock.release",
+      "method": "POST",
+      "path": "/api/collab/locks/release",
+      "command": "collab.lock.release",
+      "tags": [
+        "Collaboration"
+      ],
+      "projectScoped": true,
+      "stream": null,
+      "hasBusHandler": true
+    },
+    {
       "id": "ingest.queue.list",
       "method": "GET",
       "path": "/api/ingest/queue",
@@ -1581,6 +1667,8 @@ export const COMMAND_MANIFEST: CommandManifest = {
     "reviews.action",
     "reviews.add",
     "reviews.list",
+    "reviews.notifications",
+    "reviews.notifications.ack",
     "schedule.approvalDecision",
     "schedule.approvals",
     "schedule.cancel",
@@ -3460,6 +3548,299 @@ export const COMMAND_MANIFEST: CommandManifest = {
       "legacy": false,
       "profiles": [
         "review"
+      ]
+    },
+    {
+      "name": "wf_reviews_notifications",
+      "operationId": "reviews.notifications",
+      "description": "List persisted review notifications with read state · GET /api/reviews/notifications",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "description": "1–500, default 50"
+              }
+            },
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": false,
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
+    },
+    {
+      "name": "wf_reviews_notifications_ack",
+      "operationId": "reviews.notifications.ack",
+      "description": "Get mark review notifications as read · POST /api/reviews/notifications/ack",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "ids"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": true,
+      "legacy": false,
+      "profiles": [
+        "review"
+      ]
+    },
+    {
+      "name": "wf_collab_presence_list",
+      "operationId": "collab.presence.list",
+      "description": "List collaborators currently online for the project · GET /api/collab/presence",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": false,
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
+    },
+    {
+      "name": "wf_collab_presence_touch",
+      "operationId": "collab.presence.touch",
+      "description": "Get heartbeat the current collaborator with an optional open note · POST /api/collab/presence",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "clientId": {
+                "type": "string"
+              },
+              "notePath": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "clientId"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": true,
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
+    },
+    {
+      "name": "wf_collab_activity_list",
+      "operationId": "collab.activity.list",
+      "description": "List recent bus activity for the project · GET /api/collab/activity",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "description": "1–500, default 50"
+              }
+            },
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": false,
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
+    },
+    {
+      "name": "wf_collab_lock_acquire",
+      "operationId": "collab.lock.acquire",
+      "description": "Get acquire a cooperative lock on a note or resource · POST /api/collab/locks",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "resource"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": true,
+      "legacy": false,
+      "profiles": [
+        "admin"
+      ]
+    },
+    {
+      "name": "wf_collab_lock_release",
+      "operationId": "collab.lock.release",
+      "description": "Get release a cooperative lock with its token · POST /api/collab/locks/release",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "query": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "headers": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string"
+              },
+              "token": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "resource",
+              "token"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "mutating": true,
+      "legacy": false,
+      "profiles": [
+        "admin"
       ]
     },
     {

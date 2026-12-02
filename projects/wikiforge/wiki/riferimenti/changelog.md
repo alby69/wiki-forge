@@ -23,6 +23,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Accessibilità, UX e wizard persistente (Phase 101) — 2026-12-02
+
+- Wizard **persistente lato server**: `OnboardingWizard` salva stato in `config.toml` `[wizard]` + `localStorage`; ripresa dopo reload; localStorage non clobberato; (oltre alla persistenza server già prevista).
+- Focus trap `src/frontend/core/focusTrap.ts` + `aria-modal`; applicato a wizard e tre Studio.
+- Alternativa testuale al grafo `.wf-graph-text-alt`; `#graph-root role=img`.
+- Audit `axe` WCAG 2.2 AA + i18n + budget UI (vedi 101b); ROADMAP Phase 101 ✅.
+
+### Accessibilità e i18n verificati (Phase 101b) — 2026-12-02
+
+- E2E `tests/e2e/accessibility.spec.ts`: audit `axe` WCAG 2.2 AA (`@axe-core/playwright`) su editor, Review/Study/Research Studio, grafo e impostazioni; zero violazioni serious/critical.
+- Remediation accessibilità verificata dallo scan `axe`: contrasti WCAG AA (pulsanti primari, `.tree-file-active`, `.hint`/`.wf-st-hint`, `.wf-rq-hint`, `.wf-rs-tab .hint`, research `.wf-rs-btn.primary`, `#config-save-btn`) e associazione label `for=` sui campi `cfg-proj-*`.
+- Gate CI i18n `tests/i18nCompleteness.test.ts`: parità chiavi IT/EN, nessuna stringa vuota, chiavi valide; `IT`/`EN` esportati in `strings.ts`.
+- Budget prestazioni UI `tests/e2e/performance.spec.ts` su vault di prova (editor <10s, grafo <6s).
+- Ripresa wizard in UI `tests/e2e/wizardResume.spec.ts`: reload a metà passo riprende lo step (`OnboardingWizard` `localStorage`).
+- ROADMAP Phase 101b ✅.
+
+### Interoperabilità accademica (Phase 99 + 99b) — 2026-12-02
+
+- Nuovo `scripts/bibliography.py`: parser BibTeX senza dipendenze, normalizzazione CSL-JSON, import vault **Zotero** (`items[].data`, `creators`, `itemType`, citation-key/key), cite key stabili e risoluzione `[@key]` (gruppi/prefissi/suffissi, codice fenced intatto); emissione CSL-JSON per citeproc.
+- `scripts/import_bibliography.py`: formati `bibtex|csl-json|zotero|auto`, nota `wiki/bibliography.md`, sidecar CSL-JSON.
+- `scripts/generate_thesis.py`: `--bibliography`, `--citations resolve|keep`, sezione `## Bibliografia`, sidecar `*_bibliography.json`, `--csl`, avvisi citazioni non risolte; `build_thesis` retrocompatibile.
+- `scripts/export_thesis_pdf.py`: Pandoc citeproc opzionale `--bibliography/--csl/--template/--citeproc`, default `templates/print/csl/apa.csl`; `templates/print/thesis.latex` completato con `CSLReferences`.
+- Nuovo `templates/print/csl/apa.csl` (stile autore-data senza dipendenze).
+- Nuovo `scripts/export_docx.py`: Pandoc DOCX con `--reference-doc/--csl/--bibliography/--citeproc`, validazione Office ZIP; script registrato `export_docx`.
+- `scripts/export_static_site.py`: `search-index.json`, `graph.json`, `index.html`+`assets/`, ricerca/grafo locali, pagine HTML per nota, copia Markdown byte-identica, sola `status: stable`, esclusione `raw/`, wikilink Obsidian; `export_static_site` registrato.
+- Registry SSOT rigenerato: 32 script; `scripts/import_bibliography.py`, `scripts/export_docx.py`, `scripts/export_static_site.py` in `script_schema.py`.
+- Test: `tests/python/test_bibliography.py`, `test_import_bibliography.py`, `test_generate_thesis_bibliography.py`, `test_export_docx.py`, `test_export_thesis_pdf.py`, `test_export_static_site.py`, `test_obsidian_vault.py`.
+- Docs: `docs/guida/THESIS_GUIDE.md`, `docs/help/esportare.md`, `docs/riferimenti/ROADMAP_AUDIT.md`, ROADMAP Fase 99/99b ✅.
+
+### UI di revisione collaborativa (Phase 98b) — 2026-12-02
+
+- Nuovo `src/shared/domain/conflictBlocks.ts`: parsing dei marker di conflitto, risoluzione per blocco (`ours`, `theirs`, `both` o testo libero), conteggio dei blocchi irrisolti e preservazione dei marker malformati.
+- `ChangesetReviewModal` mostra un controllo per ogni blocco e rigenera il testo risolto prima di inviare `resolutions` a `changesets.apply`; nessun marker non risolto raggiunge il filesystem.
+- Nuovo `src/frontend/components/collab/CollaborationPanel.ts` con tab Presenze, Notifiche, Attività e Coda revisioni; azione `global:collab`, heartbeat presenza, assegnazione revisioni e ack delle notifiche.
+- Nuove route tipizzate `collab.presence.list/touch`, `collab.activity.list`, `collab.lock.acquire/release`, `reviews.notifications` e `reviews.notifications.ack`; notifiche persistite in `.wiki-forge/review-notifications.jsonl` con read state in `.wiki-forge/review-notifications.acks.json`.
+- Test nuovi: `tests/conflictBlocks.test.ts`, `tests/collaborationApi.test.ts` e `tests/e2e/collaborationConflict.spec.ts` (due utenti, conflitto a tre vie e verifica finale senza perdita di dati).
+- Manifest e documentazione rigenerati: **123 route HTTP, 179 handler bus, 131 tool MCP, 0 gap**.
+
 ### Tracing end-to-end, pannello Uso IA e log sicuri (Phase 112) — 2026-11-30
 
 - Il client condiviso genera un header `traceparent` W3C (`00-<32 hex>-<16 hex>-01`) per ogni richiesta, salvo override esplicito.

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
 scripts/generate_thesis.py
-Aggregates thesis chapter drafts and mature synthesis wiki notes into a single cohesive draft.
+Aggregates thesis chapter drafts and mature synthesis wiki notes into a single
+cohesive draft, optionally resolving ``[@cite_key]`` citations.
 
 Outputs:
   output/thesis_compiled.md
+  output/thesis_compiled_bibliography.json (when --bibliography is used)
 
 A note is treated as a thesis chapter when:
   - its frontmatter `tipo`/`type` is `capitolo_tesi` or `capitolo`, or
@@ -20,7 +22,25 @@ import os
 import re
 import argparse
 from pathlib import Path
-from okf_common import resolve_dir, resolve_path
+
+try:
+    from bibliography import (
+        BibEntry,
+        load_bibliography,
+        render_bibliography_section,
+        resolve_citations,
+        write_csl_json,
+    )
+    from okf_common import check_json_schema, resolve_dir, resolve_path
+except ImportError:  # imported as scripts.generate_thesis
+    from scripts.bibliography import (
+        BibEntry,
+        load_bibliography,
+        render_bibliography_section,
+        resolve_citations,
+        write_csl_json,
+    )
+    from scripts.okf_common import check_json_schema, resolve_dir, resolve_path
 
 try:
     import yaml
@@ -86,12 +106,32 @@ def _chapter_heading(number: int, title: str) -> str:
         return f"Capitolo {number}: {title}"
     return str(title)
 
-def build_thesis(wiki_dir: Path, output_file: Path, min_maturity: int = 0, title: str = "Tesi di Laurea"):
+def _resolve_body(body: str, entries: list[BibEntry], mode: str, unresolved: set[str]) -> str:
+    if not entries or mode != "resolve":
+        return body
+    resolved, missing = resolve_citations(body, entries)
+    unresolved.update(missing)
+    return resolved
+
+def build_thesis(
+    wiki_dir: Path,
+    output_file: Path,
+    min_maturity: int = 0,
+    title: str = "Tesi di Laurea",
+    bibliography_path: Path | None = None,
+    citation_mode: str = "resolve",
+    include_bibliography: bool = True,
+    bibliography_json_path: Path | None = None,
+):
     wiki_notes = sorted(wiki_dir.glob("**/*.md"))
     wiki_is_chapters = wiki_dir.name.lower() == "capitoli"
 
     chapters = []
     syntheses = []
+    unresolved_citations: set[str] = set()
+    bib_entries: list[BibEntry] = []
+    if bibliography_path is not None:
+        bib_entries = load_bibliography(bibliography_path)
 
     for f in wiki_notes:
         if f.name.lower() in SKIP_NAMES:
@@ -111,7 +151,7 @@ def build_thesis(wiki_dir: Path, output_file: Path, min_maturity: int = 0, title
                 "rel_path": rel_path,
                 "number": number,
                 "title": fm.get("titolo", fm.get("title", f.stem)),
-                "body": body,
+                "body": _resolve_body(body, bib_entries, citation_mode, unresolved_citations),
                 "fm": fm
             })
         elif doc_type in SYNTHESIS_TYPES or "sintesi" in str(rel_path):
@@ -121,7 +161,7 @@ def build_thesis(wiki_dir: Path, output_file: Path, min_maturity: int = 0, title
                     "rel_path": rel_path,
                     "maturita": maturita,
                     "title": fm.get("titolo", fm.get("title", f.stem)),
-                    "body": body,
+                    "body": _resolve_body(body, bib_entries, citation_mode, unresolved_citations),
                     "fm": fm
                 })
 
@@ -147,30 +187,115 @@ def build_thesis(wiki_dir: Path, output_file: Path, min_maturity: int = 0, title
             compiled_text.append(f"*(Tipo: {syn['fm'].get('tipo', 'sintesi')} | Maturità: {syn['maturita']}/100)*\n\n")
             compiled_text.append(syn["body"].strip() + "\n\n---\n\n")
 
+    if bib_entries and include_bibliography:
+        compiled_text.append(render_bibliography_section(bib_entries))
+        compiled_text.append("\n")
+
     output_file.parent.mkdir(parents=True, exist_ok=True)
     output_file.write_text("".join(compiled_text), encoding="utf-8")
 
-    print(f"Generated thesis markdown: {output_file} ({len(chapters)} capitoli, {len(syntheses)} sintesi incluse)")
+    bibliography_json = ""
+    if bib_entries and bibliography_json_path is not None:
+        write_csl_json(bib_entries, bibliography_json_path)
+        bibliography_json = str(bibliography_json_path)
+
+    summary = {
+        "output": str(output_file),
+        "chapters": len(chapters),
+        "syntheses": len(syntheses),
+        "bibliography_entries": len(bib_entries),
+        "bibliography_json": bibliography_json,
+        "citation_mode": citation_mode,
+        "unresolved_citations": sorted(unresolved_citations),
+        "min_maturity": min_maturity,
+        "title": title,
+    }
+    print(
+        f"Generated thesis markdown: {output_file} "
+        f"({len(chapters)} capitoli, {len(syntheses)} sintesi incluse"
+        + (f", {len(bib_entries)} riferimenti bibliografici" if bib_entries else "")
+        + ")"
+    )
+    return summary
 
 def main():
+    check_json_schema("generate_thesis")
     parser = argparse.ArgumentParser(description="Generate compiled thesis markdown from wiki vault.")
     parser.add_argument("--wiki-dir", default="wiki", help="Path to wiki directory (default: wiki)")
     parser.add_argument("--output", default="output/thesis_compiled.md", help="Output Markdown path")
     parser.add_argument("--min-maturity", type=int, default=0, help="Minimum maturity score for synthesis notes (0-100)")
     parser.add_argument("--title", default="Tesi di Laurea - Architettura Cognitiva Evolutiva", help="Thesis Title")
+    parser.add_argument(
+        "--bibliography",
+        default="",
+        help="BibTeX, CSL-JSON or Zotero JSON file used to resolve [@cite_key] references",
+    )
+    parser.add_argument(
+        "--bibliography-json",
+        default="",
+        help="Normalised CSL-JSON path for Pandoc (default: <output>_bibliography.json)",
+    )
+    parser.add_argument(
+        "--citations",
+        choices=["resolve", "keep"],
+        default="resolve",
+        help="Resolve [@key] to author-year (default) or keep Pandoc citations for --citeproc",
+    )
+    parser.add_argument(
+        "--no-bibliography",
+        action="store_true",
+        help="Do not append the rendered bibliography section",
+    )
+    parser.add_argument(
+        "--bibliography-section",
+        action="store_true",
+        help="Append the bibliography section even when --citations keep is used",
+    )
+    parser.add_argument(
+        "--csl",
+        default="",
+        help="CSL style file recorded for the PDF/DOCX export step",
+    )
     parser.add_argument("--json", action="store_true", help="Output result as JSON object on stdout.")
 
     args = parser.parse_args()
     out_path = resolve_path(args.output, "output/thesis_compiled.md")
-    build_thesis(resolve_dir(args.wiki_dir), out_path, args.min_maturity, args.title)
+    bibliography_path = resolve_path(args.bibliography) if args.bibliography else None
+    if bibliography_path is not None and not bibliography_path.exists():
+        parser.error(f"bibliography file '{args.bibliography}' does not exist")
+
+    bibliography_json_path = None
+    if bibliography_path is not None:
+        if args.bibliography_json:
+            bibliography_json_path = resolve_path(args.bibliography_json)
+        else:
+            bibliography_json_path = out_path.with_name(f"{out_path.stem}_bibliography.json")
+
+    include_bibliography = bool(bibliography_path) and not args.no_bibliography
+    if args.citations == "keep" and not args.bibliography_section:
+        include_bibliography = False
+
+    csl_path = resolve_path(args.csl) if args.csl else None
+    summary = build_thesis(
+        resolve_dir(args.wiki_dir),
+        out_path,
+        args.min_maturity,
+        args.title,
+        bibliography_path=bibliography_path,
+        citation_mode=args.citations,
+        include_bibliography=include_bibliography,
+        bibliography_json_path=bibliography_json_path,
+    )
+    if csl_path is not None:
+        summary["csl"] = str(csl_path)
     if args.json:
         import json
-        print(json.dumps({
-            "status": "success",
-            "output_path": str(out_path),
-            "min_maturity": args.min_maturity,
-            "title": args.title
-        }))
+        print(json.dumps({"status": "success", **summary}, ensure_ascii=False))
+    if summary["unresolved_citations"]:
+        print(
+            "Warning: unresolved citations: " + ", ".join(summary["unresolved_citations"]),
+            file=sys.stderr,
+        )
 
 if __name__ == "__main__":
     main()

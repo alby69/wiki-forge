@@ -36,6 +36,7 @@ import { ConfigManager } from '@frontend/components/ConfigManager';
 import { ToolsModal } from '@frontend/components/tools/ToolsModal';
 import { KEWorkbenchModal } from '@frontend/components/ke/KEWorkbenchModal';
 import { ChangesetReviewModal } from '@frontend/components/ke/ChangesetReviewModal';
+import { CollaborationPanel } from '@frontend/components/collab/CollaborationPanel';
 import { OnboardingWizard } from '@frontend/components/simple-mode/OnboardingWizard';
 import { SimpleModeDashboard } from '@frontend/components/simple-mode/SimpleModeDashboard';
 import { VersionTimeline } from '@frontend/components/advanced-mode/VersionTimeline';
@@ -88,6 +89,7 @@ export class WikiForgeApp {
   private toolsModal!: ToolsModal;
   private keWorkbenchModal!: KEWorkbenchModal;
   private changesetReviewModal!: ChangesetReviewModal;
+  private collaborationPanel!: CollaborationPanel;
   private onboardingWizard!: OnboardingWizard;
   private simpleDashboard!: SimpleModeDashboard;
   private versionTimeline!: VersionTimeline;
@@ -303,6 +305,11 @@ Backlink to [[01-index]].
         void this.loadVault();
       },
       () => this.storage.getActiveProjectId()
+    );
+
+    this.collaborationPanel = new CollaborationPanel(
+      this.storage,
+      () => this.selectedNote?.path,
     );
 
     this.onboardingWizard = new OnboardingWizard({
@@ -605,6 +612,7 @@ Backlink to [[01-index]].
     bindActionHandler('global:wizard', () => this.onboardingWizard.open());
     bindActionHandler('global:keWorkbench', () => void this.keWorkbenchModal.open());
     bindActionHandler('global:changesets', () => void this.changesetReviewModal.open());
+    bindActionHandler('global:collab', () => this.collaborationPanel.open());
     bindActionHandler('global:template', () => this.templateManager.open());
     bindActionHandler('global:help', () => void this.helpPanel.open());
     bindActionHandler('global:customize', () => this.customizeUiModal.open());

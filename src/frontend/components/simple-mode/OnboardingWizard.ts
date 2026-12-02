@@ -3,6 +3,15 @@ import { appStore } from '@frontend/store/appStore';
 import { setHelpContext, clearHelpContext } from '@frontend/core/helpContext';
 import { DropZoneIngest } from './DropZoneIngest';
 import { canUseOperation } from '@frontend/core/auth';
+import { trapFocus } from '@frontend/core/focusTrap';
+
+export interface WizardPersistedState {
+  currentStep: 1 | 2 | 3;
+  selectedScenario: string;
+  selectedModel: string;
+  selectedPack: string;
+  updatedAt?: string;
+}
 
 export interface OnboardingWizardOptions {
   storage: ApiStorage;
@@ -28,7 +37,14 @@ export class OnboardingWizard {
     this.container.className = 'wf-modal-overlay';
     this.container.id = 'onboarding-wizard-modal';
     this.container.style.display = 'none';
+    this.container.setAttribute('role', 'dialog');
+    this.container.setAttribute('aria-modal', 'true');
+    this.container.setAttribute('aria-label', 'Onboarding wizard');
     document.body.appendChild(this.container);
+    this.container.addEventListener('keydown', (event) => {
+      if (this.container.style.display === 'none') return;
+      trapFocus(this.container, event as KeyboardEvent);
+    });
   }
 
   private storageKey(step: boolean = false): string {
@@ -44,12 +60,59 @@ export class OnboardingWizard {
     } catch (_e) {
       // ignore storage errors
     }
+    // Phase 101: persist wizard state server-side too (per project).
+    void this.syncWizardStateToServer();
   }
 
-  private restoreState(): void {
+  private snapshot(): WizardPersistedState {
+    return {
+      currentStep: this.currentStep,
+      selectedScenario: this.selectedScenario,
+      selectedModel: this.selectedModel,
+      selectedPack: this.selectedPack,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  private async syncWizardStateToServer(): Promise<void> {
+    try {
+      if (typeof (this.storage as any)?.getProjectConfig !== 'function') return;
+      const cfg = (await this.storage.getProjectConfig()) || {};
+      const config = cfg as Record<string, unknown>;
+      const existingWizard = (config.wizard as Record<string, unknown>) || {};
+      const merged: Record<string, unknown> = {
+        ...config,
+        wizard: { ...existingWizard, ...this.snapshot() },
+      };
+      await this.storage.updateProjectConfig(merged);
+    } catch (_e) {
+      // server persistence is best-effort; localStorage remains authoritative fallback
+    }
+  }
+
+  private applyWizardSnapshot(wizard: unknown): void {
+    if (!wizard || typeof wizard !== 'object') return;
+    const w = wizard as Partial<WizardPersistedState>;
+    const step = Number(w.currentStep);
+    if (step === 1 || step === 2 || step === 3) this.currentStep = step as 1 | 2 | 3;
+    if (w.selectedScenario) this.selectedScenario = String(w.selectedScenario);
+    if (w.selectedModel) this.selectedModel = String(w.selectedModel);
+    if (w.selectedPack !== undefined && w.selectedPack !== null) this.selectedPack = String(w.selectedPack);
+  }
+
+  private applyWizardSnapshotExtras(wizard: unknown): void {
+    if (!wizard || typeof wizard !== 'object') return;
+    const w = wizard as Partial<WizardPersistedState>;
+    if (w.selectedScenario) this.selectedScenario = String(w.selectedScenario);
+    if (w.selectedModel) this.selectedModel = String(w.selectedModel);
+    if (w.selectedPack !== undefined && w.selectedPack !== null) this.selectedPack = String(w.selectedPack);
+  }
+
+  private async restoreState(): Promise<void> {
+    let hasLocalStep = false;
     try {
       const step = Number(localStorage.getItem('wf.wizard.currentStep'));
-      if (step === 1 || step === 2 || step === 3) this.currentStep = step as 1 | 2 | 3;
+      if (step === 1 || step === 2 || step === 3) { this.currentStep = step as 1 | 2 | 3; hasLocalStep = true; }
       const scenario = localStorage.getItem('wf.wizard.selectedScenario');
       if (scenario) this.selectedScenario = scenario;
       const model = localStorage.getItem('wf.wizard.selectedModel');
@@ -59,10 +122,20 @@ export class OnboardingWizard {
     } catch (_e) {
       // ignore storage errors
     }
+    // Phase 101: server-side state is a fallback when no local snapshot exists;
+    // a local synchronous snapshot is never clobbered by a slower server read.
+    try {
+      if (typeof (this.storage as any)?.getProjectConfig !== 'function') return;
+      const cfg = (await this.storage.getProjectConfig()) || {};
+      if (!hasLocalStep) this.applyWizardSnapshot((cfg as Record<string, unknown>).wizard);
+      else this.applyWizardSnapshotExtras((cfg as Record<string, unknown>).wizard);
+    } catch (_e) {
+      // ignore server errors
+    }
   }
 
-  public open(): void {
-    this.restoreState();
+  public async open(): Promise<void> {
+    await this.restoreState();
     this.container.style.display = 'flex';
     setHelpContext('wizard');
     this.render();
@@ -75,7 +148,7 @@ export class OnboardingWizard {
 
   public render(): void {
     this.container.innerHTML = `
-      <div class="wf-modal-content" style="width: 640px; max-width: 92vw; padding: 24px;">
+      <div class="wf-modal-content" role="document" style="width: 640px; max-width: 92vw; padding: 24px;">
 
         <!-- Header -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">

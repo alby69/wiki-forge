@@ -1,3 +1,4 @@
+import { trapFocus } from '@frontend/core/focusTrap';
 import { escapeHtml } from '@frontend/core/utils/html';
 import { renderMarkdown } from '@frontend/core/utils/markdown';
 import { WikiNote } from '@frontend/core/types/wiki';
@@ -108,6 +109,10 @@ export class StudyStudio {
       if (event.key === 'Escape' && this.isOpen()) this.close();
     });
     document.body.appendChild(this.overlay);
+    this.overlay.addEventListener('keydown', (event) => {
+      this.overlay.querySelector('[role="dialog"]')?.contains(document.activeElement);
+      trapFocus(this.overlay.querySelector('[role="dialog"]') as HTMLElement ?? this.overlay, event as KeyboardEvent);
+    });
   }
 
   public isOpen(): boolean {

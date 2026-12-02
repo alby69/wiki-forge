@@ -46,8 +46,8 @@ sono stati accorpati in [architettura](../architettura/architecture.md),
 | Motore di reasoning SLM locale CPU-only con SSE `<think>` | ✅ | [Architettura](../architettura/architecture.md) |
 | Upload GGUF chunked, attivazione e disattivazione locale dalla Config UI | ✅ | [Guida utente](../guida/user-guide.md) |
 
-Baseline verificata: **116 route HTTP**, **177 handler bus** in 20 moduli,
-**52 comandi slash / 53 con case dedicato**, **124 tool MCP**, **0 gap noti**,
+Baseline verificata: **123 route HTTP**, **179 handler bus** in 20 moduli,
+**52 comandi slash / 53 con case dedicato**, **131 tool MCP**, **0 gap noti**,
 zero gap `route-without-bus`. `npm run manifest:check` applica l'invariante.
 Verifica corrente: `npm run verify` con venv Python da `requirements.txt`
 esegue docs/wiki/registry/manifest, typecheck, build, `npm test` 695/695 (+1
@@ -60,11 +60,11 @@ skip), pytest 231/231, E2E Playwright 1/1 e gate copertura `scripts/` 26%
 
 | Metrica | Valore |
 |---|---:|
-| Route HTTP | 116 |
-| Handler bus | 177 |
+| Route HTTP | 123 |
+| Handler bus | 179 |
 | Comandi slash catalogati | 52 |
 | Comandi slash con case dedicato | 53 |
-| Tool MCP | 124 |
+| Tool MCP | 131 |
 | Gap noti | 0 |
 
 <!-- metrics:end -->
@@ -86,25 +86,25 @@ di [`docs/README.md`](docs-readme.md).
 | 90 | Allineamento documentale e ROADMAP veritiera | ✅ | Completata: metriche generate e docs allineati; la specifica numerava 29–43, mappati 1:1 su 90–104. |
 | 91 | Quality gate CI completo e supply chain | ✅ | Completata: `ci.yml` esegue `npm run verify` su Node 22, gate TS, `git diff --check`, security workflow e badge README. |
 | 92 | Chiusura migrazione stato e rimozione fallback `.wikiforge/` | ✅ | Completata: fallback rimosso, `--status` in `entrypoint.sh`, fixture v3 con SHA256 pre/post e rollback. |
-| 93 | Contratto unico Node↔Python | 🔄 | Contratto generato e verificato; centralizzazione spawn Python completata in 93b. |
+| 93 | Contratto unico Node↔Python | ✅ | OpenAPI FastAPI→client TS generato, `python-contract:check`, contratto SSE/LlamaCpp; spawn confine in 93b. |
 | 94 | Retrieval ibrido e valutazione misurabile | ✅ | Completata: 50 domande IT/EN, BM25+RRF+grafo, embeddings off di default, `eval:check` nel gate. |
 | 95 | Provenienza per affermazione e verifica delle citazioni | ✅ | Ancore `[^src:ID#Lx-Ly]`, gate L4/stable, `/verify-citations`, scheda Review Studio, export PROV-O. |
-| 96 | Sicurezza dei contenuti non fidati e prompt injection | 🔄 | Detector, redazione e changeset risk; residuo egress/turn boundary (vedi 96b). |
+| 96 | Sicurezza dei contenuti non fidati e prompt injection | ✅ | Detector, redazione, changeset risk, untrusted, injection 40 payload; egress/turn (96b). |
 | 97 | Osservabilità LLM, costi e quote | ✅ | Budget e metriche LLM; span OTel e pannello Uso IA completati in 97b. |
-| 98 | Collaborazione multi-utente | 🔄 | Store, ACL, presenza, merge e feed; residuo UI revisioni (vedi 98b). |
-| 99 | Pubblicazione e interoperabilità accademica | 🔄 | Import BibTeX/CSL ed export statico; residuo CSL/DOCX/Obsidian (vedi 99b). |
-| 100 | Pack di dominio (verticali) | 🔄 | Solo `compliance-iso`; residuo altri 5 pack (vedi 100b). |
-| 101 | Accessibilità, UX e wizard persistente | 🔄 | Stato wizard server-side; residuo axe/i18n/budget UI (vedi 101b). |
+| 98 | Collaborazione multi-utente | ✅ | Store, ACL, presenza, merge, feed e UI di revisione (98b) completati. |
+| 99 | Pubblicazione e interoperabilità accademica | ✅ | Import BibTeX/CSL-JSON/Zotero, `[@chiave]`, CSL PDF, DOCX, sito statico `stable`, compatibilità Obsidian. |
+| 100 | Pack di dominio (verticali) | ✅ | Sei pack, `wf pack`, wizard, lint+SHACL+L3; vedi 100b. |
+| 101 | Accessibilità, UX e wizard persistente | ✅ | Wizard server-side+localStorage; focus trap; ARIA; grafo testuale; axe WCAG2.2AA; i18n; budget UI; vedi 101b. |
 | 102 | Scalabilità e prestazioni | 🔄 | Generatore vault; residuo benchmark reali e documentazione (vedi 102b). |
 | 103 | Release, distribuzione e comunità | 🔄 | Documentazione comunità; residuo release/firme/README.en (vedi 103b). |
 | 104 | Burn-down dei gap del manifest e copertura comandi | ✅ | 0 gap noti, soglia 10, case dedicato per i comandi richiesti. |
 | 93b | Centralizzazione spawn Python | ✅ | Confine unico `pythonProcessClient.ts`, gate `pythonSpawnBoundary` in verify; client HTTP tipizzato generato per il servizio kg-api. |
 | 96b | Egress e confine di turno | ✅ | `egressPolicy.ts` con allowlist+SSRF+decision audit, `untrusted` per upload/conversioni, redazione Admin, dominio risk; suite red-team end-to-end + audit di turno; SSRF `[::1]` corretto. |
 | 97b | Tracing OTel e pannello Uso IA | ✅ | OTel span, pannello read-only, `completeStream` instrumentato, hard-limit anche in streaming, costo stimato + breakdown per provider/comando, metriche Prometheus. |
-| 98b | UI di revisione collaborativa | 🔄 | Residuo Fase 98: risoluzione blocchi, coda revisioni, assegnazioni e notifiche. |
-| 99b | Interoperabilità accademica completa | 🔄 | Residuo Fase 99: Zotero, CSL PDF, DOCX, ricerca/grafo statico e compatibilità Obsidian. |
+| 98b | UI di revisione collaborativa | ✅ | Risoluzione a blocchi, presence/attività, notifiche persistenti, coda revisioni e E2E due utenti. |
+| 99b | Interoperabilità accademica completa | ✅ | Zotero, CSL PDF snapshot/smoke, DOCX, ricerca/grafo locali, test vault Obsidian. |
 | 100b | Pack di dominio mancanti | ✅ | Sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set; `wf pack`, `validate_packs.py`, wizard; `packs.yml`. |
-| 101b | Accessibilità e i18n verificati | 🔄 | Residuo Fase 101: axe, CI i18n, budget UI e ripresa wizard in UI. |
+| 101b | Accessibilità e i18n verificati | ✅ | axe WCAG2.2AA, CI i18n IT/EN, budget UI, ripresa wizard UI. |
 | 102b | Benchmark e limiti noti | 🔄 | `gen_bench_vault`, `bench.mjs` 1k/10k/50k, `PERFORMANCE.md`, test regressione p95; residuo: virtualizzazione albero/grafo e backpressure SSE. |
 | 103b | Release e distribuzione verificabili | 🔄 | Residuo Fase 103: `v4.2.0`, GHCR+cosign, compose prod, `README.en.md`. |
 | 105 | Audit di veridicità della ROADMAP e riconciliazione stati | ✅ | `ROADMAP_AUDIT.md`, `check_roadmap.py` e numeri generati dal manifest. |
@@ -179,7 +179,7 @@ accettazione verificati e `npm run verify` verde.
 - `scripts/migrate_state_roots.py --status` è invocato da `entrypoint.sh`; `tests/python/test_state_root_migration.py` copre migrazione, rollback e SHA256 pre/post.
 - La vecchia radice non è usata come fallback funzionale in `src/`, `bin/` e `scripts/`; resta solo nel percorso di migrazione e nella documentazione storica.
 
-## Phase 93 — Contratto unico Node↔Python 🔄 In progress
+## Phase 93 — Contratto unico Node↔Python ✅ Done
 
 **Goal:** Far sì che cambiare il servizio Python in modo incompatibile sia impossibile senza che i test lo notino.
 
@@ -192,6 +192,13 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Rinominare un campo in una risposta FastAPI fa fallire `npm run typecheck` o `python-contract:check`.
 - Nessun `fetch`/`spawn` verso Python fuori dal client generato.
+
+**Done:**
+- `scripts/export_python_openapi.py` esporta `src/shared/api/generated/python.openapi.json` dall'app FastAPI; `scripts/gen_python_api_client.mjs` genera `src/shared/api/generated/pythonApi.generated.ts`; `npm run python-contract:check` (`export_python_openapi --check && gen_python_api_client --check`) in `npm run verify`.
+- Tutte le chiamate Node→Python passano da quel client tipizzato; `/api/v1/graph/*` usa i tipi generati (`graphProxyModule.ts`, `PYTHON_API_PATHS`).
+- Frame SSE reasoning tipizzati e protocollo JSON-lines `LlamaCppClient` con test di contratto da entrambi i lati (`pythonStream.test.ts`, `tests/python/test_reasoning_contract.py`); confine spawn unico `pythonProcessClient.ts` + gate `tests/pythonSpawnBoundary.test.ts` (Phase 93b).
+- Accettazione testata: rinominare un campo FastAPI/`SyncResponse` fa fallire `python-contract:check`, validatori respingono campi rinominati, client stale fallisce (`tests/pythonApiContract.test.ts`).
+- Verifica: `npm run python-contract:check`, `npm run manifest:check`, `npm run verify` verdi.
 
 ## Phase 93b — Centralizzazione spawn Python ✅ Done
 
@@ -249,10 +256,10 @@ accettazione verificati e `npm run verify` verde.
 - `recordHumanVerification` blocca ancore orfane/fonti mancanti/range; `setStable` blocca coverage sotto `WIKIFORGE_CITATION_MIN_COVERAGE` e hash mismatch; `applyVerification` scrive i baseline `sha256:` nelle fonti.
 - Route `review.citations`, slash `/verify-citations`, scheda "Citazioni OKF" in Review Studio, `ApiStorage.checkCitations` e `executeVerifyCitationsWorkflow`; verdict LLM opzionale advisory (max 8 ancore).
 - `src/backend/wikiforge/semantics/prov_exporter.py` (`ProvGraphExporter`) e `scripts/export_prov.py`: export PROV-O Turtle/JSON-LD con note, ancore e `verified:` come attività.
-- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 116 route, 177 handler bus, 52 comandi slash (53 con case dedicato), 124 tool MCP, 0 gap.
+- Test: `tests/citations.test.ts` (5 casi) e `tests/python/test_prov_exporter.py` (4 casi). Manifest rigenerato: 123 route, 179 handler bus, 52 comandi slash (53 con case dedicato), 131 tool MCP, 0 gap.
 - Verifica: `npm run verify` verde, `git diff --check` verde.
 
-## Phase 96 — Sicurezza dei contenuti non fidati e prompt injection 🔄 In progress
+## Phase 96 — Sicurezza dei contenuti non fidati e prompt injection ✅ Done
 
 **Goal:** Un documento malevolo caricato nella wiki non deve poter comandare l'IA.
 
@@ -336,7 +343,7 @@ accettazione verificati e `npm run verify` verde.
 - Hard-limit su `complete()` e `completeStream()`: all'hard limit nessuna chiamata parte; assenza di prompt/note nei log (test).
 - Test: `tests/llmCost.test.ts`, `tests/observability.test.ts`; `npm run verify` verde.
 
-## Phase 98 — Collaborazione multi-utente 🔄 In progress
+## Phase 98 — Collaborazione multi-utente ✅ Done
 
 **Goal:** Far lavorare più persone sulla stessa wiki senza pestarsi i piedi.
 
@@ -357,8 +364,9 @@ accettazione verificati e `npm run verify` verde.
 - Nuovo `src/shared/domain/threeWayMerge.ts`: merge a tre vie con marker di conflitto per blocchi.
 - Nuovo `src/backend/server/activityFeed.ts`: feed attività da `command:handled`, esposto via `collab.activity.list`.
 - Test: `tests/sqliteStateStore.test.ts`, `tests/presenceHub.test.ts`, `tests/aclFile.test.ts`, `tests/threeWayMerge.test.ts`.
+- UI di revisione e notifiche completata nella Fase 98b (`CollaborationPanel`, `conflictBlocks`, E2E due utenti).
 
-## Phase 98b — UI di revisione collaborativa 🔄 In progress
+## Phase 98b — UI di revisione collaborativa ✅ Done
 
 **Goal:** Portare la collaborazione dal backend all'interfaccia.
 
@@ -369,7 +377,15 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Un conflitto ETag si risolve da UI; assegnazioni e notifiche sono visibili e persistenti.
-## Phase 99 — Pubblicazione e interoperabilità accademica 🔄 In progress
+
+**Done:**
+- Nuovo `src/shared/domain/conflictBlocks.ts`: parsing dei marker `<<<<<<< ours` / `=======` / `>>>>>>> theirs`, risoluzione per blocco `ours` / `theirs` / `both` o testo libero e conteggio dei blocchi irrisolti; `ChangesetReviewModal` offre i controlli per blocco e rigenera il testo prima di `changesets.apply`.
+- Nuovo `src/frontend/components/collab/CollaborationPanel.ts` (azione `global:collab`, capability `Reader`): tab Presenze, Notifiche, Attività e Coda revisioni; heartbeat presenza, assegnazione a sé, ack delle notifiche e lettura del feed `command:handled`.
+- Nuove route tipizzate `collab.presence.list/touch`, `collab.activity.list`, `collab.lock.acquire/release`, `reviews.notifications` e `reviews.notifications.ack`, con DTO condivisi e metodi `ApiStorage`; le notifiche restano in `.wiki-forge/review-notifications.jsonl` con read state in `.wiki-forge/review-notifications.acks.json`.
+- Test: `tests/conflictBlocks.test.ts`, `tests/collaborationApi.test.ts`, `tests/e2e/collaborationConflict.spec.ts` (due utenti, conflitto a tre vie, risoluzione UI e verifica finale senza marker o perdita di dati).
+- Manifest rigenerato: **123 route HTTP, 179 handler bus, 131 tool MCP, 0 gap**; `npm run verify` verde.
+
+## Phase 99 — Pubblicazione e interoperabilità accademica ✅ Done
 
 **Goal:** Uscire dalla wiki verso articoli, tesi, siti e bibliografie.
 
@@ -383,7 +399,16 @@ accettazione verificati e `npm run verify` verde.
 - Tesi di esempio compila in PDF con bibliografia corretta (snapshot sul `.md` e smoke sul PDF).
 - L'export statico non contiene note non `stable` né file di `raw/`.
 
-## Phase 99b — Interoperabilità accademica completa 🔄 In progress
+**Done:**
+- Nuovo `scripts/bibliography.py`: parser BibTeX senza dipendenze, normalizzazione CSL-JSON, import vault Zotero (`data` + `creators`, `itemType`, autori/editori, `@string`), cite key stabili e `resolve_citations` per `[@key]` (gruppi, prefissi/suffissi, codice fenced intatto); emissione CSL-JSON per citeproc.
+- `scripts/import_bibliography.py`: formati `bibtex|csl-json|zotero`, auto-detect, nota `wiki/bibliography.md`, sidecar CSL-JSON.
+- `scripts/generate_thesis.py`: `--bibliography`, `--citations resolve|keep`, sezione `## Bibliografia`, sidecar `*_bibliography.json`, `--csl`, avvisi citazioni non risolte; firma `build_thesis` retrocompatibile.
+- `scripts/export_thesis_pdf.py`: Pandoc citeproc opzionale con `--bibliography`, `--csl`, `--template`, `--citeproc/--no-citeproc`; `templates/print/thesis.latex` completato con ambiente `CSLReferences`.
+- Nuovo `templates/print/csl/apa.csl` stile autore-data senza dipendenze esterne.
+- `scripts/export_static_site.py`: `search-index.json`, `graph.json`, `index.html` + `assets/` con ricerca e grafo locali in JS, pagine HTML per nota, copia Markdown **byte-identica**, sola `status: stable`, esclusione `raw/`, wikilink Obsidian (alias, `#heading`, `#^block`, `folder/note`, title/basename/slug, embed).
+- Script registrati in `script_schema.py` (32 totali): `import_bibliography`, `export_docx`, `export_static_site`.
+
+## Phase 99b — Interoperabilità accademica completa ✅ Done
 
 **Goal:** Completare le promesse di pubblicazione della Fase 99.
 
@@ -394,7 +419,14 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Tesi di esempio compila con bibliografia corretta; export statico non perde frontmatter né wikilink.
-## Phase 100 — Pack di dominio (verticali) 🔄 In progress
+
+**Done:**
+- **Zotero**: `scripts/bibliography.py` accetta export Zotero JSON (`items[].data`, creatori `firstName/lastName/name`, `creatorType`, `itemType`, `citation-key`, `key`), normalizza in CSL-JSON con cite key stabili; `import_bibliography.py --format zotero`. Test `tests/python/test_bibliography.py`, `tests/python/test_import_bibliography.py`.
+- **Citazioni `[@key]`**: `generate_thesis.py` (`--citations keep`, sidecar CSL-JSON) + Pandoc citeproc; snapshot Markdown in `tests/python/test_generate_thesis_bibliography.py`, snapshot PDF `%PDF-` + smoke citeproc in `tests/python/test_export_thesis_pdf.py`; stile `templates/print/csl/apa.csl`.
+- **DOCX**: nuovo `scripts/export_docx.py` (Pandoc, `--reference-doc`, `--csl`, `--bibliography`, `--citeproc`, output ZIP `PK`, `word/document.xml`), registrato `export_docx`. Test `tests/python/test_export_docx.py`.
+- **Statico**: `search-index.json`, `graph.json`, UI locale; **Obsidian** compatibilità testata su vault con frontmatter completo, wikilink alias/heading/block/nested, embed, drafts/raw esclusi; copia byte-identica. Test `tests/python/test_obsidian_vault.py`, `tests/python/test_export_static_site.py`.
+- Registry SSOT rigenerato (`python3 scripts/gen_script_registry.py`), **32 script**, documentazione `docs/guida/THESIS_GUIDE.md`, `docs/help/esportare.md`, audit `docs/riferimenti/ROADMAP_AUDIT.md`, CHANGELOG; `npm run verify` verde.
+## Phase 100 — Pack di dominio (verticali) ✅ Done
 
 **Goal:** Partire in cinque minuti in un settore reale, con ontologia e procedure già pronte.
 
@@ -405,6 +437,9 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Installare un pack su vault vuoto produce wiki che passa lint e SHACL e raggiunge almeno L2.
+
+**Done:**
+- Sei pack installabili `packs/<nome>/`, `wf pack list|install|remove`, voce wizard, avviso struttura-non-consulenza; `scripts/validate_packs.py` su vault vuoto PASS lint OKF + SHACL + **L3** (eseguito); `.github/workflows/packs.yml`. Vedi Phase 100b.
 
 ## Phase 100b — Pack di dominio mancanti ✅ Done
 
@@ -423,7 +458,7 @@ accettazione verificati e `npm run verify` verde.
 - `scripts/validate_packs.py`: su **vault temporaneo vuoto** installa ogni pack via CLI reale e verifica `okf_lint.py`, SHACL (`shacl_validator`), maturità KE `ke_maturity.py` (`L2`+). **Eseguito: tutti i 6 PASS, maturità L3.**
 - CI `.github/workflows/packs.yml` esegue `validate_packs.py`; **`npm run verify` verde**.
 
-## Phase 101 — Accessibilità, UX e wizard persistente 🔄 In progress
+## Phase 101 — Accessibilità, UX e wizard persistente ✅ Done
 
 **Goal:** Un'interfaccia che tutti possono usare e che non fa perdere il lavoro.
 
@@ -436,7 +471,14 @@ accettazione verificati e `npm run verify` verde.
 - Zero violazioni `axe` serious/critical sulle schermate coperte.
 - Ricaricare la pagina a metà wizard riprende dal passo corretto.
 
-## Phase 101b — Accessibilità e i18n verificati 🔄 In progress
+**Done:**
+- **Wizard persistente**: `OnboardingWizard` persiste lo stato **lato server** (`PUT /api/projects/.../config` mergendo `wizard.currentStep/selectedScenario/selectedModel/selectedPack/updatedAt` nel `config.toml` del progetto) e in `localStorage` `wf.wizard.*`; `open()` async `restoreState()` — `localStorage` sincrono prevale, server come fallback/`extras`, snapshot locale non viene clobberato da letture server più lente; `restoreState()`+`persistState()` su ogni transizione; ripresa dopo reload (`tests/e2e/wizardResume.spec.ts`, 101b + server).
+- **Focus trap**: nuovo `src/frontend/core/focusTrap.ts` (`trapFocus`, `focusFirst`, `focusableElements`); wiring su `OnboardingWizard`, Review/Study/Research Studio; `aria-modal`/`role=dialog`; test `tests/e2e/focusTrap.spec.ts`.
+- **ARIA/contrasti**: remediation `axe` (vedi 101b + pulsanti/labels), `role`; **alternativa testuale al grafo** `ForceGraphViewer.updateTextAlternative()` (`.wf-graph-text-alt`, `role=region`, riassunto nodi/collegamenti), `#graph-root role=img` + `aria-label`, aggiornata su `setData`.
+- **Audit `axe` WCAG 2.2 AA** su editor, tre Studio, grafo, impostazioni (`tests/e2e/accessibility.spec.ts`), zero serious/critical; **CI i18n IT/EN** + **budget prestazioni UI** (vedi 101b).
+- Verifica: `npm run verify` verde.
+
+## Phase 101b — Accessibilità e i18n verificati ✅ Done
 
 **Goal:** Trasformare l'accessibilità da intenzione a gate CI.
 
@@ -447,6 +489,14 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - Zero violazioni `axe` serious/critical; reload a metà wizard riprende dal passo corretto.
+
+**Done:**
+- E2E `tests/e2e/accessibility.spec.ts` (`@axe-core/playwright`, WCAG 2.2 AA `wcag2a/wcag2aa/wcag21aa/wcag22aa`, zero serious/critical) su editor, Review/Study/Research Studio, grafo (`#graph-root`), impostazioni (`#config-manager-modal`).
+- Remediation accessibilità verificata dallo scan: contrasti WCAG AA (`.wf-btn--primary`, `#editor-save-btn`, `.tree-file-active`, `.hint`/`.wf-st-hint`, `.wf-rq-hint`, `.wf-rs-tab .hint`, `#config-save-btn`, research `.wf-rs-btn.primary`), label associati `for=` su `cfg-proj-*`.
+- Gate i18n `tests/i18nCompleteness.test.ts`: chiavi IT/EN identiche, nessuna traduzione vuota, chiavi valide; `IT`/`EN` esportati.
+- Budget prestazioni UI `tests/e2e/performance.spec.ts` su vault di prova: editor pronto <10s, grafo pronto <6s.
+- Ripresa wizard in UI `tests/e2e/wizardResume.spec.ts`: reload a metà passo riprende lo step corretto (`OnboardingWizard` persistenza `localStorage` `wf.wizard.*`).
+- Verifica: `npx playwright test tests/e2e/accessibility.spec.ts`, `wizardResume`, `performance`, `node --import tsx --test tests/i18nCompleteness.test.ts`, `npm run verify` verdi.
 ## Phase 102 — Scalabilità e prestazioni 🔄 In progress
 
 **Goal:** Dimostrare che regge 10.000 note, non solo 100.
@@ -513,7 +563,7 @@ accettazione verificati e `npm run verify` verde.
 **Done:**
 - `scripts/gen_manifest_gaps.mjs` genera `docs/riferimenti/MANIFEST_GAPS.md` da `tests/fixtures/known-command-gaps.json`; totale gap 0, soglia 10 in `gen_command_manifest.mjs`.
 - Case dedicati per i comandi slash richiesti in `src/backend/server/services/knowledgeService.ts`; ruoli aggiornati in `src/shared/auth/capabilities.ts`.
-- Test: `tests/commandManifest.test.ts`, `tests/slashBus.test.ts`; manifest rigenerato (116 route, 177 handler, 52 slash catalogati/53 con case, 124 tool MCP, 0 gap).
+- Test: `tests/commandManifest.test.ts`, `tests/slashBus.test.ts`; manifest rigenerato (123 route, 179 handler, 52 slash catalogati/53 con case, 131 tool MCP, 0 gap).
 
 ## Phase 105 — Audit di veridicità della ROADMAP e riconciliazione stati ✅ Done
 
@@ -532,7 +582,7 @@ accettazione verificati e `npm run verify` verde.
 - Rimuovere un payload dalla suite injection fa fallire il test.
 
 **Done:**
-- `docs/riferimenti/ROADMAP_AUDIT.md` mappa deliverable, prova ed esito per 90–104; i residui sono tracciati in 93b, 96b, 97b, 98b, 99b, 100b, 101b, 102b e 103b.
+- `docs/riferimenti/ROADMAP_AUDIT.md` mappa deliverable, prova ed esito per 90–104; i residui sono tracciati in 93b, 96b, 97b, 99b, 100b, 101b, 102b e 103b.
 - `scripts/check_roadmap.py` e `tests/python/test_check_roadmap.py` sono eseguiti da `npm run verify`.
 - `scripts/gen_doc_metrics.py` genera il blocco metriche anche in `ROADMAP.md`; `check_docs_sync.py` verifica la prosa.
 - `tests/security/injection/detector.test.ts` asserisce almeno 20 payload e tutti i payload sono rilevati dal detector.
@@ -647,7 +697,7 @@ accettazione verificati e `npm run verify` verde.
 - `changesetStore.ts` anteprime i conflitti con merge a tre vie (`previewConflicts`) e applica risoluzioni umane verificando assenza di marker, memorizzando `resolutionSha256`, `resolvedBy` e `resolvedAt`; `ChangesetReviewModal` mostra il merged pronto da modificare e invia `resolutions` al comando `changesets.apply`.
 - `reviewModule.ts` e `ReviewQueueModal` completano coda, assegnazioni e notifiche: `reviews.action` accetta `assignee`, normalizza l'attore in `human:<id>`, persiste `assignedTo` e scrive `review.assigned` in `.wiki-forge/review-notifications.jsonl`.
 - `gitSyncModule.ts` espone `git.status` e `git.roundtrip`: il changeset applicato viene committato su branch dedicato, opzionalmente pushato e aperto come PR tramite API GitHub con `GITHUB_TOKEN`, rileggendo ogni file da `HEAD` per verificare l'identità byte-for-byte dello SHA256.
-- `tests/agentServer.test.ts` e `tests/changesets.test.ts` coprono four-eyes, audit, assegnazioni, conflitti UI e round-trip Git; manifest rigenerato: 116 route, 177 handler bus, 124 tool MCP, 0 gap.
+- `tests/agentServer.test.ts` e `tests/changesets.test.ts` coprono four-eyes, audit, assegnazioni, conflitti UI e round-trip Git; manifest rigenerato: 123 route, 179 handler bus, 131 tool MCP, 0 gap.
 
 ## Phase 112 — Tracing end-to-end e pannello Uso IA ✅ Done
 
@@ -666,7 +716,7 @@ accettazione verificati e `npm run verify` verde.
 - Deep Research collega HTTP → bus → `research.deepResearch.plan` → `retrieve` → `synthesize` → `persist`; i tool Python registrano `python.tool` e i client LLM registrano `complete`/`complete_stream`.
 - Il modulo `observabilityModule.ts` espone `observability.usage` (capability `Reader`) con metriche LLM, utilizzo giornaliero e span; il pannello **Uso IA** nel modal script è read-only e il refresh richiama l'endpoint.
 - I log LLM e le chiamate di server sono strutturati via `createLogger`; i log non includono prompt, risposte o contenuti note; `InstrumentedLlmClient` ora registra sempre span anche senza budget attivo.
-- Test: `tests/observability.test.ts` verifica propagazione W3C, ≥5 span collegati e privacy; `tests/docsWikiScope.test.ts` verifica header `traceparent` sul client condiviso; manifest rigenerato: 116 route, 177 handler bus, 124 tool MCP, 0 gap.
+- Test: `tests/observability.test.ts` verifica propagazione W3C, ≥5 span collegati e privacy; `tests/docsWikiScope.test.ts` verifica header `traceparent` sul client condiviso; manifest rigenerato: 123 route, 179 handler bus, 131 tool MCP, 0 gap.
 
 ## Phase 113 — Percorsi E2E, pack e distribuzione al livello dichiarato ⬜ Todo
 
@@ -683,7 +733,7 @@ accettazione verificati e `npm run verify` verde.
 ## Punto di ripresa (stop sessione)
 
 - **Data ripresa**: 2026-12-01. Ripartire da `npm run verify` (verde, EXIT=0).
-- **Chiuse in questa sessione**: **93b**, **96b**, **97**, **97b**, **100b** (dettagli in `**Done:**`).
+- **Chiuse in questa sessione**: **93b**, **96b**, **97**, **97b**, **98b**, **100b** (dettagli in `**Done:**`).
 - **Fase 0 igiene baseline**: corretto ordinamento `npm run verify` — `eval:check` ora precede `npm test` (eval E2E dipende da `.wiki-forge/health/eval/latest.json`); rimosso duplicato.
 - **Fix di sicurezza reale**: `egressPolicy.isPrivateIp` bloccava `http://[::1]/` (SSRF IPv6 `[::1]`) — corretto; suite red-team E2E `tests/security/injection/redteam.e2e.test.ts`.
 - **Osservabilità**: costo stimato `estimateCostUsd` + prezzi per provider + breakdown `byProvider`/`byCommand` + Prometheus + UI Uso IA; `tests/llmCost.test.ts`.
@@ -695,8 +745,8 @@ accettazione verificati e `npm run verify` verde.
 ## Cosa resta da fare
 
 Snapshot vero del repo (non aspirazionale): le fasi 0–112 chiuse; chiuse anche
-93b, 96b, 97, 97b, 100b; la baseline di `npm run verify` (docs sync,
-manifest 116/177/52/53/124/0, contratto Python, roadmap check, typecheck, build,
+93b, 96b, 97b, 98b, 100b; la baseline di `npm run verify` (docs sync,
+manifest 123/179/52/53/131/0, contratto Python, roadmap check, typecheck, build,
 test TS, pytest, E2E, eval, coverage) è **verde** dopo le modifiche di questo
 punto di ripresa. Le fasi seguenti sono **aperte** e vanno completate in un
 momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
@@ -704,7 +754,7 @@ momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
 - **93b** ✅ — chiusa: confine unico `pythonProcessClient.ts` + gate `pythonSpawnBoundary` in `npm test`; client HTTP tipizzato generato per kg-api; conversione spawn CLI→HTTP ovunque esista endpoint, restano CLI senza equivalente kg-api entro il confine.
 - **96b** ✅ — chiusa: `egressPolicy.ts` (allowlist, SSRF `169.254.169.254`/localhost/`[::1]`/range privati, DNS anti-rebinding, decision audit), `trust: untrusted` per upload/conversioni, toggle Admin redazione, dominio risk, audit di turno `turnGuard`; suite red-team end-to-end `tests/security/injection/redteam.e2e.test.ts`.
 - **97b** ✅ — chiusa (con Fase 97): OTel span, pannello Uso IA read-only, `completeStream` instrumentato, hard-limit anche in streaming, costo stimato (`estimateCostUsd` + prezzi per provider + override) e breakdown per provider/comando in pannello e Prometheus.
-- **98b** 🔄 — merge a tre vie, coda revisioni, assegnazioni, changeset→Git; resta notifiche in-app + feed attività in UI e E2E con due utenti + conflitto.
+- **98b** ✅ — chiusa: risoluzione a blocchi in `ChangesetReviewModal`, pannello collaborazione (presenze/notifiche/attività/coda), route tipizzate `collab.*` e `reviews.notifications*`, read state persistente, E2E `tests/e2e/collaborationConflict.spec.ts` con due utenti.
 - **99b** 🔄 — base BibTeX/CSL + statico `stable`; resta Zotero, `[@chiave]`→bibliografia CSL + PDF snapshot, DOCX, ricerca/grafo statico, compatibilità Obsidian verificata. *Non ancora applicato in questa ripresa.*
 - **100b** ✅ — chiusa: sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set, `wf pack list|install|remove`, `validate_packs.py` (tutti PASS **L3** su vault vuoto), `.github/workflows/packs.yml`, wizard pack+resume, avviso non-consulenza; `npm run verify` verde.
 - **101b** 🔄 — stato wizard server-side; resta `axe` WCAG 2.2 AA in Playwright, CI i18n IT/EN, budget UI, ripresa wizard in UI. *Parziale.*

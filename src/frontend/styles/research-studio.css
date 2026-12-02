@@ -26,7 +26,7 @@
 }
 
 .wf-rq-overlay .wf-rs-btn.primary {
-  background: #0284c7;
+  background: #075985;
   border-color: #38bdf8;
   color: #f0f9ff;
 }
@@ -277,7 +277,7 @@
 
 .wf-rq-hint {
   font-size: 11px;
-  color: #64748b;
+  color: #94a3b8;
   line-height: 1.4;
 }
 
@@ -290,3 +290,6 @@
   padding: 8px 12px;
   font-size: 12px;
 }
+
+.wf-rq-tab .hint { color: #94a3b8; }
+.wf-rq-overlay .hint { color: #94a3b8; }

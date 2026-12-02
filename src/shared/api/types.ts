@@ -252,6 +252,47 @@ export interface ReviewDiffDto {
   error?: string;
 }
 
+/** Phase 98b — a persisted notification emitted by the review queue. */
+export interface ReviewNotificationDto {
+  id: string;
+  timestamp: string;
+  type: string;
+  projectId: string;
+  reviewId: string;
+  title?: string;
+  assignedTo?: string;
+  read: boolean;
+}
+
+/** Phase 98b — one collaborator currently online for a project. */
+export interface CollaborationPresenceDto {
+  clientId: string;
+  actor: string;
+  notePath?: string;
+  projectId: string;
+  lastSeen: string;
+  expiresAt: string;
+}
+
+/** Phase 98b — an entry in the in-memory `command:handled` activity feed. */
+export interface CollaborationActivityDto {
+  id: string;
+  command: string;
+  correlationId: string;
+  actor?: string;
+  projectId?: string;
+  at: string;
+}
+
+/** Phase 98b — cooperative note lock with an expiry. */
+export interface CollaborationLockDto {
+  resource: string;
+  owner: string;
+  token: string;
+  acquiredAt: string;
+  expiresAt: string;
+}
+
 export interface SearchMatchDto {
   line: number;
   text: string;

@@ -4,6 +4,7 @@ import { ApiClientError } from '@frontend/api/client';
 import { notifications } from '@frontend/services/notificationService';
 import { t } from '@frontend/core/i18n/strings';
 import { canUseOperation } from '@frontend/core/auth';
+import { conflictBlocks, resolveConflicts, type ConflictChoice } from '@shared/domain/conflictBlocks';
 
 export interface ChangesetData {
   id: string;
@@ -193,13 +194,39 @@ export class ChangesetReviewModal {
       .join('');
 
     const conflictsHtml = this.conflicts
-      .map(conflict => `
+      .map(conflict => {
+        const blocks = conflictBlocks(conflict.merged);
+        const blockControls = blocks.map(block => `
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; color: #fde68a;" data-conflict-block="${block.id}">
+            <span style="min-width: 64px;">Blocco #${block.id}</span>
+            <select data-block-choice="${escapeHtml(conflict.file)}" data-block-id="${block.id}" style="background: #020617; color: #f8fafc; border: 1px solid #b45309; border-radius: 4px; padding: 4px 6px; font-size: 11px;">
+              <option value="">Mantieni marker</option>
+              <option value="ours">Usa la mia versione</option>
+              <option value="theirs">Usa la loro versione</option>
+              <option value="both">Unisci entrambe</option>
+            </select>
+            <span style="font-family: monospace; color: #fca5a5; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(block.ours).slice(0, 80) || '(vuoto)'}</span>
+            <span style="color: #64748b;">/</span>
+            <span style="font-family: monospace; color: #6ee7b7; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(block.theirs).slice(0, 80) || '(vuoto)'}</span>
+          </div>
+        `).join('');
+        return `
       <div style="background: #451a03; border: 1px solid #f59e0b; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
         <div style="font-weight: 700; font-size: 13px; color: #fcd34d;">⚠ ${conflict.conflicts} conflitto/i in ${escapeHtml(conflict.file)}</div>
         <div style="font-size: 11px; color: #fde68a; font-family: monospace;">SHA256merge: ${conflict.mergedSha256}</div>
-        <textarea data-resolution="${escapeHtml(conflict.file)}" rows="10" style="width: 100%; box-sizing: border-box; background: #020617; color: #f8fafc; border: 1px solid #f59e0b; border-radius: 4px; font-family: monospace; font-size: 11px; padding: 8px;">${escapeHtml(conflict.merged)}</textarea>
+        ${blocks.length > 0 ? `
+        <div style="display: flex; flex-direction: column; gap: 6px; background: #2a1503; border: 1px dashed #b45309; border-radius: 4px; padding: 8px;">
+          <div style="font-size: 11px; font-weight: 700; color: #fbbf24;">Risoluzione a blocchi</div>
+          ${blockControls}
+          <div style="display: flex; justify-content: flex-end;">
+            <button data-apply-blocks="${escapeHtml(conflict.file)}" style="background: #b45309; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer;">Applica scelte ai blocchi</button>
+          </div>
+        </div>` : ''}
+        <textarea data-resolution="${escapeHtml(conflict.file)}" rows="10" aria-label="Risoluzione conflitto ${escapeHtml(conflict.file)}" style="width: 100%; box-sizing: border-box; background: #020617; color: #f8fafc; border: 1px solid #f59e0b; border-radius: 4px; font-family: monospace; font-size: 11px; padding: 8px;">${escapeHtml(conflict.merged)}</textarea>
+        <div data-block-summary style="font-size: 11px; color: #fbbf24;"></div>
       </div>
-    `)
+    `;
+      })
       .join('');
 
     detailsEl.innerHTML = `
@@ -236,6 +263,31 @@ export class ChangesetReviewModal {
 
     const gitBtn = detailsEl.querySelector('#cs-git-btn');
     gitBtn?.addEventListener('click', () => this.applyChangeset(cs.id, true));
+
+    detailsEl.querySelectorAll<HTMLButtonElement>('[data-apply-blocks]').forEach(button => {
+      button.addEventListener('click', () => {
+        const file = button.getAttribute('data-apply-blocks');
+        if (!file) return;
+        const textarea = detailsEl.querySelector<HTMLTextAreaElement>(`textarea[data-resolution="${CSS.escape(file)}"]`);
+        if (!textarea) return;
+        const choices: Record<number, ConflictChoice> = {};
+        detailsEl.querySelectorAll<HTMLSelectElement>(`select[data-block-choice="${CSS.escape(file)}"]`).forEach((select) => {
+          const id = Number(select.getAttribute('data-block-id'));
+          const value = select.value;
+          if (Number.isFinite(id) && (value === 'ours' || value === 'theirs' || value === 'both')) {
+            choices[id] = value;
+          }
+        });
+        const result = resolveConflicts(textarea.value, choices);
+        textarea.value = result.text;
+        const summary = textarea.parentElement?.querySelector('[data-block-summary]') as HTMLElement | null;
+        if (summary) {
+          summary.textContent = result.unresolved > 0
+            ? `Restano ${result.unresolved} blocchi da risolvere.`
+            : 'Tutti i blocchi selezionati sono stati applicati; verifica il risultato e applica.';
+        }
+      });
+    });
   }
 
   private async applyChangeset(csId: string, gitRoundtrip = false): Promise<void> {

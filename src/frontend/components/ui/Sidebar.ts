@@ -338,7 +338,7 @@ export class Sidebar {
       html += `
         <div class="tree-file${active ? ' tree-file-active' : ''}${selected ? ' tree-item-selected' : ''}" data-note-id="${escapeHtml(node.note!.id)}" data-path="${escapeHtml(node.path)}" draggable="true"
              title="${escapeHtml(node.path)}"
-             style="padding: 4px 8px 4px ${pad + 14}px; font-size: 13px; color: ${active ? '#fff' : selected ? '#63b3ed' : '#cbd5e1'}; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; gap: 4px; ${active ? 'background: #3182ce; font-weight: 600;' : selected ? 'background: #2a4365;' : ''}">
+             style="padding: 4px 8px 4px ${pad + 14}px; font-size: 13px; color: ${active ? '#fff' : selected ? '#63b3ed' : '#cbd5e1'}; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: space-between; gap: 4px; ${active ? 'background: #2b6cb0; font-weight: 600;' : selected ? 'background: #2a4365;' : ''}">
           <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">📄 ${escapeHtml(node.note!.title)}</span>
           ${trustDot}
         </div>`;

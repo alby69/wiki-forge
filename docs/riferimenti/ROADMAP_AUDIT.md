@@ -49,12 +49,12 @@ Generato dalla Fase 105. Ogni deliverable e criterio di accettazione delle fasi 
 | 98 | SQLite WAL opzionale | `src/backend/server/state/sqliteStore.ts`, `tests/sqliteStateStore.test.ts` | ✅ |
 | 98 | ACL per cartella/nota | `src/backend/server/auth/aclFile.ts`, `tests/aclFile.test.ts` | ✅ |
 | 98 | Presenza e lock SSE | `src/backend/server/presenceHub.ts`, `tests/presenceHub.test.ts` | ✅ |
-| 98 | Feed attività | `src/backend/server/activityFeed.ts` | ⚠️ Parziale: UI assente → Fase 98b |
-| 98 | UI conflitti, coda revisioni, notifiche | Assenti | 🔄 Fase 98b |
+| 98 | Feed attività | `src/backend/server/activityFeed.ts`, `src/frontend/components/collab/CollaborationPanel.ts` | ✅ |
+| 98 | UI conflitti, coda revisioni, notifiche | `src/shared/domain/conflictBlocks.ts`, `src/frontend/components/collab/CollaborationPanel.ts`, `tests/e2e/collaborationConflict.spec.ts` | ✅ |
 | 99 | Import BibTeX/CSL-JSON | `scripts/import_bibliography.py`, test associati | ✅ |
 | 99 | Export statico stable | `scripts/export_static_site.py`, test associati | ✅ |
 | 99 | Template print | `templates/print/thesis.latex` | ✅ |
-| 99 | Zotero, CSL PDF, DOCX, ricerca/grafo statico, Obsidian | Assenti o non testati | 🔄 Fase 99b |
+| 99 | Zotero, CSL PDF, DOCX, ricerca/grafo statico, Obsidian | `scripts/bibliography.py`, `import_bibliography`, `generate_thesis`, `export_thesis_pdf`, `export_docx`, `export_static_site`, `templates/print/csl/apa.csl`, test Python | ✅ Fase 99 + 99b completata |
 | 100 | `compliance-iso` | `packs/compliance-iso/`, `scripts/pack_manager.py` | ✅ |
 | 100 | Altri cinque pack | Assenti | 🔄 Fase 100b |
 | 100 | `wf pack` e voce wizard | Non dimostrati | 🔄 Fase 100b |

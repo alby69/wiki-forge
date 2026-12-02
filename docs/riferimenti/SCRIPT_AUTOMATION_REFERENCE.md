@@ -50,8 +50,11 @@ Questo è il catalogo unico usato dal Policy Agent F5, dalla coda F6, dal pannel
 
 | Script | Safety | Schedulabile | Default | Orario suggerito | Override arg | Requisiti | Note |
 |---|---|---|---|---|---|---|---|
-| `export_thesis_pdf` | 🔵 report — scrive solo in `output/` | sì | sì | `30 4 * * 0` | — | pandoc | Scrive output/thesis_final.pdf via Pandoc. |
-| `generate_thesis` | 🔵 report — scrive solo in `output/` | sì | sì | `0 4 * * 0` | — | — | Scrive output/thesis_compiled.md. |
+| `export_docx` | 🔵 report — scrive solo in `output/` | sì | sì | `45 4 * * 0` | — | pandoc | Scrive output/thesis_final.docx via Pandoc. |
+| `export_static_site` | 🔵 report — scrive solo in `output/` | sì | sì | `0 5 * * 0` | — | — | Scrive solo note stable con ricerca e grafo in output/static-site/. |
+| `export_thesis_pdf` | 🔵 report — scrive solo in `output/` | sì | sì | `30 4 * * 0` | — | pandoc | Scrive output/thesis_final.pdf via Pandoc, con citeproc opzionale. |
+| `generate_thesis` | 🔵 report — scrive solo in `output/` | sì | sì | `0 4 * * 0` | — | — | Scrive output/thesis_compiled.md e il sidecar CSL-JSON quando richiesto. |
+| `import_bibliography` | 🟡 workspace — scrive in `raw/`, `sources/` o `docs/` | no | no | `0 5 * * 1` | — | — | Scrive una nota bibliografica e l'eventuale CSL-JSON. |
 
 ### Knowledge Engineering
 

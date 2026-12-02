@@ -143,7 +143,7 @@ export class ConfigManager {
           <span id="config-status-msg" style="font-size: 12px; color: #48bb78;"></span>
           <div style="display: flex; gap: 8px;">
             <button id="config-cancel-btn" style="background: #2d3748; color: #e2e8f0; border: none; padding: 6px 14px; border-radius: 4px; font-size: 13px; cursor: pointer;">Cancel</button>
-            ${canUseOperation('projects.config.put') ? `<button id="config-save-btn" style="background: #3182ce; color: #ffffff; border: none; padding: 6px 18px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer;">Save Configuration</button>` : ''}
+            ${canUseOperation('projects.config.put') ? `<button id="config-save-btn" style="background: #2b6cb0; color: #ffffff; border: none; padding: 6px 18px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer;">Save Configuration</button>` : ''}
           </div>
         </div>
 
@@ -218,19 +218,19 @@ export class ConfigManager {
       return `
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <div>
-            <label style="display: block; font-size: 12px; color: #a0aec0; margin-bottom: 4px; font-weight: 600;">Internal Name (name):</label>
+            <label for="cfg-proj-name" style="display: block; font-size: 12px; color: #a0aec0; margin-bottom: 4px; font-weight: 600;">Internal Name (name):</label>
             <input type="text" id="cfg-proj-name" value="${project.name || ''}" style="width: 100%; background: #2d3748; border: 1px solid #4a5568; color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 13px; box-sizing: border-box;" />
           </div>
           <div>
-            <label style="display: block; font-size: 12px; color: #a0aec0; margin-bottom: 4px; font-weight: 600;">Display Title (title):</label>
+            <label for="cfg-proj-title" style="display: block; font-size: 12px; color: #a0aec0; margin-bottom: 4px; font-weight: 600;">Display Title (title):</label>
             <input type="text" id="cfg-proj-title" value="${project.title || ''}" style="width: 100%; background: #2d3748; border: 1px solid #4a5568; color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 13px; box-sizing: border-box;" />
           </div>
           <div>
-            <label style="display: block; font-size: 12px; color: #a0aec0; margin-bottom: 4px; font-weight: 600;">Language (language):</label>
+            <label for="cfg-proj-lang" style="display: block; font-size: 12px; color: #a0aec0; margin-bottom: 4px; font-weight: 600;">Language (language):</label>
             <input type="text" id="cfg-proj-lang" value="${project.language || 'en'}" style="width: 100%; background: #2d3748; border: 1px solid #4a5568; color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 13px; box-sizing: border-box;" />
           </div>
           <div>
-            <label style="display: block; font-size: 12px; color: #a0aec0; margin-bottom: 4px; font-weight: 600;">Project Context (context):</label>
+            <label for="cfg-proj-context" style="display: block; font-size: 12px; color: #a0aec0; margin-bottom: 4px; font-weight: 600;">Project Context (context):</label>
             <textarea id="cfg-proj-context" rows="4" style="width: 100%; background: #2d3748; border: 1px solid #4a5568; color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 13px; box-sizing: border-box; resize: vertical;">${project.context || ''}</textarea>
           </div>
         </div>

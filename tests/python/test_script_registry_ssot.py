@@ -12,8 +12,8 @@ GENERATED_TS = REPO_ROOT / "src" / "backend" / "server" / "generated" / "scriptR
 AGENT_SERVER_TS = REPO_ROOT / "src" / "backend" / "server" / "agentServer.ts"
 
 
-def test_python_schema_has_all_29_scripts():
-    assert len(SCRIPT_SCHEMAS) == 29
+def test_python_schema_has_all_scripts():
+    assert len(SCRIPT_SCHEMAS) == 32
     for required in ("docs_wiki_drift", "wiki_program_change_propose", "wiki_program_change_apply"):
         assert required in SCRIPT_SCHEMAS
 

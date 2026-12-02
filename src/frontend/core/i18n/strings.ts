@@ -1,7 +1,7 @@
 /** Minimal bilingual UI dictionary. No external i18n dependency (KISS). */
 export type Language = 'it' | 'en';
 
-const IT = {
+export const IT = {
   appName: 'Wiki-Forge',
   project: 'Progetto',
   projects: 'Progetti',
@@ -180,6 +180,21 @@ const IT = {
   verifyHuman: 'Verifica umana',
   criticalReview: 'Revisione critica',
   activityDigest: 'Digest attività',
+  collaboration: 'Collaborazione',
+  presence: 'Presenze',
+  notifications: 'Notifiche',
+  activity: 'Attività',
+  reviewQueue: 'Coda revisioni',
+  loading: 'Caricamento',
+  nobodyOnline: 'Nessun collaboratore online.',
+  noNotifications: 'Nessuna notifica.',
+  noActivity: 'Nessuna attività recente.',
+  noReviewItems: 'Nessuna revisione in coda.',
+  unassigned: 'non assegnata',
+  assignToMe: 'Assegna a me',
+  markAllRead: 'Segna tutte come lette',
+  notificationsMarkedRead: 'Notifiche segnate come lette.',
+  reviewAssigned: 'Revisione assegnata.',
   compareVersions: 'Confronta versioni',
   noteBacklinks: 'Backlink della nota',
   suggestedRelated: 'Correlazioni suggerite',
@@ -223,7 +238,7 @@ const IT = {
 
 export type TranslationKey = keyof typeof IT;
 
-const EN: Record<TranslationKey, string> = {
+export const EN: Record<TranslationKey, string> = {
   appName: 'Wiki-Forge',
   project: 'Project',
   projects: 'Projects',
@@ -402,6 +417,21 @@ const EN: Record<TranslationKey, string> = {
   verifyHuman: 'Human verification',
   criticalReview: 'Critical review',
   activityDigest: 'Activity digest',
+  collaboration: 'Collaboration',
+  presence: 'Presence',
+  notifications: 'Notifications',
+  activity: 'Activity',
+  reviewQueue: 'Review queue',
+  loading: 'Loading',
+  nobodyOnline: 'No collaborator online.',
+  noNotifications: 'No notifications.',
+  noActivity: 'No recent activity.',
+  noReviewItems: 'No review item in the queue.',
+  unassigned: 'unassigned',
+  assignToMe: 'Assign to me',
+  markAllRead: 'Mark all as read',
+  notificationsMarkedRead: 'Notifications marked as read.',
+  reviewAssigned: 'Review assigned.',
   compareVersions: 'Compare versions',
   noteBacklinks: 'Note backlinks',
   suggestedRelated: 'Suggested related notes',

@@ -672,6 +672,60 @@ export const ROUTES = [
     response: { schema: ok({ review: free() }) },
   }),
   defineRoute({
+    id: 'reviews.notifications', method: 'GET', path: '/api/reviews/notifications', tags: ['Review Queue', 'Collaboration'],
+    summary: 'List persisted review notifications with read state',
+    command: 'reviews.notifications', projectScoped: true,
+    request: { query: [q('limit', int('1–500, default 50'))] },
+    response: { schema: ok({ notifications: arr(free()), unread: int() }) },
+  }),
+  defineRoute({
+    id: 'reviews.notifications.ack', method: 'POST', path: '/api/reviews/notifications/ack', tags: ['Review Queue', 'Collaboration'],
+    summary: 'Mark review notifications as read',
+    command: 'reviews.notifications.ack', projectScoped: true,
+    request: { body: obj({ ids: arr(str()) }, ['ids']) },
+    response: { schema: ok({ acknowledged: int() }) },
+  }),
+
+  // ---------------------------------------------------------------------------
+  // Collaboration — presence, cooperative locks and the activity feed
+  // ---------------------------------------------------------------------------
+  defineRoute({
+    id: 'collab.presence.list', method: 'GET', path: '/api/collab/presence', tags: ['Collaboration'],
+    summary: 'List collaborators currently online for the project',
+    command: 'collab.presence.list', projectScoped: true,
+    request: {},
+    response: { schema: ok({ presence: arr(free()) }) },
+  }),
+  defineRoute({
+    id: 'collab.presence.touch', method: 'POST', path: '/api/collab/presence', tags: ['Collaboration'],
+    summary: 'Heartbeat the current collaborator with an optional open note',
+    command: 'collab.presence.touch', projectScoped: true,
+    request: { body: obj({ clientId: str(), notePath: str() }, ['clientId']) },
+    response: { schema: ok({ presence: free() }) },
+  }),
+  defineRoute({
+    id: 'collab.activity.list', method: 'GET', path: '/api/collab/activity', tags: ['Collaboration'],
+    summary: 'List recent bus activity for the project',
+    command: 'collab.activity.list', projectScoped: true,
+    request: { query: [q('limit', int('1–500, default 50'))] },
+    response: { schema: ok({ events: arr(free()) }) },
+  }),
+  defineRoute({
+    id: 'collab.lock.acquire', method: 'POST', path: '/api/collab/locks', tags: ['Collaboration'],
+    summary: 'Acquire a cooperative lock on a note or resource',
+    command: 'collab.lock.acquire', projectScoped: true,
+    request: { body: obj({ resource: str() }, ['resource']) },
+    response: { schema: ok({ lock: free() }) },
+  }),
+  defineRoute({
+    id: 'collab.lock.release', method: 'POST', path: '/api/collab/locks/release', tags: ['Collaboration'],
+    summary: 'Release a cooperative lock with its token',
+    command: 'collab.lock.release', projectScoped: true,
+    request: { body: obj({ resource: str(), token: str() }, ['resource', 'token']) },
+    response: { schema: ok({ released: bool() }) },
+  }),
+
+  defineRoute({
     id: 'ingest.queue.list', method: 'GET', path: '/api/ingest/queue', tags: ['Ingestion'],
     summary: 'List the SQLite ingestion queue',
     command: 'ingest.queue.list', projectScoped: true,

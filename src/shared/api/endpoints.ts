@@ -12,6 +12,9 @@ import type {
   AuthIdentityDto,
   ChangesetDto,
   ChangesetEditDto,
+  CollaborationActivityDto,
+  CollaborationLockDto,
+  CollaborationPresenceDto,
   HelpTopicDto,
   LocalModelDto,
   ManagedUserDto,
@@ -20,6 +23,7 @@ import type {
   ProjectBundleDto,
   ProjectEntryDto,
   ProjectStatsDto,
+  ReviewNotificationDto,
   SchedulerJobDto,
   SchedulerStatusDto,
   ScratchpadEntryDto,
@@ -214,6 +218,34 @@ export type EndpointTypes = {
   'reviews.action': {
     req: WithBody<{ id: string; action: 'approve' | 'reject' | 'assign'; assignee?: string }>;
     res: Ok<{ review?: Json }>;
+  };
+  'reviews.notifications': {
+    req: WithQuery<{ limit?: number }>;
+    res: Ok<{ notifications: ReviewNotificationDto[]; unread: number }>;
+  };
+  'reviews.notifications.ack': {
+    req: WithBody<{ ids: string[] }>;
+    res: Ok<{ acknowledged: number }>;
+  };
+  'collab.presence.list': {
+    req: EmptyRequest;
+    res: Ok<{ presence: CollaborationPresenceDto[] }>;
+  };
+  'collab.presence.touch': {
+    req: WithBody<{ clientId: string; notePath?: string }>;
+    res: Ok<{ presence: CollaborationPresenceDto }>;
+  };
+  'collab.activity.list': {
+    req: WithQuery<{ limit?: number }>;
+    res: Ok<{ events: CollaborationActivityDto[] }>;
+  };
+  'collab.lock.acquire': {
+    req: WithBody<{ resource: string }>;
+    res: Ok<{ lock: CollaborationLockDto }>;
+  };
+  'collab.lock.release': {
+    req: WithBody<{ resource: string; token: string }>;
+    res: Ok<{ released: boolean }>;
   };
   'ingest.queue.list': { req: EmptyRequest; res: Json };
   'ingest.queue.add': { req: WithBody<{ filePath: string }>; res: Ok };

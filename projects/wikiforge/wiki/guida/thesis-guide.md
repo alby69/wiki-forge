@@ -310,6 +310,76 @@ mantenere la tracciabilità di ogni affermazione forte con `/trace`.
 
 ---
 
+## 7b. Bibliografia, citazioni CSL e Obsidian (Fase 99/99b)
+
+### Bibliografia
+
+- Importa riferimenti con **Import Bibliography** (`scripts/import_bibliography.py`):
+  formati `bibtex`, `csl-json`, `zotero`, o `auto`.
+  - BibTeX (`.bib`)
+  - CSL-JSON (Zotero *Better CSL JSON* / CSL JSON)
+  - **Zotero JSON** (export API/Zotero, `items[].data`, creatori `firstName/lastName/name`,
+    `itemType`, `citation-key`/`key`, `date`, `DOI`, `publicationTitle`, `bookTitle`, `proceedingsTitle`, …)
+- Output: nota `wiki/bibliography.md` con `cite_keys`, frontmatter `bibliography: true`,
+  più opzionale sidecar CSL-JSON (`--bibliography-json`) per Pandoc.
+- Ogni voce riceve un `cite_key` stabile; se manca `id`, viene generato `autoreYYYYtitolo`.
+
+### Citazioni `[@chiave]`
+
+Usa la sintassi Pandoc nel testo del capitolo o della sintesi:
+
+```markdown
+Come sostiene Doe [@doe2024].
+Cfr. [@doe2024; @roe2020, p. 42].
+[@doe2024, pp. 3-5]
+```
+
+**Compile Thesis Draft** (`scripts/generate_thesis.py`, `/thesis-chapter`) con `--bibliography`:
+
+- `--citations resolve` (default): `[@doe2024]` → `(Doe, 2024)` in testo **e** aggiunge `## Bibliografia`;
+- `--citations keep`: lascia `[@key]` per Pandoc e genera solo il sidecar `*_bibliography.json`
+  (con `--bibliography-section` aggiunge comunque la sezione renderizzata);
+- `--bibliography-json`, `--no-bibliography`, `--csl`;
+- `--bibliography-json` di default `<output>_bibliography.json`;
+- le citazioni non risolte restano visibili e vengono segnalate su stderr.
+
+### PDF con stile CSL
+
+**Export Thesis to PDF** (`scripts/export_thesis_pdf.py`):
+
+- senza citazioni in `[@key]` converte il Markdown (già con bibliografia resa) senza citeproc;
+- con `[@key]` + sidecar CSL-JSON attiva Pandoc `--citeproc`
+  (`--bibliography`, `--csl`, `--template`, `--citeproc/--no-citeproc`);
+- stile di default `templates/print/csl/apa.csl` (autore-data APA-like, senza dipendenze);
+- template `templates/print/thesis.latex` con ambiente `CSLReferences`;
+- `templates/print/thesis.typst` per `pdf-engine=typst`.
+- Output `output/thesis_final.pdf`; snapshot `.md` + smoke `%PDF-` nei test.
+
+### Export DOCX
+
+**Export Thesis to DOCX** (`scripts/export_docx.py`, nuovo in 99b):
+
+```bash
+python3 scripts/export_docx.py   --input output/thesis_compiled.md   --output output/thesis_final.docx   --bibliography output/thesis_compiled_bibliography.json   --csl templates/print/csl/apa.csl
+```
+
+- Pandoc DOCX, `--reference-doc` opzionale, `--csl`, `--bibliography`, `--citeproc`;
+- valida che il file sia un Office ZIP (`PK`) con `word/document.xml`;
+- stessa logica di bibliografia della tesi PDF.
+
+### Export sito statico + Obsidian
+
+**Export Static Site** (`scripts/export_static_site.py`) esporta **solo note `status: stable`**,
+senza `raw/`, in `output/static-site/`:
+
+- copia **byte-identica** del Markdown (frontmatter e wikilink invariati);
+- `search-index.json`, `graph.json`, `index.html`, `assets/` (ricerca + grafo locali, nessun server);
+- pagine HTML per nota; wikilink Obsidian: `[[nota]]`, `[[nota|alias]]`, `[[nota#sezione]]`,
+  `[[nota#^blocco]]`, `[[cartella/nota]]`, risoluzione per percorso/basename/titolo/slug;
+- **Compatibilità Obsidian testata** (`tests/python/test_obsidian_vault.py`): nessuna perdita
+  di frontmatter (scalari, liste, mappe annidate, date) né di wikilink.
+
+
 ## 8. Risultato Finale: Doppia Fruibilità
 
 Grazie a questo approccio, il tesista ottiene simultaneamente:

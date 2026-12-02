@@ -535,13 +535,14 @@ export class AgentServer {
       const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
       const resource = String(body.resource ?? '');
       const token = String(body.token ?? '');
-      const ok = this.presenceHub.releaseLock(resource, token);
-      return json({ success: ok });
+      const released = this.presenceHub.releaseLock(resource, token);
+      if (!released) return error('Lock not held or token mismatch', 409);
+      return json({ success: true, released: true });
     });
-    this.bus.register('collab.activity.list', (payload) => {
+    this.bus.register('collab.activity.list', (payload, context) => {
       const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
-      const limit = typeof body.limit === 'number' ? body.limit : 50;
-      return json({ success: true, events: this.activityFeed.list(limit) });
+      const limit = typeof body.limit === 'number' ? body.limit : Number(body.limit) || 50;
+      return json({ success: true, events: this.activityFeed.list(limit, context.projectId) });
     });
   }
 

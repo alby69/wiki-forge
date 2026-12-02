@@ -29,9 +29,12 @@ export class ActivityFeed {
     return entry;
   }
 
-  list(limit = 50): ActivityEvent[] {
-    const n = Math.max(1, Math.min(limit, this.events.length));
-    return this.events.slice(-n).reverse();
+  list(limit = 50, projectId?: string): ActivityEvent[] {
+    const scoped = projectId
+      ? this.events.filter((event) => event.projectId === undefined || event.projectId === projectId)
+      : this.events;
+    const n = Math.max(1, Math.min(limit, scoped.length));
+    return scoped.slice(-n).reverse();
   }
 
   clear(): void {

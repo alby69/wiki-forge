@@ -22,6 +22,10 @@ export class ForceGraphViewer implements IGraphViewer {
   public render(container: HTMLElement, data: GraphData): void {
     this.container = container;
     this.container.style.position = 'relative';
+    this.container.setAttribute('role', 'img');
+    if (!this.container.getAttribute('aria-label')) {
+      this.container.setAttribute('aria-label', 'Grafo delle note; un equivalente testuale è disponibile');
+    }
 
     if (!this.fg) {
       container.innerHTML = '';
@@ -137,6 +141,7 @@ export class ForceGraphViewer implements IGraphViewer {
       this.fg.graphData(data);
       if (firstRealData) this.scheduleFit();
     }
+    this.updateTextAlternative();
   }
 
   private endId(end: string | GraphNode): string {
@@ -170,6 +175,37 @@ export class ForceGraphViewer implements IGraphViewer {
 
   public zoomToFit(): void {
     if (this.fg) this.fg.zoomToFit(400, 40);
+  }
+
+  /** Text alternative for the canvas graph (WCAG 2.2 AA). */
+  public updateTextAlternative(): void {
+    if (!this.container) return;
+    const existing = this.container.querySelector('.wf-graph-text-alt');
+    existing?.remove();
+    const nodes = this.data.nodes;
+    const links = this.data.links as LinkEnd[];
+    const titleFor = (id: string): string => {
+      const node = nodes.find((n) => n.id === id);
+      return node?.label || id;
+    };
+    const alt = document.createElement('div');
+    alt.className = 'wf-graph-text-alt';
+    alt.setAttribute('role', 'region');
+    alt.setAttribute('aria-label', 'Equivalente testuale del grafo');
+    // visually hidden but exposed to assistive technology
+    alt.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+    const summary = document.createElement('p');
+    summary.textContent = `Grafo con ${nodes.length} nodi e ${links.length} collegamenti.`;
+    const list = document.createElement('ul');
+    for (const node of nodes) {
+      const item = document.createElement('li');
+      const name = node.label || node.id;
+      const connected = [...(this.adjacency.get(node.id) ?? [])].map(titleFor);
+      item.textContent = connected.length ? `${name} — collegato a: ${connected.join(', ')}` : `${name} — nessun collegamento`;
+      list.appendChild(item);
+    }
+    alt.append(summary, list);
+    this.container.appendChild(alt);
   }
 
   public destroy(): void {

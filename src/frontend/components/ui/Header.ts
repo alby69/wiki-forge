@@ -27,6 +27,7 @@ const HEADER_BUTTON_IDS: Record<string, string> = {
   'global:wizard': 'header-wizard-btn',
   'global:keWorkbench': 'header-ke-workbench-btn',
   'global:changesets': 'header-changesets-btn',
+  'global:collab': 'header-collab-btn',
   'global:template': 'header-template-btn',
   'global:chat': 'chat-toggle-header-btn',
   'global:help': 'header-help-btn',

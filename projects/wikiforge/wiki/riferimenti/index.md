@@ -9,7 +9,7 @@
 * [Command Manifest (generato)](command-manifest.md) — Documentazione wiki-forge: Command Manifest (generato).
 * [Compilare le fonti](help-compilare.md) — Argomenti: compila, compile, compilazione, ingesta, ingest, recompile, convert, pipeline, barra avanzamento
 * [Developer Mode e strumenti](help-modalita-dev.md) — Argomenti: dev, developer, modalità, mode, workbench, ke, tools, script, avanzato, skills, automazione, schedulazione, agenti
-* [Esportare: PDF, slide, RDF](help-esportare.md) — Argomenti: esporta, export, pdf, slide, presentazione, rdf, json-ld, turtle, tesi, pandoc, scarica, studio, thesis
+* [Esportare: PDF, slide, RDF](help-esportare.md) — Argomenti: esporta, export, pdf, slide, presentazione, rdf, json-ld, turtle, tesi, pandoc, scarica, studio, thesis, docx, bibliografia, citazioni, zotero…
 * [Indice della documentazione — Wiki-Forge v4.1](docs-readme.md) — docs/ è la single source of truth della documentazione. È organizzata per
 * [Iniziare con Wiki-Forge](help-inizio.md) — Argomenti: inizio, benvenuto, primo passo, come funziona, cosa è, quickstart, aiuto, guida, intro, research, ricerca, study, studio
 * [La barra in alto](help-barra-alto.md) — Argomenti: barra, header, alta, pulsanti, menu, badge, progetto, vista, chat, aiuto, F1, sidebar, research, studio, study, file, template

@@ -28,7 +28,7 @@
 }
 
 .wf-btn--sm { padding: 3px 8px; font-size: 11px; }
-.wf-btn--primary { background: var(--wf-accent); border-color: var(--wf-accent); color: #fff; }
+.wf-btn--primary { background: #4338ca; border-color: #4338ca; color: #fff; }
 .wf-btn--ghost { background: transparent; border-color: transparent; color: var(--wf-text-muted); }
 .wf-btn--ghost:hover:not(:disabled) { background: var(--wf-surface); }
 .wf-btn--info { background: var(--wf-info-soft); border-color: var(--wf-info-border); color: var(--wf-info); }

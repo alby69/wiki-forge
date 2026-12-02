@@ -40,8 +40,14 @@ import {
 } from '@frontend/core/apiFacade';
 import { ApiClientError } from '@frontend/api/client';
 import type { EndpointId, EndpointRequest, EndpointResponse } from '@shared/api/contracts';
-import type { LocalModelDto, WikiGraphDto } from '@shared/api/types';
-import { createPythonApiClient } from '@shared/api/generated/pythonApi.generated';
+import type {
+  CollaborationActivityDto,
+  CollaborationLockDto,
+  CollaborationPresenceDto,
+  LocalModelDto,
+  ReviewNotificationDto,
+  WikiGraphDto,
+} from '@shared/api/types';import { createPythonApiClient } from '@shared/api/generated/pythonApi.generated';
 import { streamSseFrames } from '@shared/api/pythonStream';
 
 export { ACTIVE_PROJECT_KEY, getActiveProjectId, resolveApiBaseUrl };
@@ -637,6 +643,106 @@ export class ApiStorage implements IStorage {
       // Backend unavailable
     }
     return null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Collaboration (Phase 98b)
+  // ---------------------------------------------------------------------------
+
+  public async listPresence(projectId?: string): Promise<CollaborationPresenceDto[]> {
+    const json = await this.request('collab.presence.list', {}, projectId);
+    return Array.isArray(json.presence) ? json.presence : [];
+  }
+
+  public async touchPresence(clientId: string, notePath?: string, projectId?: string): Promise<CollaborationPresenceDto | null> {
+    const json = await this.request(
+      'collab.presence.touch',
+      { body: { clientId, ...(notePath ? { notePath } : {}) } },
+      projectId,
+    );
+    return json.presence ?? null;
+  }
+
+  public async listActivity(limit = 50, projectId?: string): Promise<CollaborationActivityDto[]> {
+    const json = await this.request('collab.activity.list', { query: { limit } }, projectId);
+    return Array.isArray(json.events) ? json.events : [];
+  }
+
+  public async acquireLock(resource: string, projectId?: string): Promise<CollaborationLockDto | null> {
+    try {
+      const json = await this.request('collab.lock.acquire', { body: { resource } }, projectId);
+      return json.lock ?? null;
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  public async releaseLock(resource: string, token: string, projectId?: string): Promise<boolean> {
+    try {
+      const json = await this.request('collab.lock.release', { body: { resource, token } }, projectId);
+      return json.released === true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  public async listReviewNotifications(limit = 50, projectId?: string): Promise<{
+    notifications: ReviewNotificationDto[];
+    unread: number;
+  }> {
+    try {
+      const json = await this.request('reviews.notifications', { query: { limit } }, projectId);
+      return {
+        notifications: Array.isArray(json.notifications) ? json.notifications : [],
+        unread: typeof json.unread === 'number' ? json.unread : 0,
+      };
+    } catch (_err) {
+      return { notifications: [], unread: 0 };
+    }
+  }
+
+  public async ackReviewNotifications(ids: string[], projectId?: string): Promise<number> {
+    if (ids.length === 0) return 0;
+    try {
+      const json = await this.request('reviews.notifications.ack', { body: { ids } }, projectId);
+      return typeof json.acknowledged === 'number' ? json.acknowledged : 0;
+    } catch (_err) {
+      return 0;
+    }
+  }
+
+  public async assignReview(id: string, assignee: string, projectId?: string): Promise<boolean> {
+    try {
+      await this.request('reviews.action', { body: { id, action: 'assign', assignee } }, projectId);
+      return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  public async getAllReviews(projectId?: string): Promise<Array<{
+    id: string;
+    title?: string;
+    sourceFile?: string;
+    recommendedAction?: string;
+    status?: string;
+    assignedTo?: string;
+  }>> {
+    try {
+      const json = await this.request('reviews.list', {}, projectId);
+      return Array.isArray(json.reviews)
+        ? (json.reviews as Array<Record<string, unknown>>).map((item) => ({
+            id: String(item.id ?? ''),
+            title: typeof item.title === 'string' ? item.title : undefined,
+            sourceFile: typeof item.sourceFile === 'string' ? item.sourceFile : undefined,
+            recommendedAction: typeof item.recommendedAction === 'string' ? item.recommendedAction : undefined,
+            status: typeof item.status === 'string' ? item.status : undefined,
+            assignedTo: typeof item.assignedTo === 'string' ? item.assignedTo : undefined,
+          }))
+        : [];
+    } catch (_err) {
+      return [];
+    }
   }
 
   // ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "Esportare: PDF, slide, RDF"
-description: "Argomenti: esporta, export, pdf, slide, presentazione, rdf, json-ld, turtle, tesi, pandoc, scarica, studio, thesis"
+description: "Argomenti: esporta, export, pdf, slide, presentazione, rdf, json-ld, turtle, tesi, pandoc, scarica, studio, thesis, docx, bibliografia, citazioni, zotero…"
 resource: docs/help/esportare.md
 tags: [scope/docs, layer/generated, area/riferimenti, lang/it, help]
 status: stable
@@ -25,6 +25,23 @@ sources:
 2. **Export Thesis to PDF** (🛠️ Tools) — converte il Markdown in PDF con **Pandoc** (motore `xelatex` di default; supportati anche `pdflatex`, `wkhtmltopdf`, `weasyprint`; opzione senza indice dei contenuti).
 
 > Prerequisito: Pandoc (+ un motore PDF) installati sulla macchina. Se mancano, lo script riporta l'errore nella **console di Tools**.
+
+## Bibliografia, citazioni CSL e Zotero
+
+- **Import Bibliography** (🛠️ Tools) — `scripts/import_bibliography.py`: importa **BibTeX**, **CSL-JSON** o **Zotero JSON** (formato `auto`, `bibtex`, `csl-json`, `zotero`); scrive una nota `wiki/bibliography.md` e opzionale sidecar CSL-JSON (`--bibliography-json`).
+- **Citazioni `[@chiave]`**: in **Compile Thesis Draft** indica `--bibliography`, scegli `--citations resolve` (default → `(Autore, Anno)` + `## Bibliografia`) o `keep` (lascia `[@key]` per citeproc; `--bibliography-section` forza la sezione; `--no-bibliography` la omette); stile `--csl templates/print/csl/apa.csl`.
+- **CSL**: `templates/print/csl/apa.csl`; PDF/DOCX usano Pandoc citeproc quando il Markdown mantiene `[@key]` e il sidecar CSL-JSON è presente.
+
+## Export DOCX
+
+- **Export Thesis to DOCX** (🛠️ Tools) — `scripts/export_docx.py`: **Pandoc** DOCX dal Markdown compilato; supporta `--reference-doc`, `--csl`, `--bibliography`, `--citeproc/--no-citeproc`, `--title`, `--author`, `--no-toc`; output `output/thesis_final.docx`.
+- Prerequisito: Pandoc installato (niente pacchetto `python-docx`).
+
+## Sito statico e compatibilità Obsidian
+
+- **Export Static Site** (🛠️ Tools) — `scripts/export_static_site.py`: esporta **solo note `status: stable`**, esclude `raw/`, in `output/static-site/`.
+- **Ricerca locale** `search-index.json` e **grafo** `graph.json` + `index.html`/`assets/` senza server; pagine HTML per nota.
+- **Obsidian**: copia Markdown **byte-identica**; frontmatter e wikilink (`[[nota]]`, `[[nota|alias]]`, `[[nota#sezione]]`, `[[nota#^blocco]]`, `[[cartella/nota]]`) preservati; compatibilità testata su vault.
 
 ## Slide
 

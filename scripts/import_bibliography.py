@@ -1,69 +1,83 @@
 #!/usr/bin/env python3
-"""Import BibTeX or CSL-JSON into a wiki note with cite_keys."""
+"""Import BibTeX, CSL-JSON or Zotero JSON into a wiki bibliography note."""
+
+from __future__ import annotations
 
 import argparse
 import json
-import re
-from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-
-
-def parse_bibtex(text: str):
-    entries = []
-    # Match @type{key, ... }
-    for m in re.finditer(r"@(\w+)\s*\{\s*([^,]+)\s*,(.*?)\}", text, re.S):
-        etype = m.group(1)
-        key = m.group(2).strip()
-        body = m.group(3)
-        fields = {}
-        for fm in re.finditer(r"(\w+)\s*=\s*\{([^}]*)\}", body):
-            fields[fm.group(1).lower()] = fm.group(2).strip()
-        for fm in re.finditer(r'(\w+)\s*=\s*"([^"]*)"', body):
-            fields[fm.group(1).lower()] = fm.group(2).strip()
-        entries.append({"cite_key": key, "type": etype, "fields": fields})
-    return entries
+try:  # script execution puts scripts/ on sys.path
+    from bibliography import bibliography_summary, load_bibliography, render_bibliography_note, write_csl_json
+    from okf_common import check_json_schema, resolve_path
+except ImportError:  # imported as scripts.import_bibliography
+    from scripts.bibliography import (
+        bibliography_summary,
+        load_bibliography,
+        render_bibliography_note,
+        write_csl_json,
+    )
+    from scripts.okf_common import check_json_schema, resolve_path
 
 
-def parse_csl_json(text: str):
-    data = json.loads(text)
-    if isinstance(data, dict):
-        data = [data]
-    out = []
-    for item in data:
-        key = item.get("id") or item.get("cite_key") or item.get("key")
-        out.append({"cite_key": key, "type": item.get("type", "article"), "fields": item})
-    return out
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Import bibliography into wiki")
-    parser.add_argument("input", help="Path to .bib or .json file")
+def main() -> int:
+    check_json_schema("import_bibliography")
+    parser = argparse.ArgumentParser(description="Import a bibliography into the wiki")
+    parser.add_argument("input", help="Path to a .bib, CSL-JSON or Zotero JSON file")
     parser.add_argument("--output", default="wiki/bibliography.md", help="Output wiki note")
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--format",
+        choices=["auto", "bibtex", "csl-json", "zotero"],
+        default="auto",
+        help="Input format (auto-detected by default)",
+    )
+    parser.add_argument(
+        "--bibliography-json",
+        default="",
+        help="Optional path for the normalised CSL-JSON written for Pandoc",
+    )
+    parser.add_argument("--title", default="Bibliography", help="Wiki note title")
+    parser.add_argument("--status", default="draft", help="Wiki note status")
+    parser.add_argument("--json", action="store_true", help="Emit a JSON summary")
     args = parser.parse_args()
 
-    text = Path(args.input).read_text(encoding="utf-8")
-    if args.input.lower().endswith(".json"):
-        entries = parse_csl_json(text)
-    else:
-        entries = parse_bibtex(text)
+    input_path = resolve_path(args.input)
+    if not input_path.exists():
+        print(f"Error: input file '{args.input}' does not exist.", flush=True)
+        return 1
 
-    lines = ["---", "title: Bibliography", "status: draft", "---", "", "# Bibliography", ""]
-    for e in entries:
-        key = e["cite_key"]
-        fields = e["fields"]
-        title = fields.get("title", key)
-        author = fields.get("author", "")
-        year = fields.get("year", "")
-        lines.append(f"- [@{key}] {author} ({year}). {title}".strip())
-    out_path = REPO_ROOT / args.output
+    try:
+        entries = load_bibliography(input_path, args.format)
+    except (ValueError, json.JSONDecodeError) as exc:
+        print(f"Error: cannot parse bibliography: {exc}", flush=True)
+        return 1
+
+    out_path = resolve_path(args.output, "wiki/bibliography.md")
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"Imported {len(entries)} entries to {out_path}")
+    out_path.write_text(render_bibliography_note(entries, args.title, args.status), encoding="utf-8")
+
+    json_path = ""
+    if args.bibliography_json:
+        json_path = str(write_csl_json(entries, resolve_path(args.bibliography_json)))
+
+    summary = bibliography_summary(entries)
+    print(f"Imported {summary['count']} entries to {out_path}")
+    if json_path:
+        print(f"CSL-JSON written to {json_path}")
     if args.json:
-        print(json.dumps({"count": len(entries), "output": str(out_path)}))
+        print(
+            json.dumps(
+                {
+                    "status": "success",
+                    "count": summary["count"],
+                    "keys": summary["keys"],
+                    "output": str(out_path),
+                    "bibliography_json": json_path,
+                },
+                ensure_ascii=False,
+            )
+        )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

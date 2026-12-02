@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Wiki-Forge author-date CSL style (APA-like).
+
+  It is intentionally small and dependency-free: Pandoc's built-in citeproc
+  (`--citeproc --csl=templates/print/csl/apa.csl`) can render in-text citations
+  and the bibliography for the PDF/DOCX exports.
+-->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US">
+  <info>
+    <title>Wiki-Forge Author-Date (APA-like)</title>
+    <id>http://www.zotero.org/styles/wiki-forge-author-date</id>
+    <link href="http://www.zotero.org/styles/apa" rel="template"/>
+    <updated>2026-12-02T00:00:00+00:00</updated>
+    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</rights>
+  </info>
+  <macro name="author-short">
+    <names variable="author">
+      <name form="short" and="text" delimiter=", " delimiter-precedes-last="always" name-as-sort-order="all"/>
+      <substitute>
+        <names variable="editor"/>
+        <text variable="title" form="short"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="issued-year">
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
+  </macro>
+  <citation et-al-min="4" et-al-use-first="1" disambiguate-add-year-suffix="true">
+    <layout prefix="(" suffix=")" delimiter="; ">
+      <group delimiter=", ">
+        <text macro="author-short"/>
+        <text macro="issued-year"/>
+      </group>
+    </layout>
+  </citation>
+  <bibliography hanging-indent="true" entry-spacing="0" line-spacing="1">
+    <layout suffix=".">
+      <group delimiter=". ">
+        <names variable="author">
+          <name name-as-sort-order="all" and="text" sort-separator=", " delimiter=", " delimiter-precedes-last="always"/>
+          <substitute>
+            <names variable="editor"/>
+            <text variable="title" font-style="italic"/>
+          </substitute>
+        </names>
+        <date variable="issued" prefix="(" suffix=")">
+          <date-part name="year"/>
+        </date>
+        <text variable="title" font-style="italic"/>
+        <text variable="container-title" font-style="italic"/>
+        <group delimiter=", ">
+          <text variable="volume"/>
+          <text variable="issue"/>
+          <text variable="page"/>
+        </group>
+        <group delimiter=": ">
+          <text variable="publisher-place"/>
+          <text variable="publisher"/>
+        </group>
+        <text variable="DOI" prefix="https://doi.org/"/>
+        <text variable="URL"/>
+      </group>
+    </layout>
+  </bibliography>
+</style>
