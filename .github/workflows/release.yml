@@ -36,6 +36,9 @@ jobs:
           python3 -m pip install --break-system-packages -r requirements.txt
           sudo apt-get update && sudo apt-get install -y pandoc
 
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
       - name: Full verification gate
         run: npm run verify
 
