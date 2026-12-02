@@ -100,6 +100,7 @@ di [`docs/README.md`](docs/README.md).
 | 111 | Revisione di team e sincronizzazione Git-native | ✅ | Quattro occhi, UI revisioni e changeset→Git con round-trip SHA256. |
 | 112 | Tracing end-to-end e pannello Uso IA | ✅ | `traceparent`, span bus e dashboard operativa. |
 | 113 | Percorsi E2E, pack e distribuzione al livello dichiarato | ⬜ | E2E ≥12, pack completi e release firmate. |
+| 114 | Optional Gemini Notebook / notebooklm-py interop | ⬜ | Integrazione opzionale `notebooklm-py`, OKF reimport; non implementata. |
 
 Le fasi 90–104 corrispondono alle fasi 29–43 del documento di specifica: la
 rinumerazione è necessaria perché l'introduzione dichiara chiuse le fasi 0–89.
@@ -720,6 +721,38 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Zero violazioni `axe` serious/critical; E2E ≥12 verdi; pack e release verificabili in CI.
 
+## Phase 114 — Optional Gemini Notebook / `notebooklm-py` interop ⬜ Todo
+
+**Stato:** proposta inserita, **non implementata**.
+
+**Goal:** Permettere, in wiki-forge, di gestire end-to-end la creazione di una Knowledge Base a partire da un **Gemini Notebook** (ex NotebookLM), usando la libreria unofficial [`notebooklm-py`](https://github.com/teng-lin/notebooklm-py), e poi continuare nel flusso OKF/wiki-forge (compile, verifica, reindex, esportazione). L'integrazione è **opzionale** e non sostituisce il core local-first (`kg-api`, `defaultRetriever`, OKF v0.2): **nessuna dipendenza obbligatoria**, `npm run verify` resta verde senza secrets Google.
+
+**Contesto:** `notebooklm-py` (MIT; Python async; Python API + CLI + MCP server + REST server; backend web `batchexecute` + opt-in Android; Google ha rinominato NotebookLM in **Gemini Notebook** ma il pacchetto resta `notebooklm-py`) fornisce notebook, source, research, chat con citazioni, artifacts, download, notes, mind maps. **Unofficial + undocumented APIs**; non affiliato con Google; rate limits; account tier; fonti/prompt vanno su servizio Google cloud.
+
+**Deliverables:**
+- **Optional dependency** `notebooklm-py[browser]` (non in `requirements.txt` core; extra `notebooklm`); adapter `src/backend/wikiforge/integrations/notebooklm/`; wrapper `scripts/notebooklm_*.py`, registrato in `script_schema.py`.
+- **Scelta integrazione**: preferire **Python API** (`NotebookLMClient.from_storage`, async per-loop, `async with`); alternative esplicita **MCP server** `notebooklm-py` o **REST**; non scraping CLI come contratto.
+- **Auth sicura**: `notebooklm login`, `notebooklm login --master-token`, `--browser-cookies`, `NOTEBOOKLM_HOME`, `NOTEBOOKLM_AUTH_JSON`, `NOTEBOOKLM_PROFILE`, profili separati, file `0600`, `notebooklm auth check` / `auth refresh`; `buildAllowedEnv`, `redact_secrets`, `egressPolicy`, **nessun secret in repo/config/CHANGELOG/log**; `master_token` full-account → account dedicato; **non schedulabile** senza auth refresh robusto.
+- **Pipeline end-to-end "Gemini Notebook → Knowledge Base"**:
+  1. `client.notebooks.create(...)` (+ `list/get`, `get_or_none`);
+  2. **sources**: `sources.add_url`, `add_file`, `add_text`, Google Drive, pasted text; `wait_until_ready`; `get_fulltext`; `sources.add_research` / `research.wait_for_completion` fast/deep + auto-import; pre-processing `clip2md`/`conv2md`; per-tier source caps;
+  3. **synthesis**: `chat.ask`, custom persona, `notes.create`, `notes`/`save chat`, citations; 
+  4. **artifacts**: `artifacts.generate_audio`, `generate_video`, `generate_slide_deck`, `generate_infographic`, `generate_quiz`, `generate_flashcards`, `generate_report`, `generate_data_table`, `mind_maps.generate`, `wait_for_completion`, `download_*` (MP3/MP4/PDF/PPTX/PNG/CSV/JSON/Markdown), batch; 
+  5. **OKF reimport**: download in `raw/notebooklm/<notebook_id>/...`, `_COMPILED`, `conv2md`, `okf_reindex`, `okf_lint`, `shacl`, `/verify-citations`, `setStable`, `docs_to_wiki`, `check_docs_sync`, `ke_maturity`, `/reindex`; **`status: draft` di default**, no auto-stable, no auto-apply `wiki-write`, no modifica `AGENT.md`/`raw`.
+- **Sicurezza/trust**: `trust: untrusted`, injection detection, `content_security`, `validate_url`/SSRF, `egressPolicy`, `privacy.redact_secrets`, `safety=workspace`, `schedulable` opt-in; **non ri-eseguire mutazioni non idempotenti** (`create`, source add, `generate`, research import) su outcome `UNKNOWN`; usare `CommitState`, `reconciliation`, `get_or_none`, `SourceStatus.PREPARING`, no replay.
+- **Provenance/citazioni**: preservare `notebook_id`, `source_id`, `artifact_id`, URL/file, titolo; mappare a `sources:` + `[^src:ID#Lx-Ly]` **solo se verificabili** (hash/line); NotebookLM citation ≠ ancora OKF; `unresolved` + `/verify-citations`; `trust: untrusted`; `status: stable` solo dopo `okf_lint` + SHACL + human review + citation gate + `ke_maturity`.
+- **Mapping artefatti**: report/briefing/study guide→nota `draft`; mind map JSON→nota + grafo `[[wikilink]]`; quiz/flashcards→`wiki-study` + eval; slide→`wiki-slides`/`export-*`; MP3/MP4/PPTX/PDF→source raw + transcript→nota; CSV→OKF source + note.
+
+**Criteri di accettazione:**
+- `npm run verify` verde **senza** Google secrets e senza `notebooklm-py` installato (feature flag off); mock contract test separati; no-secrets test; no-auto-stable test; no-non-idempotent-replay test; 
+- su notebook di prova (live smoke **separata**, non CI): `notebooklm auth check` ok; `notebooks.create`; source add + ready; research; `chat.ask` con citazioni; `artifacts.generate_*` + `wait_for_completion` + `download_*`; 
+- artefatti scaricati in `raw/`, poi `/compile` + `okf_lint` + `/verify-citations` + `/reindex`; output `status: draft`, no `stable` senza gate; 
+- `script_schema` + safety + `egress` + redaction verdi; doc `docs/guida/GEMINI_NOTEBOOK.md` (+EN), CHANGELOG, `docs/riferimenti/ROADMAP_AUDIT.md`, ROADMAP ✅.
+
+**Rischi accettati (documentati):** unofficial undocumented APIs; `RPCError`, `RateLimit`, `AuthError`, `ArtifactFeatureUnavailable`, `NotFound`, `WaitTimeout`, `OperationTimeout`; Google policy/quota; citazioni non mappabili 1:1; output Gemini non ground-truth; cloud vs local-first; `notebooklm-py` version drift; Playwright/Chromium.
+
+**Non ora.** Fase solo inserita in ROADMAP; nessuna modifica codice/dependency in questo passo.
+
 ## Punto di ripresa (stop sessione)
 
 - **Data ripresa**: 2026-12-01. Ripartire da `npm run verify` (verde, EXIT=0).
@@ -751,6 +784,7 @@ momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
 - **102b** 🔄 — `gen_bench_vault` 1k/10k/50k, `bench.mjs`, `PERFORMANCE.md`, test p95; resta virtualizzazione albero/grafo e backpressure SSE. *Applicato.*
 - **103b** 🔄 — documentazione comunità; resta `v4.2.0`, GHCR `ui/api/kg-api/worker`+cosign, `docker-compose.prod.yml`, `README.en.md`, guida rapida. *Non ancora applicato in questa ripresa.*
 - **113** ⬜ — E2E da 1 a ≥12 con `axe` zero serious/critical, pack completi, release firmata in CI. *Dipende da 99b/100b/101b/103b.*
+- **114** ⬜ — Optional Gemini Notebook / `notebooklm-py` interop + OKF reimport; **inserita, non implementata**.
 
 Nota di processo: in questa sessione il sotto-agente (`task`) non è più
 disponibile; il lavoro è stato portato avanti direttamente. Il commit e il push
