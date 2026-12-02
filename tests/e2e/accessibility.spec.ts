@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { login, expectNoSeriousAxeViolations } from './helpers';
 
 test.describe('Phase 101b — WCAG 2.2 AA axe sweep', () => {
@@ -7,7 +7,9 @@ test.describe('Phase 101b — WCAG 2.2 AA axe sweep', () => {
   });
 
   test('editor has no serious/critical axe violations', async ({ page }) => {
-    await page.locator('#view-mode-editor').first().click().catch(() => {});
+    const editorBtn = page.locator('#view-mode-editor').first();
+    await expect(editorBtn).toBeVisible({ timeout: 15_000 });
+    await editorBtn.dispatchEvent('click');
     await page.waitForSelector('#editor-root', { state: 'visible', timeout: 15_000 });
     await expectNoSeriousAxeViolations(page);
   });
