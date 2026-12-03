@@ -142,7 +142,10 @@ describe('Server-side user store', () => {
       const filePath = path.join(tmpDir, '.wiki-forge', 'users.json');
       const raw = await fs.readFile(filePath, 'utf-8');
       assert.ok(!raw.includes(ADMIN_PASSWORD));
-      assert.equal((await fs.stat(filePath)).mode & 0o777, 0o600);
+      // POSIX permissions are not enforced by the Windows filesystem.
+      if (process.platform !== 'win32') {
+        assert.equal((await fs.stat(filePath)).mode & 0o777, 0o600);
+      }
 
       const created = await store.create({
         username: 'reader', password: 'reader-password', roles: ['Reader', 'Contributor'],

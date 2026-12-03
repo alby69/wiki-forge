@@ -1,3 +1,23 @@
+# 4.2.0 (2026-12-03)
+
+Release di distribuzione **Fase 103 / 103b**: packaging verificabile e
+documentazione per la comunità. La linea di versione torna a `4.2.0`; il tag
+`v1.0.0` generato dal primo run di `semantic-release` sull'intera storia non
+rappresenta una release di prodotto e richiede una procedura di recupero
+documentata nella ROADMAP. Preparazione locale completa; pubblicazione
+(tag `v4.2.0`, GitHub Release, GHCR, firme cosign) da autorizzare esplicitamente.
+
+### Features
+
+* **release:** immagini GHCR `wiki-forge-ui`, `wiki-forge-api`, `wiki-forge-kg-api`, `wiki-forge-worker` firmate con cosign + `docker-compose.prod.yml` di produzione con vault demo (`admin` / `wiki-forge-demo`).
+* **release:** workflow `semantic-release` + GHCR/cosign e procedura di recupero per `v4.2.0`.
+* **docs:** `README.en.md`, guida "Prova in 5 minuti", screenshot aggiornati, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff`, `LICENSE` (MIT).
+
+### Bug Fixes
+
+* **release:** riallineamento `package.json`, `package-lock.json`, `CITATION.cff`, `SECURITY.md` e top CHANGELOG a `4.2.0`.
+* **docker:** immagini non-root e entrypoint verificati per `ui`, `api`, `kg-api`, `worker`.
+
 # 1.0.0 (2026-12-02)
 
 

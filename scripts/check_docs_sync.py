@@ -102,7 +102,11 @@ def check_version_sync(repo_root: Path) -> list[str]:
         return errors
 
     changelog_content = changelog_path.read_text(encoding="utf-8")
-    cl_match = re.search(r"##\s*\[([0-9]+\.[0-9]+\.[0-9]+)\]", changelog_content)
+    cl_match = re.search(
+        r"^#{1,2}\s*\[?([0-9]+\.[0-9]+\.[0-9]+)\]?",
+        changelog_content,
+        re.MULTILINE,
+    )
     if not cl_match:
         errors.append("Could not find top version header in CHANGELOG.md")
         return errors

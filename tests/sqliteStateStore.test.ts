@@ -4,11 +4,12 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as os from 'node:os';
 import { createSqliteStateStore } from '@backend/server/state/sqliteStore';
-import { StateConflictError } from '@backend/server/state/types';
+import { StateConflictError, type StateStore } from '@backend/server/state/types';
 
 describe('sqlite state store', () => {
   let tmpDir: string;
   let dbPath: string;
+  const stores: StateStore[] = [];
 
   before(async () => {
     tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'wf-sqlite-'));
@@ -16,11 +17,14 @@ describe('sqlite state store', () => {
   });
 
   after(async () => {
+    // Windows keeps the SQLite file locked until every connection is closed.
+    for (const store of stores) store.close?.();
     await fs.rm(tmpDir, { recursive: true, force: true });
   });
 
   it('put/get/remove and version conflict', async () => {
     const store = createSqliteStateStore(dbPath);
+    stores.push(store);
     const e1 = await store.put('k', { a: 1 });
     assert.equal(e1.version, 1);
     const got = await store.get<{ a: number }>('k');
@@ -36,6 +40,7 @@ describe('sqlite state store', () => {
 
   it('append/readAll', async () => {
     const store = createSqliteStateStore(dbPath);
+    stores.push(store);
     await store.append('ev', { x: 1 });
     await store.append('ev', { x: 2 });
     const all = await store.readAll<{ x: number }>('ev');
@@ -44,6 +49,7 @@ describe('sqlite state store', () => {
 
   it('concurrent writes do not corrupt', async () => {
     const store = createSqliteStateStore(dbPath);
+    stores.push(store);
     await store.put('c', 0);
     const results = await Promise.allSettled([
       store.put('c', 1, 1),

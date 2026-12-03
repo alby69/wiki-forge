@@ -1,9 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+
+/**
+ * Run an npm script without `shell: true`: on Windows `npm` is a `.cmd` shim,
+ * and shell spawning proved flaky under the parallel Node test runner. When the
+ * tests are launched by npm, `npm_execpath` points at the JS CLI and can be
+ * executed by Node directly.
+ */
+function runNpm(args: string[], env: NodeJS.ProcessEnv): ReturnType<typeof spawnSync> {
+  const options = { cwd: process.cwd(), env, encoding: 'utf-8' as const };
+  const npmCli = process.env.npm_execpath;
+  if (npmCli && existsSync(npmCli)) {
+    return spawnSync(process.execPath, [npmCli, ...args], options);
+  }
+  if (process.platform === 'win32') {
+    const command = ['npm', ...args].join(' ');
+    return spawnSync(process.env.ComSpec ?? 'cmd.exe', ['/d', '/s', '/c', command], options);
+  }
+  return spawnSync('npm', args, options);
+}
 
 import {
   createPythonApiClient,
@@ -188,10 +207,9 @@ test('renaming an exported FastAPI response field fails python-contract:check', 
   const specPath = path.join(tmp, 'python.openapi.json');
   writeFileSync(specPath, JSON.stringify(mutated, null, 2));
 
-  const result = spawnSync('npm', ['run', 'python-contract:check'], {
-    cwd: process.cwd(),
-    env: { ...process.env, PYTHON_OPENAPI_PATH: specPath },
-    encoding: 'utf-8',
+  const result = runNpm(['run', 'python-contract:check'], {
+    ...process.env,
+    PYTHON_OPENAPI_PATH: specPath,
   });
   assert.notEqual(result.status, 0);
   assert.match(`${result.stderr}${result.stdout}`, /STALE:.*does not match the FastAPI app/);
@@ -202,10 +220,9 @@ test('a stale generated client also fails python-contract:check', (t) => {
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
   const clientPath = path.join(tmp, 'pythonApi.generated.ts');
   writeFileSync(clientPath, 'export const BROKEN = true;\n', 'utf-8');
-  const result = spawnSync('npm', ['run', 'python-contract:check'], {
-    cwd: process.cwd(),
-    env: { ...process.env, PYTHON_API_CLIENT_PATH: clientPath },
-    encoding: 'utf-8',
+  const result = runNpm(['run', 'python-contract:check'], {
+    ...process.env,
+    PYTHON_API_CLIENT_PATH: clientPath,
   });
   assert.notEqual(result.status, 0);
   assert.match(`${result.stderr}${result.stdout}`, /STALE:.*pythonApi\.generated\.ts/);

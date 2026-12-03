@@ -1,5 +1,6 @@
 """Tests for the self-documentation wiki projection (Fase 71-75)."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -27,7 +28,8 @@ def _temp_bundle(tmp_path: Path):
 def test_docs_book_follows_didactic_path(tmp_path: Path):
     output = tmp_path / "manuale.md"
     content = docs_book.write_book(REPO_ROOT, DOCS_DIR, output)
-    assert content.startswith("# Manuale Wiki-Forge v4.1.")
+    version = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    assert content.startswith(f"# Manuale Wiki-Forge v{version}")
     assert "## 1. Guida operativa" in content
     assert "## 13. Wiki di self-documentazione" in content
     assert "## 23. Roadmap" in content

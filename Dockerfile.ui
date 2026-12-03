@@ -1,39 +1,34 @@
-# Dockerfile.ui — image for the Wiki-Forge Web UI dev server.
+# Dockerfile.ui — self-contained production image for the Wiki-Forge web UI.
 #
-# Based on Node 20 (Debian Bookworm slim, glibc).
-# The project sources are mounted at runtime, so this image provides
-# the Node toolchain and the OpenCode CLI required by the API/UI, plus the
-# Python runtime needed by the KE / Scripts endpoints ("spawn python3 ...").
+# The Node gateway serves both the built SPA (`dist/`) and the HTTP API on a
+# single port, matching the Render deployment path. Python and Pandoc are
+# included because the gateway spawns Python scripts for ingest/export.
 FROM node:22-bookworm-slim
 
 WORKDIR /app
 
-# Tell Vite/npm to build for a container-friendly environment.
-ENV NODE_ENV=development
-
-# Install OpenCode inside the Linux container.
-# This avoids depending on a Windows-host executable.
-RUN npm install -g opencode-ai
-
-# Python runtime + project Python dependencies. The API container launches
-# scripts (schema_infer, schema_lint, suggest_tags, okf_*, ...) via
-# `spawn python3`, so python must exist inside this image (node slim bases
-# do not ship it). Requires a rebuild: `docker compose build api ui`.
-# pandoc is required by conv2md.py (.docx/.epub ingest) and
-# export_thesis_pdf.py: without it the Scripts panel fails with
-# "pandoc not found in PATH".
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 python3-pip pandoc build-essential cmake \
     && rm -rf /var/lib/apt/lists/*
 
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund --include=dev
+
 COPY requirements.txt ./
-# --break-system-packages: Debian Bookworm python is "externally managed" (PEP 668);
-# this image is a purpose-built dev container, so we install into the system env.
-RUN python3 -m pip install --no-cache-dir --break-system-packages -r requirements.txt \
+RUN python3 -m pip install --no-cache-dir --break-system-packages -r requirements.txt
+
+COPY . .
+
+ENV NODE_ENV=production \
+    PORT=3101 \
+    WIKIFORGE_STATE_DIR=/app/.wiki-forge/state
+
+RUN npm run build \
+    && mkdir -p /app/output /app/output/scheduler /app/.wiki-forge/state \
     && chown -R node:node /app
 
 USER node
 
-EXPOSE 5173
+EXPOSE 3101
 
-CMD ["sh", "-c", "npm install && npm run dev -- --host 0.0.0.0"]
+CMD ["node", "--import", "tsx", "src/backend/server/httpServer.ts"]

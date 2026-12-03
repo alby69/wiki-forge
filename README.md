@@ -31,6 +31,16 @@ Non serve installare Python o Node.js! Segui questi tre semplici passaggi:
 
 L'applicazione si avvierà e il tuo browser si aprirà automaticamente su **http://localhost:5173**. Gli script di avvio ricostruiscono le immagini locali e interrompono l'avvio se un servizio non parte; se la porta 5173 è già occupata, imposta `WIKIFORGE_UI_PORT` prima dell'avvio per usare una porta diversa.
 
+### Anteprima
+
+| Login | Workspace |
+|---|---|
+| ![Login](docs/riferimenti/screenshots/login.jpg) | ![Workspace](docs/riferimenti/screenshots/workspace.jpg) |
+
+Le immagini sono generate dall'immagine container con il vault demo
+(`docs/riferimenti/screenshots/`); le anteprime di Review Studio sono in
+[`docs/riferimenti/mockups/`](docs/riferimenti/mockups/README.md).
+
 ---
 
 ## ✨ System Architecture & Key Enhancements (v4.1)
@@ -77,8 +87,7 @@ L'applicazione si avvierà e il tuo browser si aprirà automaticamente su **http
 - **[`docs/guida/TUTORIAL.md`](docs/guida/TUTORIAL.md)** — interfaccia Web UI, workflow in 5 fasi, comandi chat e troubleshooting.
 - **[`docs/guida/THESIS_GUIDE.md`](docs/guida/THESIS_GUIDE.md)** — tesi magistrale come knowledge base dinamica e PDF finale.
 - **[`docs/guida/STARTUP.md`](docs/guida/STARTUP.md)** — da una wiki esistente a un nuovo progetto.
-- **Screenshot UI/UX**: la cartella **[`img/`](img/)** contiene le schermate aggiornate (21 immagini, JPG 1920×1080) per lo **studente** (01–13) e il **Knowledge Engineer** (14–21).
-- **Review Studio (mockup e anteprime)**: **[`docs/riferimenti/mockups/`](docs/riferimenti/mockups/README.md)** contiene il prototipo interattivo e le 5 anteprime.
+- **Screenshot**: [`docs/riferimenti/screenshots/`](docs/riferimenti/screenshots/) contiene le schermate aggiornate dell'app (login e workspace); [`docs/riferimenti/mockups/`](docs/riferimenti/mockups/README.md) contiene il prototipo interattivo di Review Studio e le relative anteprime. La cartella `img/` conserva solo gli sfondi di login.
 - **Research Studio**: le sei schede sono descritte in **[`docs/help/research-studio.md`](docs/help/research-studio.md)** e in [`docs/architettura/ARCHITECTURE.md`](docs/architettura/ARCHITECTURE.md) §3.4.
 - **Study Studio**: le sette schede sono descritte in **[`docs/help/study-studio.md`](docs/help/study-studio.md)** e in [`docs/architettura/ARCHITECTURE.md`](docs/architettura/ARCHITECTURE.md) §3.4.
 
@@ -201,7 +210,63 @@ ripristina i file dal backup creato durante la migrazione.
 | `src-tauri/` | **Sperimentale** | Scaffold Tauri v2 non collegato a build o release; versione e icone da allineare. |
 | `extension/` | **Sperimentale** | Prototipo MV3 di web clipper, non pubblicato né verificato in CI; l'ingestione supportata è `clip2md.py`. |
 
-La decisione finale su questi due componenti è tracciata nella fase corrispondente della [ROADMAP](ROADMAP.md).
+La decisione finale su questi due componenti è tracciata nella fase corrispondente della [ROADMAP](ROADMAP.md): restano **sperimentali** e non fanno parte della release web verificata.
+
+---
+
+## 📦 Distribuzione e comunità
+
+### Immagini container
+
+La release **v4.2.0** pubblica su GHCR:
+
+| Servizio | Immagine |
+|---|---|
+| Web UI + gateway | `ghcr.io/alby69/wiki-forge-ui:v4.2.0` |
+| API Node | `ghcr.io/alby69/wiki-forge-api:v4.2.0` |
+| Knowledge graph Python | `ghcr.io/alby69/wiki-forge-kg-api:v4.2.0` |
+| Worker schedulato | `ghcr.io/alby69/wiki-forge-worker:v4.2.0` |
+
+`docker-compose.prod.yml` usa le immagini pubblicate per default e le ricostruisce
+in locale se il pull non è disponibile. Variabili utili: `GHCR_OWNER` (default
+`alby69`), `WF_VERSION` (default `v4.2.0`), `WF_PORT` (default `3101`),
+`WF_ADMIN_USERNAME` e `WF_ADMIN_PASSWORD`.
+
+```bash
+# demo locale: admin / wiki-forge-demo
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up
+docker run --rm -p 3101:3101 \
+  -e WIKIFORGE_ADMIN_USERNAME=admin \
+  -e WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo \
+  ghcr.io/alby69/wiki-forge-ui:v4.2.0
+```
+
+L'immagine contiene il vault demo in `/app/projects` e la configurazione in
+`/app/config`, quindi parte anche senza volumi. Apri <http://localhost:3101> e
+accedi con le credenziali passate (mai usare la password demo su una rete
+esposta).
+
+Le quattro immagini sono firmate con **cosign keyless OIDC**. Verifica:
+
+```bash
+cosign verify ghcr.io/alby69/wiki-forge-ui:v4.2.0 \
+  --certificate-identity-regexp='.*' \
+  --certificate-oidc-issuer=https://token.actions.githubusercontent.com
+```
+
+### Release e contributi
+
+- Il versionamento è **semantico e automatico** (`semantic-release`): commit
+  Conventional Commits, changelog in [`docs/riferimenti/CHANGELOG.md`](docs/riferimenti/CHANGELOG.md),
+  tag `vX.Y.Z`, GitHub Release e immagini firmate.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) descrive setup, gate `npm run verify`,
+  convenzioni di commit e flusso PR.
+- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) adotta il Contributor Covenant 2.1.
+- La citazione accademica usa [`CITATION.cff`](CITATION.cff); la licenza è MIT
+  ([`LICENSE`](LICENSE)).
+- La guida rapida è in [`docs/guida/TRY_IN_5_MINUTES.md`](docs/guida/TRY_IN_5_MINUTES.md)
+  (italiano e inglese); la versione inglese del README è [`README.en.md`](README.en.md).
 
 ---
 

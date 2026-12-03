@@ -5,6 +5,7 @@ import { notifications } from '@frontend/services/notificationService';
 import { t } from '@frontend/core/i18n/strings';
 import { bindResizer } from '@frontend/core/ui/resizer';
 import { canUseOperation } from '@frontend/core/auth';
+import { TREE_CHILD_PAGE_SIZE, paginateTreeItems } from '@frontend/core/utils/treePagination';
 
 interface TreeNode {
   name: string;
@@ -50,6 +51,8 @@ export class Sidebar {
   private selectedOkfFilter: 'all' | 'human-reviewed' | 'machine-confirmed' | 'unverified' | 'stale' = 'all';
   private selectedTags = new Set<string>();
   private expanded = new Set<string>(['wiki']);
+  /** Per-folder render window (Phase 102): folder path -> rendered children. */
+  private folderLimits = new Map<string, number>();
   private tagCloudCollapsed = false;
   private tagCloudHeight: number;
   private onSelectNoteCb?: (noteId: string) => void;
@@ -323,9 +326,7 @@ export class Sidebar {
           <span>📁 ${escapeHtml(node.name)}</span>
         </div>`;
       if (isExpanded) {
-        for (const child of node.children.values()) {
-          html += this.renderNode(child, depth + 1);
-        }
+        html += this.renderChildWindow(node.path, Array.from(node.children.values()), depth + 1);
       }
     } else {
       if (q && !((node.note?.title.toLowerCase().includes(q) ?? false) || node.path.toLowerCase().includes(q))) {
@@ -346,11 +347,31 @@ export class Sidebar {
     return html;
   }
 
+  /**
+   * Render a bounded window of a folder's children. Phase 102: large folders
+   * expose a "show more" row instead of materialising the whole subtree.
+   * While a search is active we paginate the *matching* children so a result
+   * beyond the first page is never hidden by non-matching siblings.
+   */
+  private renderChildWindow(folderPath: string, children: TreeNode[], depth: number): string {
+    const q = this.query.trim().toLowerCase();
+    const candidates = q ? children.filter(child => this.folderHasMatch(child, q)) : children;
+    const page = paginateTreeItems(candidates, this.folderLimits.get(folderPath) ?? TREE_CHILD_PAGE_SIZE);
+    let html = page.items.map(child => this.renderNode(child, depth)).join('');
+    if (page.hasMore) {
+      const pad = 8 + depth * 14;
+      html += `
+        <div class="tree-show-more" data-show-more="${escapeHtml(folderPath)}" role="button" tabindex="0"
+             style="padding: 4px 8px 4px ${pad}px; font-size: 12px; color: #63b3ed; cursor: pointer; border-radius: 4px; user-select: none;">
+          ▾ Mostra altri ${page.hidden} elementi
+        </div>`;
+    }
+    return html;
+  }
+
   public async render(): Promise<void> {
     const root = await this.buildTree(this.getVisibleNotes());
-    const treeHTML = Array.from(root.children.values())
-      .map(child => this.renderNode(child, 0))
-      .join('');
+    const treeHTML = this.renderChildWindow('', Array.from(root.children.values()), 0);
 
     const tagTree = this.getTagTree();
     const tagsHTML = tagTree
@@ -546,6 +567,25 @@ this.container.innerHTML = `
         event.stopPropagation();
         if (filePath) this.selectedItemPath = filePath;
         this.actionCb.onContextMenu(noteId, filePath || '', event);
+      });
+    });
+
+    // Phase 102 — grow the render window for a folder instead of materialising
+    // every child at once.
+    this.container.querySelectorAll<HTMLElement>('.tree-show-more').forEach(item => {
+      const showMore = (e: Event) => {
+        e.stopPropagation();
+        const folderPath = item.getAttribute('data-show-more') ?? '';
+        const current = this.folderLimits.get(folderPath) ?? TREE_CHILD_PAGE_SIZE;
+        this.folderLimits.set(folderPath, current + TREE_CHILD_PAGE_SIZE);
+        void this.refresh();
+      };
+      item.addEventListener('click', showMore);
+      item.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          showMore(e);
+        }
       });
     });
 

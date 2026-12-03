@@ -25,7 +25,10 @@ function clientPath() {
 }
 
 function relative(file) {
-  return path.isAbsolute(file) && file.startsWith(`${REPO_ROOT}${path.sep}`) ? path.relative(REPO_ROOT, file) : file;
+  if (!(path.isAbsolute(file) && file.startsWith(`${REPO_ROOT}${path.sep}`))) return file;
+  // Normalise to POSIX separators so generated output is identical on Windows
+  // and Unix (the committed client must pass `python-contract:check` everywhere).
+  return path.relative(REPO_ROOT, file).split(path.sep).join('/');
 }
 
 function pascalCase(value) {

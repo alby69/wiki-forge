@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 import migrate_state_roots
 from src.backend.wikiforge.procedures import ProcedureEngine
 
@@ -133,6 +135,7 @@ def test_procedure_engine_ignores_legacy_state(tmp_path: Path) -> None:
     assert [run["run_id"] for run in engine.list_runs()] == ["run-example"]
 
 
+@pytest.mark.skipif(shutil.which("sh") is None, reason="entrypoint.sh needs a POSIX shell")
 def test_entrypoint_warns_only_while_legacy_root_exists(tmp_path: Path) -> None:
     vault = _vault(tmp_path)
     entrypoint = REPO_ROOT / "entrypoint.sh"

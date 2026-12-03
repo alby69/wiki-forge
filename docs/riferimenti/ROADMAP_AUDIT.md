@@ -61,10 +61,10 @@ Generato dalla Fase 105. Ogni deliverable e criterio di accettazione delle fasi 
 | 101 | Stato wizard lato server | `procedures/wizard_state.json`, `wizard.py` | ✅ |
 | 101 | axe, i18n CI, budget UI, ripresa UI | Assenti | 🔄 Fase 101b |
 | 102 | Generatore vault 1k/10k/50k | `scripts/gen_bench_vault.py` | ✅ |
-| 102 | `npm run bench` | `package.json` (solo generazione + echo) | ⚠️ Parziale → Fase 102b |
-| 102 | Benchmark reali, `PERFORMANCE.md`, virtualizzazione/backpressure | Assenti | 🔄 Fase 102b |
+| 102 | `npm run bench` | `scripts/bench.mjs`, `package.json` (`npm run bench`) | ✅ Fase 102b completata |
+| 102 | Benchmark reali, `PERFORMANCE.md`, virtualizzazione/backpressure | `scripts/bench.mjs`, `docs/riferimenti/PERFORMANCE.md`, `treePagination.ts`, `graphRendering.ts`, `GraphEventHub`, test dedicati | ✅ |
 | 103 | CONTRIBUTING, CoC, CITATION | `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff` | ✅ |
-| 103 | GHCR, cosign, compose prod, release v4.2.0, README.en | Assenti o incompleti | 🔄 Fase 103b |
+| 103 | GHCR, cosign, compose prod, release v4.2.0, README.en | `docker-compose.prod.yml`, `Dockerfile.ui/.api/.kg-api/.worker`, `docker-publish.yml`, `release.yml`, `.releaserc.json`, `README.en.md`, CHANGELOG `4.2.0`, procedura di recupero `v4.2.0` | 🔄 Preparato in locale; pubblicazione `v4.2.0`, GHCR `ui/api/kg-api/worker`+cosign in attesa di autorizzazione (103b) |
 | 103 | Decisione `src-tauri/`/`extension/` | `README.md` (sperimentali) | ✅ |
 | 104 | `MANIFEST_GAPS.md` generato | `scripts/gen_manifest_gaps.mjs`, `docs/riferimenti/MANIFEST_GAPS.md` | ✅ |
 | 104 | Soglia gap decrescente | `GAP_THRESHOLD = 10` in `gen_command_manifest.mjs` | ⚠️ Parziale: meccanismo non decrescente automaticamente |
@@ -73,7 +73,7 @@ Generato dalla Fase 105. Ogni deliverable e criterio di accettazione delle fasi 
 
 ## Riepilogo
 
-- Fasi confermate ✅: 90, 91, 94, 95, 104.
-- Fasi con residui documentati e riportate a 🔄: 93, 96, 97, 98, 99, 100, 101, 102, 103.
-- Fase 103 resta parzialmente coperta dalla documentazione comunità; la distribuzione verificabile è tracciata in 103b.
+- Fasi confermate ✅: 90, 91, 94, 95, 102, 104.
+- Fasi con residui documentati e riportate a 🔄: 93, 96, 97, 98, 99, 100, 101, 103.
+- Fase 103: preparazione locale completa (comunità, packaging verificabile, riallineamento `v4.2.0`, recupero release); resta pubblicazione autorizzata tracciata in 103b.
 - Le discrepanze R1–R7 della specifica v2 sono state riconciliate: dashboard e sezioni ora concordano, il blocco duplicato della Fase 95 è stato rimosso, i numeri sono generati dal manifest, la suite injection ha un'asserzione ≥20 payload e le sotto-fasi elencano i residui reali.

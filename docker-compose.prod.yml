@@ -1,5 +1,9 @@
 # docker-compose.prod.yml — production-style composition (Phase 103/103b).
-# Uses published GHCR images where available; build locally with `docker compose -f docker-compose.prod.yml build`.
+# Uses published GHCR images by default; build locally with
+# `docker compose -f docker-compose.prod.yml build`.
+# Override GHCR_OWNER and WF_VERSION to use a fork or another release.
+# The local demo boots with admin / wiki-forge-demo; override
+# WF_ADMIN_USERNAME and WF_ADMIN_PASSWORD before exposing the service.
 name: wiki-forge-prod
 
 services:
@@ -13,13 +17,26 @@ services:
       NODE_ENV: production
       PORT: "3101"
       WIKIFORGE_STATE_DIR: /app/.wiki-forge/state
-      WIKIFORGE_PROJECT_ROOT: /app/projects
+      WIKIFORGE_USER_STORE_FILE: /app/.wiki-forge/state/users.json
+      WIKIFORGE_EMBED_SCHEDULER: "false"
+      FASTAPI_SERVER_URL: http://kg-api:8000
+      # Local demo bootstrap. Change both before exposing the service.
+      WIKIFORGE_ADMIN_USERNAME: ${WF_ADMIN_USERNAME:-admin}
+      WIKIFORGE_ADMIN_PASSWORD: ${WF_ADMIN_PASSWORD:-wiki-forge-demo}
     ports:
       - "${WF_PORT:-3101}:3101"
     volumes:
       - ./projects:/app/projects
       - wf-state:/app/.wiki-forge/state
       - ./config:/app/config
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "fetch('http://127.0.0.1:3101/api/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     depends_on:
       kg-api:
         condition: service_started
@@ -30,16 +47,26 @@ services:
       context: .
       dockerfile: Dockerfile.api
     restart: unless-stopped
+    profiles: ["api"]
     environment:
       NODE_ENV: production
+      PORT: "3101"
       WIKIFORGE_STATE_DIR: /app/.wiki-forge/state
+      WIKIFORGE_USER_STORE_FILE: /app/.wiki-forge/state/users.json
+      WIKIFORGE_EMBED_SCHEDULER: "false"
+      FASTAPI_SERVER_URL: http://kg-api:8000
+      # Local demo bootstrap. Change both before exposing the service.
+      WIKIFORGE_ADMIN_USERNAME: ${WF_ADMIN_USERNAME:-admin}
+      WIKIFORGE_ADMIN_PASSWORD: ${WF_ADMIN_PASSWORD:-wiki-forge-demo}
     ports:
-      - "${WF_API_PORT:-3101}:3101"
+      - "${WF_API_PORT:-3102}:3101"
     volumes:
       - ./projects:/app/projects
       - wf-state:/app/.wiki-forge/state
       - ./config:/app/config
-    profiles: ["api"]
+    depends_on:
+      kg-api:
+        condition: service_started
 
   kg-api:
     image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-kg-api:${WF_VERSION:-v4.2.0}
@@ -53,8 +80,17 @@ services:
       - ./projects:/wiki/projects
       - wf-state:/wiki/.wiki-forge/state
       - ./config:/wiki/config
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
-  # `worker` shares the kg-api image; run scheduled scheduler separately when needed.
   worker:
     image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-worker:${WF_VERSION:-v4.2.0}
     build:
@@ -63,11 +99,15 @@ services:
     restart: unless-stopped
     profiles: ["worker"]
     environment:
-      WIKIFORGE_STATE_DIR: /wiki/.wiki-forge/state
+      WIKIFORGE_STATE_DIR: /app/.wiki-forge/state
+      WIKIFORGE_EMBED_SCHEDULER: "true"
     volumes:
-      - ./projects:/wiki/projects
-      - wf-state:/wiki/.wiki-forge/state
-      - ./config:/wiki/config
+      - ./projects:/app/projects
+      - wf-state:/app/.wiki-forge/state
+      - ./config:/app/config
+    depends_on:
+      kg-api:
+        condition: service_started
 
 volumes:
   wf-state:

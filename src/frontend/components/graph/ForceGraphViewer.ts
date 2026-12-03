@@ -1,6 +1,11 @@
 import ForceGraph from 'force-graph';
 import { IGraphViewer } from '@frontend/core/interfaces/IGraphViewer';
 import { GraphData, GraphFilterOptions, GraphNode } from '@frontend/core/types/graph';
+import {
+  MAX_GRAPH_TEXT_ALTERNATIVE_NODES,
+  shouldDrawGraphLabel,
+  windowItems,
+} from '@frontend/core/utils/graphRendering';
 
 interface LinkEnd {
   source: string | GraphNode;
@@ -184,10 +189,10 @@ export class ForceGraphViewer implements IGraphViewer {
     existing?.remove();
     const nodes = this.data.nodes;
     const links = this.data.links as LinkEnd[];
-    const titleFor = (id: string): string => {
-      const node = nodes.find((n) => n.id === id);
-      return node?.label || id;
-    };
+    // Build the title index once: `.find()` per edge is O(n²) on 10k notes.
+    const titles = new Map<string, string>();
+    for (const node of nodes) titles.set(node.id, node.label || node.id);
+    const titleFor = (id: string): string => titles.get(id) ?? id;
     const alt = document.createElement('div');
     alt.className = 'wf-graph-text-alt';
     alt.setAttribute('role', 'region');
@@ -197,12 +202,18 @@ export class ForceGraphViewer implements IGraphViewer {
     const summary = document.createElement('p');
     summary.textContent = `Grafo con ${nodes.length} nodi e ${links.length} collegamenti.`;
     const list = document.createElement('ul');
-    for (const node of nodes) {
+    const window = windowItems(nodes, MAX_GRAPH_TEXT_ALTERNATIVE_NODES);
+    for (const node of window.items) {
       const item = document.createElement('li');
       const name = node.label || node.id;
       const connected = [...(this.adjacency.get(node.id) ?? [])].map(titleFor);
       item.textContent = connected.length ? `${name} — collegato a: ${connected.join(', ')}` : `${name} — nessun collegamento`;
       list.appendChild(item);
+    }
+    if (window.hidden > 0) {
+      const rest = document.createElement('li');
+      rest.textContent = `… e altre ${window.hidden} note (usa ricerca o filtri per restringere il grafo).`;
+      list.appendChild(rest);
     }
     alt.append(summary, list);
     this.container.appendChild(alt);
@@ -281,11 +292,13 @@ export class ForceGraphViewer implements IGraphViewer {
     }
 
     const fontSize = Math.max(2.5, 11 / globalScale);
-    ctx.font = `${fontSize}px Sans-Serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = active ? '#f8fafc' : 'rgba(203,213,225,0.4)';
-    ctx.fillText(node.label, node.x, node.y + r + 1);
+    if (shouldDrawGraphLabel(this.data.nodes.length, globalScale, node.id === this.activeId())) {
+      ctx.font = `${fontSize}px Sans-Serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = active ? '#f8fafc' : 'rgba(203,213,225,0.4)';
+      ctx.fillText(node.label, node.x, node.y + r + 1);
+    }
   };
 
   private tooltip(node: any): string {

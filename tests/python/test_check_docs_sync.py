@@ -132,3 +132,30 @@ def test_absolute_cloud_claim_is_rejected(tmp_path: Path) -> None:
 
     errors = check_docs_sync.check_local_cloud_claims(root)
     assert any("must not promise" in error for error in errors)
+
+
+def _version_fixture(tmp_path: Path, version: str, changelog: str) -> Path:
+    (tmp_path / "package.json").write_text(
+        f'{{"name": "fixture", "version": "{version}"}}', encoding="utf-8"
+    )
+    changelog_path = tmp_path / "docs" / "riferimenti" / "CHANGELOG.md"
+    changelog_path.parent.mkdir(parents=True, exist_ok=True)
+    changelog_path.write_text(changelog, encoding="utf-8")
+    return tmp_path
+
+
+def test_semantic_release_heading_matches_package_version(tmp_path: Path) -> None:
+    root = _version_fixture(tmp_path, "1.0.0", "# 1.0.0 (2026-12-02)\n\n### Bug Fixes\n")
+    assert check_docs_sync.check_version_sync(root) == []
+
+
+def test_conventional_changelog_heading_matches_package_version(tmp_path: Path) -> None:
+    root = _version_fixture(
+        tmp_path, "4.2.0", "# Changelog\n\n## [4.2.0](https://example) (2026-12-02)\n"
+    )
+    assert check_docs_sync.check_version_sync(root) == []
+
+
+def test_version_mismatch_is_rejected(tmp_path: Path) -> None:
+    root = _version_fixture(tmp_path, "1.0.0", "# 4.1.0 (2026-12-02)\n")
+    assert any("Version mismatch" in error for error in check_docs_sync.check_version_sync(root))

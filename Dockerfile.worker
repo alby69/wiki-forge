@@ -1,16 +1,27 @@
-# Dockerfile.worker — scheduled scheduler/watcher worker (Phase 103/103b).
+# Dockerfile.worker — scheduled scheduler/watcher worker.
 FROM node:22-bookworm-slim
+
 WORKDIR /app
-ENV WIKIFORGE_EMBED_SCHEDULER=true
+
+ENV WIKIFORGE_EMBED_SCHEDULER=true \
+    NODE_ENV=production
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 python3-pip pandoc build-essential cmake \
     && rm -rf /var/lib/apt/lists/*
-COPY package*.json ./
+
+COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --include=dev
+
 COPY requirements.txt ./
 RUN python3 -m pip install --no-cache-dir --break-system-packages -r requirements.txt
+
 COPY . .
-RUN npm run build && chown -R node:node /app
-ENV NODE_ENV=production
+
+RUN npm run build \
+    && mkdir -p /app/output /app/output/scheduler /app/.wiki-forge/state \
+    && chown -R node:node /app
+
 USER node
-CMD ["sh", "-c", "node --import tsx src/backend/server/httpServer.ts"]
+
+CMD ["node", "--import", "tsx", "bin/worker.ts"]

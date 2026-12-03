@@ -2,10 +2,10 @@
 
 ## Riferimenti
 
+* [4.2.0 (2026-12-03)](changelog.md) — Release di distribuzione Fase 103 / 103b: packaging verificabile e
 * [Caricare documenti](help-caricare-documenti.md) — Argomenti: carica, upload, importa, import, file, pdf, docx, drop, trascina, fonti, sorgenti, sources, web clipper, notebooklm
 * [Catalogo sicurezza e automazione degli script](script-automation-reference.md) — Questo è il catalogo unico usato dal Policy Agent F5, dalla coda F6, dal pannello Script Control Panel e dalla tab 🤖 Agenti & Schedule. Le classi workspace…
 * [Catalogo unico dei comandi slash](slash-commands-reference.md) — Questo documento è la sorgente umana unica dei comandi slash di Wiki-Forge. README.md, TUTORIAL.md, docs/help/chat-comandi.md e l'agente fanno riferimento a…
-* [Changelog](changelog.md) — All notable changes to the wiki-forge template will be documented in this file.
 * [Command Manifest (generato)](command-manifest.md) — Documentazione wiki-forge: Command Manifest (generato).
 * [Compilare le fonti](help-compilare.md) — Argomenti: compila, compile, compilazione, ingesta, ingest, recompile, convert, pipeline, barra avanzamento
 * [Developer Mode e strumenti](help-modalita-dev.md) — Argomenti: dev, developer, modalità, mode, workbench, ke, tools, script, avanzato, skills, automazione, schedulazione, agenti

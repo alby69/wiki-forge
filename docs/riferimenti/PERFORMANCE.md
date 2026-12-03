@@ -42,12 +42,22 @@ Results are printed as JSON on stdout and written to `.wiki-forge/health/bench/l
 
 `computeP95` (deterministic, in `scripts/bench.mjs`) computes the 95th percentile via sorted-rank. `checkThresholds` returns `{ ok, failures }` and is covered by `tests/bench.test.ts`, which rejects an artificial regression.
 
+## Frontend render budget
+
+The UI does not materialise an unbounded number of DOM nodes or canvas labels:
+
+- **Note tree** (`Sidebar` + `core/utils/treePagination.ts`): every folder renders at most `TREE_CHILD_PAGE_SIZE = 200` children and shows a "Mostra altri N elementi" row that grows the window for that folder. State is per folder, so large vaults stay responsive.
+- **Graph** (`GraphService` + `ForceGraphViewer`): nodes are clustered by folder above `CLUSTER_THRESHOLD = 300` when no explicit filter is active. Above `GRAPH_LABEL_CULL_NODE_COUNT = 800`, labels are drawn only for the active node until the user zooms past `GRAPH_LABEL_ZOOM_THRESHOLD = 1.25`; nodes and links are never dropped.
+- **Graph text alternative**: the accessible list is capped at `MAX_GRAPH_TEXT_ALTERNATIVE_NODES = 500` with an explicit remainder, and titles are indexed once instead of an O(n²) lookup per edge.
+- **SSE** (`GraphEventHub`): a client with more than `MAX_CLIENT_BUFFER_BYTES = 1 MB` already buffered is skipped for that frame (it re-syncs on reconnect/next change); a broken stream is removed. Frames are never queued without bound.
+
+`tests/treePagination.test.ts`, `tests/graphRendering.test.ts` and `tests/graphEvents.test.ts` protect these budgets.
+
 ## Known limits
 
-- No virtualization of the note tree or the graph view: `buildWikiGraph` materializes all nodes/links in memory (10k → 10k nodes / 35k links; 50k → 50k nodes / ~175k links).
-- No backpressure on SSE: `GraphEventHub.publish` writes synchronously to every client; fan-out cost grows linearly with client count but was measured with 10 clients only.
+- Tree/graph rendering is bounded, but the backend DTO still materialises all nodes/links in memory (`buildWikiGraph`: 10k → 10k nodes / 35k links; 50k → 50k nodes / ~175k links).
+- SSE fan-out is backpressure-safe but cost still grows linearly with the number of clients; the benchmark measures 10 clients only.
 - Indexing and audit are O(n²) because `computeBacklinks` and audit resolve every wikilink by scanning all notes.
 - `/reindex` shells out to `scripts/okf_reindex.py` and rewrites bundle indexes; cost grows with note count.
 - The benchmark measures the Node/TypeScript server path only; the optional FastAPI knowledge-graph service and Neo4j are not exercised.
-- Frontend graph files were not modified by this phase.
-- 10k is the recommended CI size; keep the 10k run under ~60s for indexing+audit+reindex? Measured 10k indexing+audit+reindex ≈ 40s combined.
+- 10k is the recommended CI size; measured 10k indexing+audit+reindex ≈ 40s combined.

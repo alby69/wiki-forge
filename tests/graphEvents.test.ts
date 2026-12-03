@@ -81,6 +81,40 @@ describe('C7 — real-time graph propagation', () => {
     assert.equal(second.writableEnded, true);
   });
 
+  it('drops frames for saturated clients and removes broken streams', () => {
+    const hub = new GraphEventHub();
+    const healthy = new PassThrough();
+    const chunks: string[] = [];
+    healthy.on('data', (chunk: Buffer) => chunks.push(chunk.toString()));
+
+    let slowWrites = 0;
+    const slow = {
+      writableLength: GraphEventHub.MAX_CLIENT_BUFFER_BYTES,
+      write: () => { slowWrites += 1; throw new Error('must not write to a saturated client'); },
+    } as unknown as http.ServerResponse;
+    const broken = {
+      writableLength: 0,
+      write: () => { throw new Error('broken stream'); },
+    } as unknown as http.ServerResponse;
+
+    hub.addClient(slow, 'alpha');
+    hub.addClient(broken, 'alpha');
+    hub.addClient(healthy as unknown as http.ServerResponse, 'alpha');
+    assert.equal(hub.size, 3);
+
+    const frame = graphChangedFrame('browser', { projectId: 'alpha', id: 'note' });
+    assert.equal(hub.publish(frame), 1);
+    assert.equal(slowWrites, 0);
+    assert.equal(hub.size, 2);
+    assert.match(chunks.join(''), /"origin":"browser"/);
+
+    // The saturated client is skipped, not disconnected; the healthy one still
+    // receives every frame.
+    assert.equal(hub.publish(frame), 1);
+    assert.equal(hub.size, 2);
+    hub.close();
+  });
+
   it('parses SSE frames and adapts server GraphData without touching GraphService', () => {
     const parsed = parseGraphFrame(JSON.stringify({
       type: 'graph:changed', event: 'graph:changed', origin: 'neo4j', id: 'alpha', revision: 7,

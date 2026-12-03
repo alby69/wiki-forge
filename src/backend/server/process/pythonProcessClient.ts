@@ -2,9 +2,21 @@ import { spawn, spawnSync, type ChildProcess, type ChildProcessWithoutNullStream
 import { spawnManaged, runScript, type ManagedProcess, type ScriptRunOptions, type ScriptRunResult } from './scriptRunner';
 import { evaluateEgressSync } from '@shared/domain/egressPolicy';
 
+function isNodeScript(command: string): boolean {
+  return /\.(?:mjs|cjs|js)$/i.test(command);
+}
+
+/** Windows cannot execute a `.mjs` shebang directly; route it through Node. */
+function commandInvocation(command: string, args: readonly string[]): { command: string; args: string[] } {
+  return isNodeScript(command)
+    ? { command: process.execPath, args: [command, ...args] }
+    : { command, args: [...args] };
+}
+
 function probe(command: string): boolean {
+  const invocation = commandInvocation(command, ['--version']);
   try {
-    return spawnSync(command, ['--version'], { stdio: 'ignore' }).status === 0;
+    return spawnSync(invocation.command, invocation.args, { stdio: 'ignore' }).status === 0;
   } catch {
     return false;
   }
@@ -37,12 +49,14 @@ function enforceEgressArgs(args: readonly unknown[]): void {
 
 export function spawnPython(command: string, args: readonly string[], options?: SpawnOptions): ChildProcessWithoutNullStreams {
   enforceEgressArgs(args);
-  return (options ? spawn(command, [...args], options) : spawn(command, [...args])) as ChildProcessWithoutNullStreams;
+  const invocation = commandInvocation(command, args);
+  return (options ? spawn(invocation.command, invocation.args, options) : spawn(invocation.command, invocation.args)) as ChildProcessWithoutNullStreams;
 }
 
 export function spawnPythonSync(command: string, args: readonly string[], options?: SpawnSyncOptions): SpawnSyncReturns<string> {
   enforceEgressArgs(args);
-  return spawnSync(command, [...args], options) as SpawnSyncReturns<string>;
+  const invocation = commandInvocation(command, args);
+  return spawnSync(invocation.command, invocation.args, options) as SpawnSyncReturns<string>;
 }
 
 export function spawnPythonManaged(options: ScriptRunOptions): ManagedProcess {

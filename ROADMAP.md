@@ -79,8 +79,8 @@ di [`docs/README.md`](docs/README.md).
 | 99 | Pubblicazione e interoperabilità accademica | ✅ | Import BibTeX/CSL-JSON/Zotero, `[@chiave]`, CSL PDF, DOCX, sito statico `stable`, compatibilità Obsidian. |
 | 100 | Pack di dominio (verticali) | ✅ | Sei pack, `wf pack`, wizard, lint+SHACL+L3; vedi 100b. |
 | 101 | Accessibilità, UX e wizard persistente | ✅ | Wizard server-side+localStorage; focus trap; ARIA; grafo testuale; axe WCAG2.2AA; i18n; budget UI; vedi 101b. |
-| 102 | Scalabilità e prestazioni | 🔄 | Generatore vault; residuo benchmark reali e documentazione (vedi 102b). |
-| 103 | Release, distribuzione e comunità | 🔄 | Documentazione comunità; residuo release/firme/README.en (vedi 103b). |
+| 102 | Scalabilità e prestazioni | ✅ | Completata: generatore vault, benchmark 1k/10k/50k e budget UI; render finestrato di albero/grafo e backpressure SSE (vedi 102b). |
+| 103 | Release, distribuzione e comunità | 🔄 | Preparazione locale completa; resta pubblicazione autorizzata 4.2.0, GHCR+cosign (vedi 103b). |
 | 104 | Burn-down dei gap del manifest e copertura comandi | ✅ | 0 gap noti, soglia 10, case dedicato per i comandi richiesti. |
 | 93b | Centralizzazione spawn Python | ✅ | Confine unico `pythonProcessClient.ts`, gate `pythonSpawnBoundary` in verify; client HTTP tipizzato generato per il servizio kg-api. |
 | 96b | Egress e confine di turno | ✅ | `egressPolicy.ts` con allowlist+SSRF+decision audit, `untrusted` per upload/conversioni, redazione Admin, dominio risk; suite red-team end-to-end + audit di turno; SSRF `[::1]` corretto. |
@@ -482,7 +482,7 @@ accettazione verificati e `npm run verify` verde.
 - Budget prestazioni UI `tests/e2e/performance.spec.ts` su vault di prova: editor pronto <10s, grafo pronto <6s.
 - Ripresa wizard in UI `tests/e2e/wizardResume.spec.ts`: reload a metà passo riprende lo step corretto (`OnboardingWizard` persistenza `localStorage` `wf.wizard.*`).
 - Verifica: `npx playwright test tests/e2e/accessibility.spec.ts`, `wizardResume`, `performance`, `node --import tsx --test tests/i18nCompleteness.test.ts`, `npm run verify` verdi.
-## Phase 102 — Scalabilità e prestazioni 🔄 In progress
+## Phase 102 — Scalabilità e prestazioni ✅ Done
 
 **Goal:** Dimostrare che regge 10.000 note, non solo 100.
 
@@ -495,6 +495,14 @@ accettazione verificati e `npm run verify` verde.
 **Criteri di accettazione:**
 - Su 10k note ricerca p95 e salvataggio+reindex incrementale entro soglie protette da test di regressione.
 - Il grafo non blocca il thread UI oltre il budget definito.
+
+**Done:**
+- `scripts/gen_bench_vault.py` e `scripts/bench.mjs` (`npm run bench`) misurano avvio, indicizzazione, ricerca p95, `WikiGraphDto`, SSE, `/audit` e `/reindex` su 1k/10k/50k note; soglie p95 in `tests/bench.test.ts`.
+- 10k note (esecuzione reale): searchP95 **90ms < 200**, reindex **17.552s < 25s**, indexing 19.398s, graphDto 11.537s, audit 11.213s, SSE 0.17ms, startup 521ms; `pass=true`.
+- **Albero finestrato**: `src/frontend/core/utils/treePagination.ts` limita a 200 figli per cartella e offre "Mostra altri N elementi"; `Sidebar` mantiene il limite per cartella. Test `tests/treePagination.test.ts`.
+- **Grafo a budget**: clustering per cartella sopra 300 nodi, culling delle etichette sopra 800 nodi finché non si zooma oltre 1.25, indice titoli O(1) e alternativa testuale limitata a 500 voci (`src/frontend/core/utils/graphRendering.ts`, `ForceGraphViewer`). Test `tests/graphRendering.test.ts`.
+- **Backpressure SSE**: `GraphEventHub` salta i client con oltre 1 MB in buffer e rimuove gli stream rotti, senza accodare frame (`tests/graphEvents.test.ts`).
+- `docs/riferimenti/PERFORMANCE.md` documenta metodo, misure 1k/10k/50k, soglie, budget frontend e limiti residui (O(n²) backlink/audit, `okf_reindex`, fan-out lineare, 50k advisory). Verifica: `npm run verify` verde.
 
 ## Phase 102b — Benchmark e limiti noti ✅ Done
 
@@ -511,8 +519,8 @@ accettazione verificati e `npm run verify` verde.
 **Done:**
 - `scripts/gen_bench_vault.py` vault deterministico (seed 42) 1k/10k/50k; `scripts/bench.mjs` (`computeP95`, `checkThresholds`, `DEFAULT_THRESHOLDS`, `--counts`, `--vault-root`, `--out`, `--sse-clients`, `--search-iterations`, scrive `.wiki-forge/health/bench/latest.json`, exit 1 su regressione) misura avvio/indicizzazione/ricerca p95/`WikiGraphDto`/SSE fan-out `/audit`/`/reindex`; `npm run bench` (ora `gen_bench_vault` + `bench.mjs`, default 1k/10k/50k, verificato 10k **PASS**).
 - `docs/riferimenti/PERFORMANCE.md`: metodo, tabella misure 1k/10k/50k, soglie p95, limiti noti; `tests/bench.test.ts` regressione (`computeP95`, `checkThresholds`, `DEFAULT_THRESHOLDS`); `npm run verify` verde.
-- Su 10k note (esecuzione reale `npm run bench`): **searchP95 90ms <200**, **reindex 17552ms <25000**, indexing 19398<25000, graphDto 11537<15000, audit 11213<15000, SSE 0.17<1, startup 521<1000; `pass=true`, `failures=[]`.
-- **Limiti noti restanti** (tracciati, non nascosti; vedi PERFORMANCE.md e Phase 102): paginazione/virtualizzazione albero+grafo, backpressure SSE, O(n²) backlink/audit, reindex `okf_reindex`, 50k advisory non in CI.
+- Su 10k note (esecuzione reale `npm run bench`): **searchP95 90ms <200**, **reindex 17552ms <25000**, indexing 19398<20000, graphDto 11537<15000, audit 11213<15000, SSE 0.17<1, startup 521<1000; `pass=true`, `failures=[]`.
+- **Limiti noti restanti** (tracciati, non nascosti; vedi PERFORMANCE.md): O(n²) backlink/audit, reindex `okf_reindex`, fan-out SSE lineare nel numero di client, 50k advisory non in CI. Albero/grafo sono finestrati e l'SSE ha backpressure (Fase 102).
 ## Phase 103 — Release, distribuzione e comunità 🔄 In progress
 
 **Goal:** Rendere il progetto installabile, citabile e trovabile.
@@ -527,6 +535,19 @@ accettazione verificati e `npm run verify` verde.
 - `docker run` dell'immagine pubblicata avvia l'app con vault demo.
 - La release `v4.2.0` (o successiva) esiste con artefatti verificabili.
 
+**Stato: preparazione locale completa, pubblicazione in attesa di autorizzazione.** (Fase mantenuta 🔄.)
+Non sono stati creati tag `v4.2.0`, GitHub Release, immagini GHCR né firme cosign; non è stato eseguito `git push`, `git tag`, `gh release create` né `cosign sign`. Il testo sotto non attesta che `v4.2.0` esista online, solo che la ricetta di recupero è pronta.
+
+**Versione e recupero `v4.2.0`:** `package.json`, `package-lock.json`, top `docs/riferimenti/CHANGELOG.md`, `CITATION.cff`, `SECURITY.md` e proiezione `projects/wikiforge/wiki/riferimenti/changelog.md` sono riallineati a `4.2.0`. La `v1.0.0` esistente è errata: il primo `semantic-release` ha girato senza tag preesistenti e ha numerato `1.0.0` l'intera storia senza distinguere feature/fix. Per recuperare **senza distruggere nulla** (e con autorizzazione esplicita di un maintainer):
+
+1. commit locale del riallineamento `4.2.0` e regenerazione docs→wiki (`python3 scripts/docs_to_wiki.py`), verifica `npm run verify`;
+2. `git tag -a v4.2.0 -m "Release v4.2.0" <commit-release>` (non riscrivere la `v1.0.0` storica; la `v1.0.0` errata va lasciata o rimossa con scelta esplicita del maintainer — `git tag -d v1.0.0 && git push origin :refs/tags/v1.0.0` — prima di procedere);
+3. `git push origin main` e `git push origin v4.2.0`;
+4. creare la GitHub Release `v4.2.0` dal tag (`gh release create v4.2.0 --notes-file docs/riferimenti/CHANGELOG.md` o UI) oppure affidarsi al `semantic-release` del workflow `.github/workflows/release.yml`;
+5. pubblicare/firmare immagini GHCR `wiki-forge-ui`, `wiki-forge-api`, `wiki-forge-kg-api`, `wiki-forge-worker`: workflow `docker-publish.yml` (reusable `workflow_call`, `on: push tags v*.*.*`, `on: release published`, `workflow_dispatch -f version=4.2.0`) costruisce in dual-arch e firma con cosign keyless OIDC; verifica `cosign verify ghcr.io/<owner>/<image>:v4.2.0 --certificate-identity-regexp=.* --certificate-oidc-issuer=https://token.actions.githubusercontent.com`.
+
+**Verifica locale del packaging (senza pubblicazione):** `docker compose -f docker-compose.prod.yml config` esito 0; `docker build -f Dockerfile.ui/.api/.kg-api/.worker`; immagine UI `wf-ui:local` eseguita con `WIKIFORGE_ADMIN_USERNAME=admin`/`WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo`: `GET /api/healthz` 200, login `source=local`, `GET /api/projects` 3 progetti, `GET /api/wiki/notes?projectId=wikiforge` 57 note. Esempio `docker run` di produzione (`docker run --rm -p 3101:3101 -e WIKIFORGE_ADMIN_USERNAME=admin -e WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo ghcr.io/alby69/wiki-forge-ui:v4.2.0`, equivalente locale con `wf-ui:local`) avvia l'app con vault demo; vedi `docs/guida/TRY_IN_5_MINUTES.md` e `README.en.md`. Bloccante finale: `gh` CLI assente, nessun `GITHUB_TOKEN`/`GH_TOKEN`, push non autorizzato; GHCR/cosign/GitHub Release non eseguibili in locale.
+
 ## Phase 103b — Release e distribuzione verificabili 🔄 In progress
 
 **Goal:** Pubblicare artefatti che l'utente possa verificare.
@@ -538,6 +559,7 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - `docker run` dell'immagine pubblicata avvia l'app con vault demo; firme cosign verificabili.
+
 ## Phase 104 — Burn-down dei gap del manifest e copertura comandi ✅ Done
 
 **Goal:** Trasformare i gap noti non bloccanti in zero, o in elenco giustificato.
@@ -781,7 +803,7 @@ momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
 - **99b** 🔄 — base BibTeX/CSL + statico `stable`; resta Zotero, `[@chiave]`→bibliografia CSL + PDF snapshot, DOCX, ricerca/grafo statico, compatibilità Obsidian verificata. *Non ancora applicato in questa ripresa.*
 - **100b** ✅ — chiusa: sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set, `wf pack list|install|remove`, `validate_packs.py` (tutti PASS **L3** su vault vuoto), `.github/workflows/packs.yml`, wizard pack+resume, avviso non-consulenza; `npm run verify` verde.
 - **101b** 🔄 — stato wizard server-side; resta `axe` WCAG 2.2 AA in Playwright, CI i18n IT/EN, budget UI, ripresa wizard in UI. *Parziale.*
-- **102b** 🔄 — `gen_bench_vault` 1k/10k/50k, `bench.mjs`, `PERFORMANCE.md`, test p95; resta virtualizzazione albero/grafo e backpressure SSE. *Applicato.*
+- **102b** ✅ — chiusa: `gen_bench_vault` 1k/10k/50k, `bench.mjs`, `PERFORMANCE.md`, test p95; Fase 102 chiusa con albero finestrato, budget di rendering del grafo e backpressure SSE. Restano solo i limiti O(n²) documentati.
 - **103b** 🔄 — documentazione comunità; resta `v4.2.0`, GHCR `ui/api/kg-api/worker`+cosign, `docker-compose.prod.yml`, `README.en.md`, guida rapida. *Non ancora applicato in questa ripresa.*
 - **113** ⬜ — E2E da 1 a ≥12 con `axe` zero serious/critical, pack completi, release firmata in CI. *Dipende da 99b/100b/101b/103b.*
 - **114** ⬜ — Optional Gemini Notebook / `notebooklm-py` interop + OKF reimport; **inserita, non implementata**.

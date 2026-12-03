@@ -1,7 +1,26 @@
 cff-version: 1.2.0
 title: Wiki-Forge
-message: "If you use this software, please cite it."
+message: "If you use Wiki-Forge in academic work, please cite it using this metadata."
 type: software
+version: 4.2.0
+date-released: "2026-12-03"
+license: MIT
+repository-code: "https://github.com/alby69/wiki-forge"
+url: "https://github.com/alby69/wiki-forge"
+abstract: >-
+  Wiki-Forge is a local-first, Obsidian-compatible knowledge-engineering
+  platform. It compiles Markdown notes into an interlinked wiki, supports hybrid
+  retrieval with citations, exports academic PDF/DOCX/static-site outputs, and
+  ships an accessible web UI with domain packs and MCP tooling.
+keywords:
+  - knowledge management
+  - knowledge engineering
+  - retrieval-augmented generation
+  - markdown
+  - obsidian
+  - digital humanities
 authors:
   - family-names: Abate
     given-names: Alberto
+    email: alberto.abate@gmail.com
+    affiliation: "Wiki-Forge project"

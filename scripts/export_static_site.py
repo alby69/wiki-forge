@@ -442,13 +442,13 @@ def export_site(wiki_dir: Path, out_dir: Path, site_title: str = "Wiki-Forge") -
     for md in sorted(wiki_dir.rglob("*.md")):
         rel = md.relative_to(wiki_dir)
         if any(part == "raw" or part.startswith("raw") for part in rel.parts):
-            skipped.append(str(rel))
+            skipped.append(rel.as_posix())
             continue
         raw_bytes = md.read_bytes()
         text = raw_bytes.decode("utf-8", errors="replace")
         meta, content = parse_frontmatter(text)
         if not is_stable(meta):
-            skipped.append(str(rel))
+            skipped.append(rel.as_posix())
             continue
         target = out_dir / rel
         target.parent.mkdir(parents=True, exist_ok=True)

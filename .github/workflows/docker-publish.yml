@@ -1,8 +1,19 @@
 name: Build & Publish Docker Images
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        description: "Release version without the leading v (e.g. 4.2.0)"
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without the leading v (e.g. 4.2.0); defaults to the current tag"
+        required: false
+        type: string
   push:
-    branches: [ main, master ]
     tags: [ 'v*.*.*' ]
   release:
     types: [ published ]
@@ -17,8 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
+        # Phase 103: exactly four distributable images; each is signed.
         include:
-          - { image: wiki-forge,      dockerfile: Dockerfile }
           - { image: wiki-forge-ui,   dockerfile: Dockerfile.ui }
           - { image: wiki-forge-api,  dockerfile: Dockerfile.api }
           - { image: wiki-forge-kg-api, dockerfile: Dockerfile.kg-api }
@@ -26,6 +37,21 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      # Normalise every trigger to `4.2.0` and `v4.2.0`. The caller passes the
+      # version from semantic-release; tag/release events carry it in the ref.
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          raw="${{ inputs.version || github.event.release.tag_name || github.ref_name }}"
+          raw="${raw#v}"
+          if [ -z "$raw" ] || [ "$raw" = "main" ] || [ "$raw" = "master" ]; then
+            echo "::error::Cannot determine a release version from '$raw'"
+            exit 1
+          fi
+          echo "tag=$raw" >> "$GITHUB_OUTPUT"
+          echo "vtag=v$raw" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -46,10 +72,11 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
+            type=raw,value=${{ steps.version.outputs.tag }}
+            type=raw,value=${{ steps.version.outputs.vtag }}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=v4.2.0,enable=${{ github.ref_name == 'v4.2.0' }}
+            type=raw,value=latest
 
       - name: Build and push
         uses: docker/build-push-action@v7
@@ -62,18 +89,15 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
 
       - name: Install cosign
-        if: matrix.image != 'wiki-forge'
         uses: sigstore/cosign-installer@v3
 
       - name: Sign image with cosign (keyless OIDC)
-        if: matrix.image != 'wiki-forge'
         run: |
           for tag in $(echo "${{ steps.meta.outputs.tags }}" | tr ',' ' '); do
             cosign sign --yes "$tag"
           done
 
       - name: Verify signature
-        if: matrix.image != 'wiki-forge'
         run: |
           tag=$(echo "${{ steps.meta.outputs.tags }}" | tr ',' '\n' | head -n1)
           cosign verify "$tag" --certificate-identity-regexp=.* --certificate-oidc-issuer=https://token.actions.githubusercontent.com

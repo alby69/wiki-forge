@@ -11,6 +11,8 @@ export interface StateStore {
   remove(key: string, expectedVersion?: number): Promise<boolean>;
   append<T>(key: string, event: T): Promise<void>;
   readAll<T>(key: string): Promise<T[]>;
+  /** Release backend resources (e.g. the SQLite handle) once the store is done. */
+  close?(): void;
 }
 
 export class StateConflictError extends Error {

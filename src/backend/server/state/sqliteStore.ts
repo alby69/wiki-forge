@@ -107,5 +107,9 @@ export function createSqliteStateStore(dbPath: string): StateStore {
       }>;
       return rows.map((r) => JSON.parse(r.event) as T);
     },
+
+    close(): void {
+      db.close();
+    },
   };
 }
