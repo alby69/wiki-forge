@@ -104,7 +104,17 @@ export default defineConfig({
       '@shared': path.resolve(__dirname, './src/shared'),
     },
   },
-  server: { host: true, port: 5173, open: false },
+  server: {
+    host: true,
+    port: 5173,
+    open: false,
+    // Large generated vaults and runtime state live under output/ and
+    // .wiki-forge/. Watching them exhausts inotify limits and breaks the dev
+    // server on real vaults (ENOSPC), so keep them out of the HMR graph.
+    watch: {
+      ignored: ['**/output/**', '**/raw/**', '**/.wiki-forge/**', '**/dist/**'],
+    },
+  },
   build: { outDir: 'dist', emptyOutDir: true },
   plugins: [proxyPlugin()],
 });

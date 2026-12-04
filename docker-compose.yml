@@ -42,7 +42,9 @@ services:
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
       - .:/app
+      - wf-node-modules:/app/node_modules
     environment:
+      - NODE_ENV=development
       - OPENCODE_BIN=/usr/local/bin/opencode
       - PORT=3001
       # Compose DNS name of the standalone FastAPI service. The Node gateway
@@ -52,7 +54,7 @@ services:
     working_dir: /app
     ports:
       - "3001:3001"
-    command: sh -c "npm install && npx tsx watch src/backend/server/httpServer.ts"
+    command: npx tsx watch src/backend/server/httpServer.ts
     depends_on:
       - kg-api
 
@@ -64,7 +66,9 @@ services:
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
       - .:/app
+      - wf-node-modules:/app/node_modules
     environment:
+      - NODE_ENV=development
       - OPENCODE_BIN=/usr/local/bin/opencode
       # Browser-facing origin: from the user's browser 127.0.0.1:3001 is the
       # published host port of the `api` service below.
@@ -75,7 +79,7 @@ services:
     working_dir: /app
     ports:
       - "${WIKIFORGE_UI_PORT:-5173}:5173"
-    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    command: sh -c "npm run dev -- --host 0.0.0.0"
     depends_on:
       - api
 
@@ -87,14 +91,16 @@ services:
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
       - .:/app
+      - wf-node-modules:/app/node_modules
     working_dir: /app
     environment:
+      - NODE_ENV=development
       - WIKIFORGE_STATE_BACKEND=${WIKIFORGE_STATE_BACKEND:-file}
       - WIKIFORGE_STATE_DIR=/app/.wiki-forge/state
       - WIKIFORGE_WORKER_CONCURRENCY=${WIKIFORGE_WORKER_CONCURRENCY:-2}
       - WIKIFORGE_WORKER_LEASE_MS=${WIKIFORGE_WORKER_LEASE_MS:-30000}
       - WIKIFORGE_WORKER_ID=${WIKIFORGE_WORKER_ID:-worker-compose}
-    command: sh -c "npm install && npm run worker"
+    command: sh -c "npm run worker"
     depends_on:
       - kg-api
 
@@ -106,7 +112,18 @@ services:
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
       - .:/app
+      - wf-node-modules:/app/node_modules
     working_dir: /app
+    environment:
+      - NODE_ENV=development
     ports:
       - "8080:8080"
-    command: sh -c "npm install && npm run mcp -- --http --port 8080"
+    command: sh -c "npm run mcp -- --http --port 8080"
+
+volumes:
+  # Shared node_modules, initialized from the image the first time the stack
+  # starts. The bind mount `.:/app` would otherwise shadow the image's
+  # dependencies, and running `npm install` in every service at once corrupted
+  # them. After changing package.json/package-lock.json, rebuild the image and
+  # recreate this volume: `docker compose down -v && docker compose up -d`.
+  wf-node-modules:
