@@ -32,7 +32,10 @@ export function corsHeadersFor(
   const origin = (Array.isArray(raw) ? raw[0] : raw)?.trim();
   const headers: Record<string, string> = {
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Project-Id, X-WikiForge-Token, Authorization',
+    // The web client adds W3C trace-context headers (`traceparent`, optional
+    // `tracestate`/`baggage`); without them preflighted cross-origin requests
+    // are rejected with ERR_FAILED.
+    'Access-Control-Allow-Headers': 'Content-Type, X-Project-Id, X-WikiForge-Token, Authorization, traceparent, tracestate, baggage',
     Vary: 'Origin',
   };
   if (origin && (policy.allowWildcard || policy.origins.has(origin))) {
