@@ -154,3 +154,11 @@ profile = "core"
 [privacy]
 mode = "normal"
 redact_secrets = true
+
+# Phase 114 — optional Gemini Notebook (ex NotebookLM) interop.
+# Off by default; requires the optional `notebooklm-py` extra and Google auth.
+# Outputs are written only under raw/notebooklm/ with status=draft.
+[integrations.notebooklm]
+enabled = false
+export_dir = "raw/notebooklm"
+profile = "default"

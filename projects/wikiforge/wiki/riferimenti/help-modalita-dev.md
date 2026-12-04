@@ -45,7 +45,7 @@ Il **pannello degli script** (Python) del progetto, per categoria:
 
 Ogni script mostra **parametri con descrizione**, pulsanti **▶ Run Tool** e **🕒 Schedula** e **console di log** con l'output. Il pulsante Schedula crea un job nell'orario suggerito usando gli stessi argomenti del form, assegna un ID automatico e avvisa quando il job mutante resta disabilitato fino all'approvazione F6; gli script `blocked` non sono schedulabili. Il badge accanto al nome (🟢 read-only, 🔵 report, 🟡 workspace, 🟠 wiki-write, 🔴 blocked) proviene dal **catalogo unico di sicurezza e automazione** — classe di rischio, orario suggerito, requisiti e argomenti predefiniti — [`SCRIPT_AUTOMATION_REFERENCE.md`](script-automation-reference.md): non duplicarlo qui.
 
-<!-- DOC_BLOCK_REF:script-automation docs/riferimenti/SCRIPT_AUTOMATION_REFERENCE.md sha256:2b2f5ed30c2053bda4a39b47f2003e5989a9b80eb5da18b1d9f5a9fa1033a25e -->
+<!-- DOC_BLOCK_REF:script-automation docs/riferimenti/SCRIPT_AUTOMATION_REFERENCE.md sha256:0adda407a643c43337647032f9faffcd867e908b56bca8372b821aeec383a45d -->
 
 ### ⚙️ Config
 Impostazioni del progetto (LLM, cartelle, OKF...): vedi *Progetti e configurazione*.

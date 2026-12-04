@@ -19,6 +19,7 @@ Questo è il catalogo unico usato dal Policy Agent F5, dalla coda F6, dal pannel
 | `conv2md` | 🟡 workspace — scrive in `raw/`, `sources/` o `docs/` | sì | no (F6) | `0 1 * * *` | — | — | Scrive in raw/: abilitare solo con approvazione F6. |
 | `enrich_cot` | 🟠 wiki-write — scrive nella wiki | sì | no (F6) | `0 2 * * *` | — | llm | Scrive note nella wiki: sempre F6. |
 | `notebooklm_import` | 🟡 workspace — scrive in `raw/`, `sources/` o `docs/` | sì | no (F6) | `10 1 * * 0` | — | — | Crea note in raw/ da export NotebookLM. |
+| `notebooklm_sync` | 🟡 workspace — scrive in `raw/`, `sources/` o `docs/` | no | no | `0 1 * * 0` | — | network | Extra opzionale notebooklm-py: scrive solo in raw/notebooklm/ con status draft; non schedulabile senza auth refresh robusto. Args: `{"status": false}` |
 | `voice_ingest` | 🟡 workspace — scrive in `raw/`, `sources/` o `docs/` | sì | no (F6) | `20 1 * * 0` | — | — | Crea note da audio/trascrizioni in raw/. |
 
 ### OKF Maintenance

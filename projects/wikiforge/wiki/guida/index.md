@@ -2,6 +2,7 @@
 
 ## Guida operativa
 
+* [Gemini Notebook (NotebookLM) — integrazione opzionale](gemini-notebook.md) — Argomenti: notebooklm, gemini notebook, notebooklm-py, integrazione, raw, draft, provenance, opzionale
 * [Guida Operativa — Tesi Magistrale e Knowledge Base Dinamica](thesis-guide.md) — Wiki-Forge trasforma la preparazione della tesi di laurea da un processo lineare e statico (lettura PDF → appunti sparsi → stesura capitoli) in un sistema…
 * [STARTUP — Da Wiki Esistente a Nuovo Progetto da Zero](startup.md) — L'obiettivo è azzerare wiki/, raw/ ed output/ senza perdere nulla: lo stato corrente viene congelato in git e può essere ripristinato in qualsiasi momento.
 * [TUTORIAL — Guida Operativa all'Uso di Wiki-Forge](tutorial.md) — Quando affronti un progetto complesso — come una Tesi Magistrale, una ricerca di mercato o un manuale operativo — accumuli decine di PDF, articoli e appunti…

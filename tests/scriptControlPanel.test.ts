@@ -72,10 +72,11 @@ describe('Script Control Panel Test Suite', () => {
     assert.ok(scriptIds.includes('ke_maturity'));
     assert.ok(scriptIds.includes('schema_infer'));
     assert.ok(scriptIds.includes('schema_lint'));
+    assert.ok(scriptIds.includes('notebooklm_sync'));
 
     // The TS registry is generated from the Python SSOT (SCRIPT_SCHEMAS).
     // A count drift here means someone edited one copy without the other.
-    assert.equal(scriptIds.length, 32);
+    assert.equal(scriptIds.length, 33);
     for (const generated of ['docs_wiki_drift', 'wiki_program_change_propose', 'wiki_program_change_apply']) {
       assert.ok(scriptIds.includes(generated), `missing generated schema ${generated}`);
     }

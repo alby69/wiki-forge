@@ -164,6 +164,60 @@ export const GENERATED_SCRIPT_REGISTRY: Record<string, ScriptDef> = {
         "notes": "Crea note in raw/ da export NotebookLM."
       }
     },
+    "notebooklm_sync": {
+      "id": "notebooklm_sync",
+      "path": "scripts/notebooklm_sync.py",
+      "displayName": "Gemini Notebook Export (optional)",
+      "category": "Ingestion",
+      "description": "Exports a Gemini Notebook (NotebookLM) read-only into raw/notebooklm/ via the optional notebooklm-py extra; outputs stay draft and untrusted.",
+      "parameters": [
+        {
+          "name": "notebook_id",
+          "label": "Notebook ID",
+          "type": "text",
+          "cliFlag": "--notebook-id",
+          "placeholder": "notebook id",
+          "description": "Notebook to export (required unless status is requested)."
+        },
+        {
+          "name": "output_dir",
+          "label": "Export Directory",
+          "type": "text",
+          "default": "raw/notebooklm",
+          "cliFlag": "--output-dir",
+          "description": "Destination root for the read-only projection."
+        },
+        {
+          "name": "status",
+          "label": "Status Only",
+          "type": "boolean",
+          "default": false,
+          "cliFlag": "--status",
+          "description": "Report enabled/installed/auth state without network calls."
+        },
+        {
+          "name": "force",
+          "label": "Force Replay After Reconciliation",
+          "type": "boolean",
+          "default": false,
+          "cliFlag": "--force",
+          "description": "Allow replay of a non-idempotent operation previously left UNKNOWN; use only after manual reconciliation."
+        }
+      ],
+      "automation": {
+        "safety": "workspace",
+        "schedulable": false,
+        "enabledDefault": false,
+        "defaultSchedule": "0 1 * * 0",
+        "defaultArgs": {
+          "status": false
+        },
+        "requires": [
+          "network"
+        ],
+        "notes": "Extra opzionale notebooklm-py: scrive solo in raw/notebooklm/ con status draft; non schedulabile senza auth refresh robusto."
+      }
+    },
     "migrate_to_okf": {
       "id": "migrate_to_okf",
       "path": "scripts/migrate_to_okf.py",

@@ -45,6 +45,7 @@ DOC_MAP: dict[str, str] = {
     "docs/guida/TUTORIAL.md": "guida/tutorial",
     "docs/guida/THESIS_GUIDE.md": "guida/thesis-guide",
     "docs/guida/STARTUP.md": "guida/startup",
+    "docs/guida/GEMINI_NOTEBOOK.md": "guida/gemini-notebook",
     # architettura
     "docs/architettura/ARCHITECTURE.md": "architettura/architecture",
     "docs/architettura/OPENAPI.md": "architettura/openapi",

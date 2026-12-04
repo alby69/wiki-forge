@@ -1161,6 +1161,7 @@ export const vaultMethods = {
     const inbound = new Set<string>();
     const outbound = new Set<string>();
     const brokenLinks: Array<{ source: string; target: string }> = [];
+    const linkIndex = this.parser.buildLinkIndex(notes);
 
     for (const note of notes) {
       if (note.outboundLinks.length > 0) outbound.add(note.path || note.id);
@@ -1169,7 +1170,7 @@ export const vaultMethods = {
         const clean = link.trim();
         if (!clean) continue;
 
-        const target = this.parser.resolveLinkTarget(clean, notes);
+        const target = this.parser.resolveLinkTargetFromIndex(clean, linkIndex);
         if (target) {
           inbound.add(target.path || target.id);
           continue;

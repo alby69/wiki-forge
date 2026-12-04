@@ -115,8 +115,8 @@ di [`docs/README.md`](docs-readme.md).
 | 110 | Ingestione robusta con report di qualità | ✅ | Report conversione, dedupe per hash/simhash e ingesto sandbox. |
 | 111 | Revisione di team e sincronizzazione Git-native | ✅ | Quattro occhi, UI revisioni e changeset→Git con round-trip SHA256. |
 | 112 | Tracing end-to-end e pannello Uso IA | ✅ | `traceparent`, span bus e dashboard operativa. |
-| 113 | Percorsi E2E, pack e distribuzione al livello dichiarato | ⬜ | E2E ≥12, pack completi e release firmate. |
-| 114 | Optional Gemini Notebook / notebooklm-py interop | ⬜ | Integrazione opzionale `notebooklm-py`, OKF reimport; non implementata. |
+| 113 | Percorsi E2E, pack e distribuzione al livello dichiarato | 🔄 | E2E ≥12 e pack verificati; resta la release firmata (103b). |
+| 114 | Optional Gemini Notebook / notebooklm-py interop | 🔄 | Adapter read-only draft/untrusted + mock test; restano pipeline completa e smoke live. |
 
 Le fasi 90–104 corrispondono alle fasi 29–43 del documento di specifica: la
 rinumerazione è necessaria perché l'introduzione dichiara chiuse le fasi 0–89.
@@ -518,7 +518,8 @@ accettazione verificati e `npm run verify` verde.
 - **Albero finestrato**: `src/frontend/core/utils/treePagination.ts` limita a 200 figli per cartella e offre "Mostra altri N elementi"; `Sidebar` mantiene il limite per cartella. Test `tests/treePagination.test.ts`.
 - **Grafo a budget**: clustering per cartella sopra 300 nodi, culling delle etichette sopra 800 nodi finché non si zooma oltre 1.25, indice titoli O(1) e alternativa testuale limitata a 500 voci (`src/frontend/core/utils/graphRendering.ts`, `ForceGraphViewer`). Test `tests/graphRendering.test.ts`.
 - **Backpressure SSE**: `GraphEventHub` salta i client con oltre 1 MB in buffer e rimuove gli stream rotti, senza accodare frame (`tests/graphEvents.test.ts`).
-- `docs/riferimenti/PERFORMANCE.md` documenta metodo, misure 1k/10k/50k, soglie, budget frontend e limiti residui (O(n²) backlink/audit, `okf_reindex`, fan-out lineare, 50k advisory). Verifica: `npm run verify` verde.
+- **Risoluzione link indicizzata**: `src/shared/domain/linkIndex.ts` costruisce una lookup O(1) per id, folder/id, titolo e path; `computeBacklinks`, `buildWikiGraph` e `executeAuditWorkflow` la usano al posto della scansione lineare per ogni link. Test `tests/backlinkIndex.test.ts` (equivalenza col resolver lineare + vault sintetico da 2.000 note).
+- `docs/riferimenti/PERFORMANCE.md` documenta metodo, misure 1k/10k/50k, soglie, budget frontend e limiti residui (`okf_reindex`, fan-out lineare, 50k advisory). Verifica: `npm run verify` verde.
 
 ## Phase 102b — Benchmark e limiti noti ✅ Done
 
@@ -536,7 +537,7 @@ accettazione verificati e `npm run verify` verde.
 - `scripts/gen_bench_vault.py` vault deterministico (seed 42) 1k/10k/50k; `scripts/bench.mjs` (`computeP95`, `checkThresholds`, `DEFAULT_THRESHOLDS`, `--counts`, `--vault-root`, `--out`, `--sse-clients`, `--search-iterations`, scrive `.wiki-forge/health/bench/latest.json`, exit 1 su regressione) misura avvio/indicizzazione/ricerca p95/`WikiGraphDto`/SSE fan-out `/audit`/`/reindex`; `npm run bench` (ora `gen_bench_vault` + `bench.mjs`, default 1k/10k/50k, verificato 10k **PASS**).
 - `docs/riferimenti/PERFORMANCE.md`: metodo, tabella misure 1k/10k/50k, soglie p95, limiti noti; `tests/bench.test.ts` regressione (`computeP95`, `checkThresholds`, `DEFAULT_THRESHOLDS`); `npm run verify` verde.
 - Su 10k note (esecuzione reale `npm run bench`): **searchP95 90ms <200**, **reindex 17552ms <25000**, indexing 19398<20000, graphDto 11537<15000, audit 11213<15000, SSE 0.17<1, startup 521<1000; `pass=true`, `failures=[]`.
-- **Limiti noti restanti** (tracciati, non nascosti; vedi PERFORMANCE.md): O(n²) backlink/audit, reindex `okf_reindex`, fan-out SSE lineare nel numero di client, 50k advisory non in CI. Albero/grafo sono finestrati e l'SSE ha backpressure (Fase 102).
+- **Limiti noti restanti** (tracciati, non nascosti; vedi PERFORMANCE.md): reindex `okf_reindex`, fan-out SSE lineare nel numero di client, 50k advisory non in CI. Albero/grafo sono finestrati, l'SSE ha backpressure e backlink/grafo/audit usano la risoluzione link indicizzata (Fase 102).
 ## Phase 103 — Release, distribuzione e comunità 🔄 In progress
 
 **Goal:** Rendere il progetto installabile, citabile e trovabile.
@@ -747,7 +748,7 @@ Non sono stati creati tag `v4.2.0`, GitHub Release, immagini GHCR né firme cosi
 - I log LLM e le chiamate di server sono strutturati via `createLogger`; i log non includono prompt, risposte o contenuti note; `InstrumentedLlmClient` ora registra sempre span anche senza budget attivo.
 - Test: `tests/observability.test.ts` verifica propagazione W3C, ≥5 span collegati e privacy; `tests/docsWikiScope.test.ts` verifica header `traceparent` sul client condiviso; manifest rigenerato: 123 route, 179 handler bus, 131 tool MCP, 0 gap.
 
-## Phase 113 — Percorsi E2E, pack e distribuzione al livello dichiarato ⬜ Todo
+## Phase 113 — Percorsi E2E, pack e distribuzione al livello dichiarato 🔄 In progress
 
 **Goal:** Ciò che il README promette è coperto da test e scaricabile.
 
@@ -759,9 +760,11 @@ Non sono stati creati tag `v4.2.0`, GitHub Release, immagini GHCR né firme cosi
 **Criteri di accettazione:**
 - Zero violazioni `axe` serious/critical; E2E ≥12 verdi; pack e release verificabili in CI.
 
-## Phase 114 — Optional Gemini Notebook / `notebooklm-py` interop ⬜ Todo
+**Stato: copertura E2E/pack verificata; resta la pubblicazione firmata.** `tests/releaseArtifacts.test.ts` verifica in modo statico che il contratto dichiarato (6 pack completi, ≥12 percorsi E2E, workflow di release/GHCR/cosign, compose prod, README.en) non regredisca. I percorsi E2E reali e `axe` girano in `npm run verify`; la release `v4.2.0` e le firme cosign restano bloccate dalla pubblicazione autorizzata (vedi Fase 103/103b), quindi la fase non passa a ✅.
 
-**Stato:** proposta inserita, **non implementata**.
+## Phase 114 — Optional Gemini Notebook / `notebooklm-py` interop 🔄 In progress
+
+**Stato:** adapter read-only opzionale implementato e testato con mock; pipeline completa (creazione notebook, research, artifacts, reimport OKF) e smoke live restano aperte.
 
 **Goal:** Permettere, in wiki-forge, di gestire end-to-end la creazione di una Knowledge Base a partire da un **Gemini Notebook** (ex NotebookLM), usando la libreria unofficial [`notebooklm-py`](https://github.com/teng-lin/notebooklm-py), e poi continuare nel flusso OKF/wiki-forge (compile, verifica, reindex, esportazione). L'integrazione è **opzionale** e non sostituisce il core local-first (`kg-api`, `defaultRetriever`, OKF v0.2): **nessuna dipendenza obbligatoria**, `npm run verify` resta verde senza secrets Google.
 
@@ -789,19 +792,21 @@ Non sono stati creati tag `v4.2.0`, GitHub Release, immagini GHCR né firme cosi
 
 **Rischi accettati (documentati):** unofficial undocumented APIs; `RPCError`, `RateLimit`, `AuthError`, `ArtifactFeatureUnavailable`, `NotFound`, `WaitTimeout`, `OperationTimeout`; Google policy/quota; citazioni non mappabili 1:1; output Gemini non ground-truth; cloud vs local-first; `notebooklm-py` version drift; Playwright/Chromium.
 
-**Non ora.** Fase solo inserita in ROADMAP; nessuna modifica codice/dependency in questo passo.
+**Done (parziale):**
+- `src/backend/wikiforge/integrations/notebooklm/adapter.py` implementa un adapter async fail-closed verso `notebooklm-py`: import lazy, feature flag `[integrations.notebooklm] enabled=false` + `WIKIFORGE_NOTEBOOKLM_ENABLED`, auth da `NOTEBOOKLM_HOME`/`NOTEBOOKLM_AUTH_JSON` (mai in repo/log), export read-only in `raw/notebooklm/<id>/`.
+- Output sempre `status: draft` e `trust: untrusted`; nessuna scrittura in `wiki/`, nessun auto-stable, nessun changeset. `manifest.json` conserva `notebook_id`/`source_id`, SHA-256 originale e redatto, citazioni non verificabili marcate `unresolved`; i segreti passano da `redact_secrets`.
+- Le operazioni remote non idempotenti sono registrate in `_notebooklm_state.json`; un esito `started`/`unknown` blocca il replay senza `--force`. Gli URL passano da `validate_url` (SSRF/loopback/metadata).
+- `scripts/notebooklm_sync.py` (`--status`, `--notebook-id`, `--output-dir`, `--force`, `--json`, `--json-schema`) è registrato in `script_schema.py` come `workspace`, non schedulabile, disabilitato di default, con extra opzionale `requirements-notebooklm.txt` fuori dal core.
+- Test mock senza rete/credenziali: `tests/python/test_notebooklm_integration.py` (draft-only, no-wiki-write, redazione, no-auto-stable, no-replay, SSRF, registry). Doc `docs/guida/GEMINI_NOTEBOOK.md` (IT+EN).
+- **Restano aperti:** `notebooks.create`, source add/wait/get_fulltext reale, research, `chat.ask` con citazioni, `artifacts.generate_*`/download, mapping artifact→nota/grafo/slide, reimport OKF completo (`/compile`, `okf_lint`, `shacl`, `/verify-citations`, `/reindex`) e la smoke live separata. Per questo la fase resta 🔄.
 
 ## Punto di ripresa (stop sessione)
 
-- **Data ripresa**: 2026-12-01. Ripartire da `npm run verify` (verde, EXIT=0).
-- **Chiuse in questa sessione**: **93b**, **96b**, **97**, **97b**, **98b**, **100b** (dettagli in `**Done:**`).
-- **Fase 0 igiene baseline**: corretto ordinamento `npm run verify` — `eval:check` ora precede `npm test` (eval E2E dipende da `.wiki-forge/health/eval/latest.json`); rimosso duplicato.
-- **Fix di sicurezza reale**: `egressPolicy.isPrivateIp` bloccava `http://[::1]/` (SSRF IPv6 `[::1]`) — corretto; suite red-team E2E `tests/security/injection/redteam.e2e.test.ts`.
-- **Osservabilità**: costo stimato `estimateCostUsd` + prezzi per provider + breakdown `byProvider`/`byCommand` + Prometheus + UI Uso IA; `tests/llmCost.test.ts`.
-- **Audit turno**: `turnGuard.getTurnAuditLog()`.
-- **Roadmap truthfulness**: prose `npm test 695/695 (+1 skip)`, `pytest 231/231`; `npm run roadmap:check` + `scripts/docs_to_wiki.py` verdi.
-- **Non toccati**: `raw/`, fonti `docs/`, `.wiki-forge/` (solo rigeneratori previsti + `eval/latest.json` gitignored).
-- **Commit/push**: `main`, niente branch aggiuntivi; commit + push eseguiti su richiesta esplicita.
+- **Data ripresa**: 2026-12-04. `npm run verify` **verde (EXIT=0)**: 724 test TS (723 pass, 1 skip), 259 pytest, 12 E2E, coverage TS 92.35% (baseline 88.50%), Python sopra le soglie 24/64.
+- **Chiuso/incrementato in questa sessione**: follow-up Fase 102 con risoluzione wikilink indicizzata (`linkIndex.ts`, backlink/grafo/audit O(1)); Fase 113 con evidenza di E2E ≥12 e pack completi; Fase 114 con adapter opzionale Gemini Notebook read-only (`draft`/`untrusted`, redazione, no-replay, SSRF, mock test, doc IT/EN).
+- **Riallineamento**: fast-forward sul commit upstream `2bc0791` (`v4.2.0` packaging locale); version sync accetta l'heading `# x.y.z` di semantic-release e rigenera docs→wiki.
+- **Non toccati**: `raw/`, `.wiki-forge/` (solo rigeneratori previsti). `config/config.toml` è stato ripristinato dopo una mutazione lasciata dai test E2E wizard.
+- **Commit/push**: nessun commit né push eseguiti; working tree con modifiche non committate. Restano aperti 103b (pubblicazione autorizzata `v4.2.0`/GHCR/cosign) e il residuo pipeline/live-smoke della 114.
 
 ## Cosa resta da fare
 
@@ -821,8 +826,8 @@ momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
 - **101b** 🔄 — stato wizard server-side; resta `axe` WCAG 2.2 AA in Playwright, CI i18n IT/EN, budget UI, ripresa wizard in UI. *Parziale.*
 - **102b** ✅ — chiusa: `gen_bench_vault` 1k/10k/50k, `bench.mjs`, `PERFORMANCE.md`, test p95; Fase 102 chiusa con albero finestrato, budget di rendering del grafo e backpressure SSE. Restano solo i limiti O(n²) documentati.
 - **103b** 🔄 — documentazione comunità; resta `v4.2.0`, GHCR `ui/api/kg-api/worker`+cosign, `docker-compose.prod.yml`, `README.en.md`, guida rapida. *Non ancora applicato in questa ripresa.*
-- **113** ⬜ — E2E da 1 a ≥12 con `axe` zero serious/critical, pack completi, release firmata in CI. *Dipende da 99b/100b/101b/103b.*
-- **114** ⬜ — Optional Gemini Notebook / `notebooklm-py` interop + OKF reimport; **inserita, non implementata**.
+- **113** 🔄 — E2E ≥12 e pack completi verificati da `tests/releaseArtifacts.test.ts` e dal gate; resta la release firmata in CI, bloccata dalla pubblicazione autorizzata (103b).
+- **114** 🔄 — adapter opzionale `notebooklm-py` read-only implementato (draft/untrusted, redazione, no-replay, SSRF, mock test, doc); restano pipeline completa (create/research/artifacts) e smoke live separata.
 
 Nota di processo: in questa sessione il sotto-agente (`task`) non è più
 disponibile; il lavoro è stato portato avanti direttamente. Il commit e il push

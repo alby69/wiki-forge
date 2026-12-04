@@ -18,6 +18,14 @@ documentata nella ROADMAP. Preparazione locale completa; pubblicazione
 * **release:** riallineamento `package.json`, `package-lock.json`, `CITATION.cff`, `SECURITY.md` e top CHANGELOG a `4.2.0`.
 * **docker:** immagini non-root e entrypoint verificati per `ui`, `api`, `kg-api`, `worker`.
 
+### Performance
+
+* **perf:** risoluzione wikilink indicizzata (`src/shared/domain/linkIndex.ts`) usata da backlink, grafo e `/audit`; sul vault 10k indexing 19.5s→2.4s, graphDto 11.2s→0.12s, audit 11.1s→0.10s (`tests/backlinkIndex.test.ts`).
+
+### Integrations
+
+* **notebooklm:** adapter opzionale fail-closed per Gemini Notebook (`notebooklm-py`) con export read-only `draft`/`untrusted` in `raw/notebooklm/`, redazione segreti, blocco replay non idempotente, SSRF guard, script non schedulabile e mock contract test; feature flag off di default.
+
 # 1.0.0 (2026-12-02)
 
 

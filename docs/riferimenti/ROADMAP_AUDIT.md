@@ -70,10 +70,17 @@ Generato dalla Fase 105. Ogni deliverable e criterio di accettazione delle fasi 
 | 104 | Soglia gap decrescente | `GAP_THRESHOLD = 10` in `gen_command_manifest.mjs` | ⚠️ Parziale: meccanismo non decrescente automaticamente |
 | 104 | Case dedicato comandi richiesti | `knowledgeService.ts`, `slashCommands.ts`, `capabilities.ts`, manifest 0 gap | ✅ |
 | 104 | Nessun comando "non implementato" | Ricerca nei percorsi catalogati: nessuna occorrenza | ✅ |
+| 113 | E2E ≥12 percorsi e `axe` zero serious/critical | `tests/e2e/*.spec.ts`, gate Playwright in `npm run verify`, `tests/releaseArtifacts.test.ts` | 🔄 Verificati; release firmata in 103b |
+| 113 | Pack di dominio completi | `packs/*` (6), `scripts/validate_packs.py`, `packs.yml` | ✅ |
+| 113 | Release `v4.2.0`, immagini firmate, compose/README.en | `docker-compose.prod.yml`, workflow release/GHCR, `README.en.md` | 🔄 Pubblicazione autorizzata in 103b |
+| 114 | Adapter opzionale fail-closed e script registrato | `src/backend/wikiforge/integrations/notebooklm/`, `scripts/notebooklm_sync.py`, `script_schema.py`, `tests/python/test_notebooklm_integration.py` | ✅ Read-only draft/untrusted, mock test, doc |
+| 114 | Pipeline completa e smoke live | `notebooks.create`, research, `artifacts.generate_*`, reimport OKF | ⬜ Residuo dichiarato |
 
 ## Riepilogo
 
 - Fasi confermate ✅: 90, 91, 94, 95, 102, 104.
-- Fasi con residui documentati e riportate a 🔄: 93, 96, 97, 98, 99, 100, 101, 103.
+- Fasi con residui documentati e riportate a 🔄: 93, 96, 97, 98, 99, 100, 101, 103, 113, 114.
 - Fase 103: preparazione locale completa (comunità, packaging verificabile, riallineamento `v4.2.0`, recupero release); resta pubblicazione autorizzata tracciata in 103b.
+- Fase 113: percorsi E2E e pack verificati; resta la release firmata della Fase 103b.
+- Fase 114: adapter read-only opzionale e safety test completati; restano pipeline completa (create/research/artifacts) e smoke live separata.
 - Le discrepanze R1–R7 della specifica v2 sono state riconciliate: dashboard e sezioni ora concordano, il blocco duplicato della Fase 95 è stato rimosso, i numeri sono generati dal manifest, la suite injection ha un'asserzione ≥20 payload e le sotto-fasi elencano i residui reali.

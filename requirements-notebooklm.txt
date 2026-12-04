@@ -1,0 +1,4 @@
+# Phase 114 — optional Gemini Notebook (NotebookLM) interop.
+# This is NOT part of requirements.txt and is never installed by `npm run verify`.
+# The adapter fails closed with code `not-installed` when this extra is absent.
+notebooklm-py[browser]>=0.1.0

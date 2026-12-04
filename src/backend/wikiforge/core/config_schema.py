@@ -147,6 +147,15 @@ CONFIG_SCHEMA: dict[str, Any] = {
         "tls": bool,
         "projects": {"*": str},
     },
+    # Phase 114 — optional external integration. Off by default; enabling it
+    # never changes the local-first core or the air-gapped profile.
+    "integrations": {
+        "notebooklm": {
+            "enabled": bool,
+            "export_dir": str,
+            "profile": str,
+        },
+    },
 }
 
 

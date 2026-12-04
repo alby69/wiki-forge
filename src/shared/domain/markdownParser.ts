@@ -1,4 +1,9 @@
 import type { WikiNote, Backlink } from './wiki';
+import {
+  buildNoteLinkIndex,
+  resolveLinkTargetFromIndex,
+  type NoteLinkIndex,
+} from './linkIndex';
 
 export class MarkdownParser {
   /**
@@ -276,8 +281,20 @@ export class MarkdownParser {
     return found || null;
   }
 
+  /** Builds the indexed resolver used by hot paths (backlinks, graph, audit). */
+  public buildLinkIndex(notes: WikiNote[]): NoteLinkIndex {
+    return buildNoteLinkIndex(notes);
+  }
+
+  public resolveLinkTargetFromIndex(target: string, index: NoteLinkIndex): WikiNote | null {
+    return resolveLinkTargetFromIndex(target, index);
+  }
+
   /**
-   * Computes backlinks across a collection of parsed WikiNotes
+   * Computes backlinks across a collection of parsed WikiNotes.
+   *
+   * Phase 102: resolve with a pre-computed index instead of scanning every note
+   * for every outbound link. On a 10k-note vault this turns O(n²) into O(n).
    */
   public computeBacklinks(notes: WikiNote[]): WikiNote[] {
     // Key by file path, not by id: every folder has an `index.md`, so eight
@@ -287,9 +304,12 @@ export class MarkdownParser {
     const noteMap = new Map<string, WikiNote>();
     notes.forEach(note => noteMap.set(keyOf(note), { ...note, backlinks: [] }));
 
+    const indexedNotes = Array.from(noteMap.values());
+    const linkIndex = this.buildLinkIndex(indexedNotes);
+
     notes.forEach(sourceNote => {
       sourceNote.outboundLinks.forEach(targetId => {
-        const targetNote = this.resolveLinkTarget(targetId, Array.from(noteMap.values()));
+        const targetNote = this.resolveLinkTargetFromIndex(targetId, linkIndex);
 
         if (targetNote) {
           const backlink: Backlink = {
@@ -304,6 +324,6 @@ export class MarkdownParser {
       });
     });
 
-    return Array.from(noteMap.values());
+    return indexedNotes;
   }
 }

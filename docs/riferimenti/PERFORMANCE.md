@@ -26,7 +26,23 @@ Results are printed as JSON on stdout and written to `.wiki-forge/health/bench/l
 | audit | 60 | 11139 | 712589 |
 | reindex | 533 | 17611 | 757627 |
 
-50k numbers are advisory: indexing, graph generation, audit and reindex take several minutes because the current implementation is O(n²) in the number of notes (backlink resolution and audit link resolution). Do not run 50k in CI.
+The 1k/10k/50k table is the Phase 102b baseline **before** the indexed link resolver. The 50k numbers are advisory and take several minutes; do not run 50k in CI.
+
+## Indexed link resolver (Phase 102 follow-up)
+
+`src/shared/domain/linkIndex.ts` builds one lookup table per vault (id, folder/id, title and path suffix), preserving the precedence of the old linear `resolveLinkTarget`. Backlinks, the graph DTO and `/audit` now resolve each link in O(1). Re-running the 10k benchmark after the change on the same host:
+
+| Metric | 10k (pre-index) | 10k (indexed) |
+|---|---:|---:|
+| startup | 491 | 425 |
+| indexing | 19512 | 2374 |
+| search p95 | 115 | 101 |
+| WikiGraphDto | 11158 | 118 |
+| SSE fan-out (10 clients) p95 | 0.19 | 0.19 |
+| audit | 11139 | 104 |
+| reindex | 17611 | 2633 |
+
+`tests/backlinkIndex.test.ts` checks resolver equivalence and a 2,000-note synthetic vault. The 50k advisory run has not been repeated after the index; its row above predates it.
 
 ## p95 thresholds (regression protection)
 
@@ -57,7 +73,7 @@ The UI does not materialise an unbounded number of DOM nodes or canvas labels:
 
 - Tree/graph rendering is bounded, but the backend DTO still materialises all nodes/links in memory (`buildWikiGraph`: 10k → 10k nodes / 35k links; 50k → 50k nodes / ~175k links).
 - SSE fan-out is backpressure-safe but cost still grows linearly with the number of clients; the benchmark measures 10 clients only.
-- Indexing and audit are O(n²) because `computeBacklinks` and audit resolve every wikilink by scanning all notes.
-- `/reindex` shells out to `scripts/okf_reindex.py` and rewrites bundle indexes; cost grows with note count.
+- Link resolution is indexed, so backlink computation, the graph DTO and `/audit` no longer scan all notes per link. The 50k advisory table predates that change; it was not re-measured.
+- `/reindex` shells out to `scripts/okf_reindex.py` and rewrites bundle indexes; cost grows with note count and is the remaining superlinear step.
 - The benchmark measures the Node/TypeScript server path only; the optional FastAPI knowledge-graph service and Neo4j are not exercised.
 - 10k is the recommended CI size; measured 10k indexing+audit+reindex ≈ 40s combined.

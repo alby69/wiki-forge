@@ -20,6 +20,7 @@ function getNodeColor(note: WikiNote): string {
 
 export function buildWikiGraph(notes: WikiNote[]): WikiGraphDto {
   const articleNotes = notes.filter(note => !isStructural(note));
+  const linkIndex = parser.buildLinkIndex(notes);
   const knownNoteIds = new Set(articleNotes.map(note => note.id));
   const nodes: WikiGraphNodeDto[] = articleNotes.map(note => {
     const inDegree = note.backlinks?.length || 0;
@@ -36,7 +37,7 @@ export function buildWikiGraph(notes: WikiNote[]): WikiGraphDto {
   const links: WikiGraphLinkDto[] = [];
   for (const note of articleNotes) {
     for (const target of note.outboundLinks || []) {
-      const targetNote = parser.resolveLinkTarget(target, notes);
+      const targetNote = parser.resolveLinkTargetFromIndex(target, linkIndex);
       if (targetNote && knownNoteIds.has(targetNote.id)) {
         links.push({ source: note.id, target: targetNote.id, type: 'wikilink' });
       }

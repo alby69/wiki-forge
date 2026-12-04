@@ -61,6 +61,19 @@ SCRIPT_SCHEMAS: Dict[str, Dict[str, Any]] = {
             {"name": "output_dir", "label": "Output Directory", "type": "text", "default": "raw", "cliFlag": "--output-dir", "description": "Destination folder for imported note."},
         ],
     },
+    "notebooklm_sync": {
+        "id": "notebooklm_sync",
+        "path": "scripts/notebooklm_sync.py",
+        "displayName": "Gemini Notebook Export (optional)",
+        "category": "Ingestion",
+        "description": "Exports a Gemini Notebook (NotebookLM) read-only into raw/notebooklm/ via the optional notebooklm-py extra; outputs stay draft and untrusted.",
+        "parameters": [
+            {"name": "notebook_id", "label": "Notebook ID", "type": "text", "cliFlag": "--notebook-id", "placeholder": "notebook id", "description": "Notebook to export (required unless status is requested)."},
+            {"name": "output_dir", "label": "Export Directory", "type": "text", "default": "raw/notebooklm", "cliFlag": "--output-dir", "description": "Destination root for the read-only projection."},
+            {"name": "status", "label": "Status Only", "type": "boolean", "default": False, "cliFlag": "--status", "description": "Report enabled/installed/auth state without network calls."},
+            {"name": "force", "label": "Force Replay After Reconciliation", "type": "boolean", "default": False, "cliFlag": "--force", "description": "Allow replay of a non-idempotent operation previously left UNKNOWN; use only after manual reconciliation."},
+        ],
+    },
     "migrate_to_okf": {
         "id": "migrate_to_okf",
         "path": "scripts/migrate_to_okf.py",
@@ -419,6 +432,7 @@ SCRIPT_AUTOMATION: Dict[str, Dict[str, Any]] = {
     "enrich_cot": {"safety": "wiki-write", "schedulable": True, "enabledDefault": False, "defaultSchedule": "0 2 * * *", "defaultArgs": {}, "requires": ["llm"], "notes": "Scrive note nella wiki: sempre F6."},
     "clip2md": {"safety": "workspace", "schedulable": True, "enabledDefault": False, "defaultSchedule": "0 1 * * 0", "defaultArgs": {}, "requires": ["network"], "notes": "Scarica URL esterni e scrive in sources/web-clips/."},
     "notebooklm_import": {"safety": "workspace", "schedulable": True, "enabledDefault": False, "defaultSchedule": "10 1 * * 0", "defaultArgs": {}, "requires": [], "notes": "Crea note in raw/ da export NotebookLM."},
+    "notebooklm_sync": {"safety": "workspace", "schedulable": False, "enabledDefault": False, "defaultSchedule": "0 1 * * 0", "defaultArgs": {"status": False}, "requires": ["network"], "notes": "Extra opzionale notebooklm-py: scrive solo in raw/notebooklm/ con status draft; non schedulabile senza auth refresh robusto."},
     "migrate_to_okf": {"safety": "blocked", "schedulable": False, "enabledDefault": False, "defaultSchedule": "", "defaultArgs": {}, "requires": [], "notes": "Migrazione irreversibile del frontmatter: solo manuale."},
     "okf_lint": {"safety": "read-only", "schedulable": True, "enabledDefault": True, "defaultSchedule": "0 2 * * *", "defaultArgs": {}, "requires": [], "notes": "Valida frontmatter e bundle OKF v0.2."},
     "okf_log": {"safety": "wiki-write", "schedulable": True, "enabledDefault": False, "defaultSchedule": "0 6 * * *", "defaultArgs": {"type": "Update"}, "requires": [], "notes": "Accoda a wiki/log.md: richiede F6."},
