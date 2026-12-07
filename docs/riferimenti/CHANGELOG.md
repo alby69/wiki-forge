@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/alby69/wiki-forge/compare/v1.0.0...v1.1.0) (2026-12-07)
+
+
+### Features
+
+* **notebooklm:** add optional draft-only Gemini Notebook pipeline ([1a84c97](https://github.com/alby69/wiki-forge/commit/1a84c97e27c9422a5d6e6046c845926588c7b5fd))
+
 # 4.2.0 (2026-12-03)
 
 Release di distribuzione **Fase 103 / 103b**: packaging verificabile e
