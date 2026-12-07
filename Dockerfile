@@ -10,8 +10,11 @@
 # stateless and only provides the toolchain.
 FROM python:3.12-slim
 
-# Install pandoc (no recommended packages, keep the image small).
+# Install pandoc (no recommended packages, keep the image small) and pull any
+# Debian security updates (e.g. openssl) not yet baked into the floating base
+# image tag, so container scans don't fail on fixable HIGH/CRITICAL CVEs.
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends pandoc build-essential cmake libzstd1 \
     && rm -rf /var/lib/apt/lists/*
 
