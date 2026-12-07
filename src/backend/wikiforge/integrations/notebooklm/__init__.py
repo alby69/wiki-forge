@@ -6,27 +6,43 @@ made unless the feature flag is enabled *and* credentials are configured.
 """
 
 from .adapter import (
+    ARTIFACT_EXTENSIONS,
+    ARTIFACT_METHODS,
+    RESEARCH_DEPTHS,
+    SOURCE_KINDS,
     NotebookLmAuthError,
     NotebookLmBridge,
+    NotebookLmClientPipeline,
     NotebookLmDisabled,
     NotebookLmError,
     NotebookLmFeatureUnavailable,
+    NotebookLmPipeline,
+    NotebookLmPipelineBridge,
     NotebookLmReplayBlocked,
     NotebookLmSettings,
     NotebookLmUnavailable,
     export_notebook,
     load_client,
+    open_pipeline,
 )
 
 __all__ = [
+    "ARTIFACT_EXTENSIONS",
+    "ARTIFACT_METHODS",
+    "RESEARCH_DEPTHS",
+    "SOURCE_KINDS",
     "NotebookLmAuthError",
     "NotebookLmBridge",
+    "NotebookLmClientPipeline",
     "NotebookLmDisabled",
     "NotebookLmError",
     "NotebookLmFeatureUnavailable",
+    "NotebookLmPipeline",
+    "NotebookLmPipelineBridge",
     "NotebookLmReplayBlocked",
     "NotebookLmSettings",
     "NotebookLmUnavailable",
     "export_notebook",
     "load_client",
+    "open_pipeline",
 ]
