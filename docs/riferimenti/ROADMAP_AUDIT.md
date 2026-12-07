@@ -74,7 +74,8 @@ Generato dalla Fase 105. Ogni deliverable e criterio di accettazione delle fasi 
 | 113 | Pack di dominio completi | `packs/*` (6), `scripts/validate_packs.py`, `packs.yml` | ✅ |
 | 113 | Release `v4.2.0`, immagini firmate, compose/README.en | `docker-compose.prod.yml`, workflow release/GHCR, `README.en.md` | 🔄 Pubblicazione autorizzata in 103b |
 | 114 | Adapter opzionale fail-closed e script registrato | `src/backend/wikiforge/integrations/notebooklm/`, `scripts/notebooklm_sync.py`, `script_schema.py`, `tests/python/test_notebooklm_integration.py` | ✅ Read-only draft/untrusted, mock test, doc |
-| 114 | Pipeline completa e smoke live | `notebooks.create`, research, `artifacts.generate_*`, reimport OKF | ⬜ Residuo dichiarato |
+| 114 | Pipeline end-to-end draft-only | `src/backend/wikiforge/integrations/notebooklm/adapter.py` (`NotebookLmClientPipeline`, `NotebookLmPipelineBridge`), `scripts/notebooklm_pipeline.py`, `tests/python/test_notebooklm_pipeline.py` | ✅ `notebooks.create/list`, sources URL/testo/file + `wait_until_ready` + cap, research fast/deep, `chat.ask` con citazioni `unresolved`, `notes.create`, artifacts/download + mapping (mind map `[[wikilink]]`, quiz/flashcard/slide/media/CSV), `reimport.json` con `set_stable` bloccato |
+| 114 | Smoke live su notebook reale | Non eseguita: richiede credenziali Google reali ed è esclusa dalla CI | ⬜ Residuo live dichiarato |
 
 ## Riepilogo
 
@@ -82,5 +83,5 @@ Generato dalla Fase 105. Ogni deliverable e criterio di accettazione delle fasi 
 - Fasi con residui documentati e riportate a 🔄: 93, 96, 97, 98, 99, 100, 101, 103, 113, 114.
 - Fase 103: preparazione locale completa (comunità, packaging verificabile, riallineamento `v4.2.0`, recupero release); resta pubblicazione autorizzata tracciata in 103b.
 - Fase 113: percorsi E2E e pack verificati; resta la release firmata della Fase 103b.
-- Fase 114: adapter read-only opzionale e safety test completati; restano pipeline completa (create/research/artifacts) e smoke live separata.
+- Fase 114: adapter read-only opzionale e safety test completati; pipeline draft-only completa (create/sources/research/chat/notes/artifacts/reimport plan) con test mock. Resta solo la smoke live su notebook reale, esclusa dalla CI perché richiede credenziali Google.
 - Le discrepanze R1–R7 della specifica v2 sono state riconciliate: dashboard e sezioni ora concordano, il blocco duplicato della Fase 95 è stato rimosso, i numeri sono generati dal manifest, la suite injection ha un'asserzione ≥20 payload e le sotto-fasi elencano i residui reali.
