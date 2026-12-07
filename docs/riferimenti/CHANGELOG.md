@@ -1,3 +1,10 @@
+# [1.1.0](https://github.com/alby69/wiki-forge/compare/v1.0.0...v1.1.0) (2026-12-07)
+
+
+### Features
+
+* **notebooklm:** add optional draft-only Gemini Notebook pipeline ([1a84c97](https://github.com/alby69/wiki-forge/commit/1a84c97e27c9422a5d6e6046c845926588c7b5fd))
+
 # 4.2.0 (2026-12-03)
 
 Release di distribuzione **Fase 103 / 103b**: packaging verificabile e
@@ -25,6 +32,7 @@ documentata nella ROADMAP. Preparazione locale completa; pubblicazione
 ### Integrations
 
 * **notebooklm:** adapter opzionale fail-closed per Gemini Notebook (`notebooklm-py`) con export read-only `draft`/`untrusted` in `raw/notebooklm/`, redazione segreti, blocco replay non idempotente, SSRF guard, script non schedulabile e mock contract test; feature flag off di default.
+* **notebooklm:** pipeline end-to-end opzionale `scripts/notebooklm_pipeline.py` — `notebooks.create`/`list` idempotente, fonti URL/testo/file con cap `max_sources`, research fast/deep, `chat.ask` con citazioni `unresolved`, `notes.create`, artefatti (`audio`, `video`, `slide_deck`, `infographic`, `quiz`, `flashcards`, `report`, `data_table`, `mind_map`) con download e mapping draft, e piano di reimport che lascia `set_stable` bloccato. Nessuna scrittura in `wiki/`, nessun auto-stable; test mock senza rete/credenziali (`tests/python/test_notebooklm_pipeline.py`).
 
 # 1.0.0 (2026-12-02)
 
