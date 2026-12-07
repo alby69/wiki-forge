@@ -41,6 +41,7 @@ documentata nella ROADMAP. Preparazione locale completa; pubblicazione
 ### Integrations
 
 * **notebooklm:** adapter opzionale fail-closed per Gemini Notebook (`notebooklm-py`) con export read-only `draft`/`untrusted` in `raw/notebooklm/`, redazione segreti, blocco replay non idempotente, SSRF guard, script non schedulabile e mock contract test; feature flag off di default.
+* **notebooklm:** pipeline end-to-end opzionale `scripts/notebooklm_pipeline.py` — `notebooks.create`/`list` idempotente, fonti URL/testo/file con cap `max_sources`, research fast/deep, `chat.ask` con citazioni `unresolved`, `notes.create`, artefatti (`audio`, `video`, `slide_deck`, `infographic`, `quiz`, `flashcards`, `report`, `data_table`, `mind_map`) con download e mapping draft, e piano di reimport che lascia `set_stable` bloccato. Nessuna scrittura in `wiki/`, nessun auto-stable; test mock senza rete/credenziali (`tests/python/test_notebooklm_pipeline.py`).
 
 # 1.0.0 (2026-12-02)
 

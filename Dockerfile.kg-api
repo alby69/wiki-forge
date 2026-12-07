@@ -2,6 +2,7 @@
 FROM python:3.12-slim
 WORKDIR /wiki
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends pandoc build-essential cmake libzstd1 \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 10001 --create-home node \
