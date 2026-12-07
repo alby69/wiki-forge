@@ -208,8 +208,13 @@ def source_title(source: str, fields: dict[str, str], body: str) -> str:
     else:
         title = ""
         for line in body.splitlines():
+            # semantic-release uses `#` for minor/major and `##` for patch
+            # releases, so the first level-1/2 heading is the document title.
             if line.startswith("# "):
                 title = line[2:].strip()
+                break
+            if line.startswith("## "):
+                title = line[3:].strip()
                 break
         if not title:
             title = Path(source).stem.replace("-", " ").title()

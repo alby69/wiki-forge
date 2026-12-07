@@ -1,6 +1,6 @@
 ---
 type: Reference
-title: "1.1.0 (2026-12-07)"
+title: "1.1.1 (2026-12-07)"
 description: "Release di distribuzione Fase 103 / 103b: packaging verificabile e"
 resource: docs/riferimenti/CHANGELOG.md
 tags: [scope/docs, layer/generated, area/riferimenti, lang/en]
@@ -11,9 +11,16 @@ generated:
 sources:
   - id: source-docs-riferimenti-changelog-md
     resource: docs/riferimenti/CHANGELOG.md
-    title: "1.1.0 (2026-12-07)"
+    title: "1.1.1 (2026-12-07)"
     author: human:alby69
 ---
+## [1.1.1](https://github.com/alby69/wiki-forge/compare/v1.1.0...v1.1.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **docs:** regenerate projections after 1.1.0 release ([46d2b27](https://github.com/alby69/wiki-forge/commit/46d2b27292cb7237304399f8ac732ef433e1df10))
+
 # [1.1.0](https://github.com/alby69/wiki-forge/compare/v1.0.0...v1.1.0) (2026-12-07)
 
 

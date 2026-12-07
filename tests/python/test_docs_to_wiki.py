@@ -284,6 +284,16 @@ def test_source_title_strips_markdown_links():
     assert title == "1.1.0 (2026-12-07)"
 
 
+def test_source_title_reads_patch_heading():
+    title = docs_to_wiki.source_title(
+        "docs/riferimenti/CHANGELOG.md",
+        {},
+        "## [1.1.1](https://github.com/alby69/wiki-forge/compare/v1.1.0...v1.1.1) (2026-12-07)\n\n"
+        "# [1.1.0](https://example.com) (2026-12-01)\n",
+    )
+    assert title == "1.1.1 (2026-12-07)"
+
+
 def test_slugify_is_stable():
     assert promote_doc_answer.slugify("Come funziona la Wiki?") == "come-funziona-la-wiki"
     assert promote_doc_answer.slugify("  Architettura / OKF  ") == "architettura-okf"
