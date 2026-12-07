@@ -162,3 +162,4 @@ redact_secrets = true
 enabled = false
 export_dir = "raw/notebooklm"
 profile = "default"
+max_sources = 50
