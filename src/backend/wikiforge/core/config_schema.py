@@ -154,6 +154,7 @@ CONFIG_SCHEMA: dict[str, Any] = {
             "enabled": bool,
             "export_dir": str,
             "profile": str,
+            "max_sources": int,
         },
     },
 }
