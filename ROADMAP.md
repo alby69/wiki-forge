@@ -100,7 +100,7 @@ di [`docs/README.md`](docs/README.md).
 | 111 | Revisione di team e sincronizzazione Git-native | ✅ | Quattro occhi, UI revisioni e changeset→Git con round-trip SHA256. |
 | 112 | Tracing end-to-end e pannello Uso IA | ✅ | `traceparent`, span bus e dashboard operativa. |
 | 113 | Percorsi E2E, pack e distribuzione al livello dichiarato | 🔄 | E2E ≥12 e pack verificati; resta la release firmata (103b). |
-| 114 | Optional Gemini Notebook / notebooklm-py interop | 🔄 | Adapter read-only draft/untrusted + mock test; restano pipeline completa e smoke live. |
+| 114 | Optional Gemini Notebook / notebooklm-py interop | 🔄 | Pipeline draft-only completa (create/sources/research/chat/notes/artifacts/reimport plan) + mock test; resta la smoke live reale, fuori CI. |
 
 Le fasi 90–104 corrispondono alle fasi 29–43 del documento di specifica: la
 rinumerazione è necessaria perché l'introduzione dichiara chiuse le fasi 0–89.
@@ -748,7 +748,7 @@ Non sono stati creati tag `v4.2.0`, GitHub Release, immagini GHCR né firme cosi
 
 ## Phase 114 — Optional Gemini Notebook / `notebooklm-py` interop 🔄 In progress
 
-**Stato:** adapter read-only opzionale implementato e testato con mock; pipeline completa (creazione notebook, research, artifacts, reimport OKF) e smoke live restano aperte.
+**Stato:** pipeline draft-only completa e testata con mock (create, sources, research, chat, notes, artifacts, mapping, reimport plan); resta solo la smoke live su un notebook reale, esclusa dalla CI perché richiede credenziali Google.
 
 **Goal:** Permettere, in wiki-forge, di gestire end-to-end la creazione di una Knowledge Base a partire da un **Gemini Notebook** (ex NotebookLM), usando la libreria unofficial [`notebooklm-py`](https://github.com/teng-lin/notebooklm-py), e poi continuare nel flusso OKF/wiki-forge (compile, verifica, reindex, esportazione). L'integrazione è **opzionale** e non sostituisce il core local-first (`kg-api`, `defaultRetriever`, OKF v0.2): **nessuna dipendenza obbligatoria**, `npm run verify` resta verde senza secrets Google.
 
@@ -782,7 +782,10 @@ Non sono stati creati tag `v4.2.0`, GitHub Release, immagini GHCR né firme cosi
 - Le operazioni remote non idempotenti sono registrate in `_notebooklm_state.json`; un esito `started`/`unknown` blocca il replay senza `--force`. Gli URL passano da `validate_url` (SSRF/loopback/metadata).
 - `scripts/notebooklm_sync.py` (`--status`, `--notebook-id`, `--output-dir`, `--force`, `--json`, `--json-schema`) è registrato in `script_schema.py` come `workspace`, non schedulabile, disabilitato di default, con extra opzionale `requirements-notebooklm.txt` fuori dal core.
 - Test mock senza rete/credenziali: `tests/python/test_notebooklm_integration.py` (draft-only, no-wiki-write, redazione, no-auto-stable, no-replay, SSRF, registry). Doc `docs/guida/GEMINI_NOTEBOOK.md` (IT+EN).
-- **Restano aperti:** `notebooks.create`, source add/wait/get_fulltext reale, research, `chat.ask` con citazioni, `artifacts.generate_*`/download, mapping artifact→nota/grafo/slide, reimport OKF completo (`/compile`, `okf_lint`, `shacl`, `/verify-citations`, `/reindex`) e la smoke live separata. Per questo la fase resta 🔄.
+- `adapter.py` espone anche `NotebookLmPipelineBridge` + `NotebookLmClientPipeline`: `notebooks.create`/`list` idempotente per titolo, fonti URL/testo/file con `wait_until_ready` e cap `max_sources`, research `fast`/`deep` con `wait_for_completion`, `chat.ask` con persona e citazioni salvate come `unresolved`, `notes.create`, `artifacts.generate_*`/`mind_maps.generate` con `wait_for_completion`, `download_*` in `artifacts/` e mapping draft (mind map → `[[wikilink]]`, quiz/flashcard → study, slide → `wiki-slides`, media/CSV → source raw).
+- `reimport_plan()` scrive `reimport.json` con i gate `/compile`, `okf_lint`, `shacl`, `/verify-citations`, `ke_maturity`, `/reindex` e `set_stable` sempre `blocked`: nessuna scrittura in `wiki/`, nessun auto-stable, nessuna applicazione di changeset.
+- `scripts/notebooklm_pipeline.py` (`--action status|create|list|add-url|add-text|add-file|wait-source|research|ask|note|artifact|mind-map|export|reimport`) è registrato in `script_schema.py` come `workspace`, non schedulabile, disabilitato di default; `tests/python/test_notebooklm_pipeline.py` copre l'intero contratto mock.
+- **Restano aperti:** solo la smoke live su un notebook reale (`notebooklm auth check`, create, source add/ready, research, `chat.ask`, `artifacts.generate_*` + download) e l'esecuzione umana dei gate di reimport su `wiki/`. Per questo la fase resta 🔄.
 
 ## Punto di ripresa (stop sessione)
 
@@ -811,7 +814,7 @@ momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
 - **102b** ✅ — chiusa: `gen_bench_vault` 1k/10k/50k, `bench.mjs`, `PERFORMANCE.md`, test p95; Fase 102 chiusa con albero finestrato, budget di rendering del grafo e backpressure SSE. Restano solo i limiti O(n²) documentati.
 - **103b** 🔄 — documentazione comunità; resta `v4.2.0`, GHCR `ui/api/kg-api/worker`+cosign, `docker-compose.prod.yml`, `README.en.md`, guida rapida. *Non ancora applicato in questa ripresa.*
 - **113** 🔄 — E2E ≥12 e pack completi verificati da `tests/releaseArtifacts.test.ts` e dal gate; resta la release firmata in CI, bloccata dalla pubblicazione autorizzata (103b).
-- **114** 🔄 — adapter opzionale `notebooklm-py` read-only implementato (draft/untrusted, redazione, no-replay, SSRF, mock test, doc); restano pipeline completa (create/research/artifacts) e smoke live separata.
+- **114** 🔄 — pipeline draft-only completa: `NotebookLmPipelineBridge`/`NotebookLmClientPipeline` (create/list idempotente, sources URL/testo/file + cap, research fast/deep, `chat.ask`, `notes.create`, artifacts/download + mapping, `reimport.json` con `set_stable` bloccato), `scripts/notebooklm_pipeline.py` registrato, `tests/python/test_notebooklm_pipeline.py`; resta solo la smoke live reale, fuori CI.
 
 Nota di processo: in questa sessione il sotto-agente (`task`) non è più
 disponibile; il lavoro è stato portato avanti direttamente. Il commit e il push
