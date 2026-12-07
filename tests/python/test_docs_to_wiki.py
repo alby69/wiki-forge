@@ -275,6 +275,15 @@ def test_promote_rejects_non_human_reviewer(monkeypatch, capsys):
     assert "human:<id>" in capsys.readouterr().err
 
 
+def test_source_title_strips_markdown_links():
+    title = docs_to_wiki.source_title(
+        "docs/riferimenti/CHANGELOG.md",
+        {},
+        "# [1.1.0](https://github.com/alby69/wiki-forge/compare/v1.0.0...v1.1.0) (2026-12-07)\n\nbody\n",
+    )
+    assert title == "1.1.0 (2026-12-07)"
+
+
 def test_slugify_is_stable():
     assert promote_doc_answer.slugify("Come funziona la Wiki?") == "come-funziona-la-wiki"
     assert promote_doc_answer.slugify("  Architettura / OKF  ") == "architettura-okf"

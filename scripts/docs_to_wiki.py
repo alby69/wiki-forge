@@ -204,11 +204,18 @@ def note_type(source: str, area: str) -> str:
 
 def source_title(source: str, fields: dict[str, str], body: str) -> str:
     if fields.get("title"):
-        return fields["title"]
-    for line in body.splitlines():
-        if line.startswith("# "):
-            return line[2:].strip()
-    return Path(source).stem.replace("-", " ").title()
+        title = fields["title"]
+    else:
+        title = ""
+        for line in body.splitlines():
+            if line.startswith("# "):
+                title = line[2:].strip()
+                break
+        if not title:
+            title = Path(source).stem.replace("-", " ").title()
+    # semantic-release writes `# [1.1.0](compare-url) (date)`. Keep the label
+    # so the generated frontmatter and index link stay valid Markdown.
+    return LINK_RE.sub(r"\2", title).strip()
 
 
 def rewrite_links(body: str, source: str, note_path: str, broken: list[str]) -> str:
