@@ -7,7 +7,8 @@ updates:
       day: monday
       time: "06:00"
       timezone: Europe/Rome
-    open-pull-requests-limit: 10
+    # Disabled: 0 stops version-update PRs while keeping the config for later.
+    open-pull-requests-limit: 0
 
   - package-ecosystem: pip
     directory: "/"
@@ -16,7 +17,8 @@ updates:
       day: monday
       time: "06:30"
       timezone: Europe/Rome
-    open-pull-requests-limit: 10
+    # Disabled: 0 stops version-update PRs while keeping the config for later.
+    open-pull-requests-limit: 0
 
   - package-ecosystem: github-actions
     directory: "/"
@@ -25,4 +27,5 @@ updates:
       day: monday
       time: "07:00"
       timezone: Europe/Rome
-    open-pull-requests-limit: 10
+    # Disabled: 0 stops version-update PRs while keeping the config for later.
+    open-pull-requests-limit: 0
