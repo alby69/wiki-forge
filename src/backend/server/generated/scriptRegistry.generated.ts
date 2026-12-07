@@ -218,6 +218,217 @@ export const GENERATED_SCRIPT_REGISTRY: Record<string, ScriptDef> = {
         "notes": "Extra opzionale notebooklm-py: scrive solo in raw/notebooklm/ con status draft; non schedulabile senza auth refresh robusto."
       }
     },
+    "notebooklm_pipeline": {
+      "id": "notebooklm_pipeline",
+      "path": "scripts/notebooklm_pipeline.py",
+      "displayName": "Gemini Notebook Pipeline (optional)",
+      "category": "Ingestion",
+      "description": "Opt-in, draft-only Gemini Notebook (NotebookLM) lifecycle: create, sources, research, chat, artifacts and reimport planning via notebooklm-py; never writes to wiki/.",
+      "parameters": [
+        {
+          "name": "action",
+          "label": "Action",
+          "type": "select",
+          "default": "status",
+          "cliFlag": "--action",
+          "options": [
+            "status",
+            "create",
+            "list",
+            "add-url",
+            "add-text",
+            "add-file",
+            "wait-source",
+            "research",
+            "ask",
+            "note",
+            "artifact",
+            "mind-map",
+            "export",
+            "reimport"
+          ],
+          "description": "Pipeline operation; the default status is read-only."
+        },
+        {
+          "name": "notebook_id",
+          "label": "Notebook ID",
+          "type": "text",
+          "cliFlag": "--notebook-id",
+          "placeholder": "notebook id",
+          "description": "Remote notebook id (required by every mutating action)."
+        },
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text",
+          "cliFlag": "--title",
+          "description": "Notebook, source or note title."
+        },
+        {
+          "name": "url",
+          "label": "Source URL",
+          "type": "text",
+          "cliFlag": "--url",
+          "placeholder": "https://example.com/paper",
+          "description": "URL source; validated against SSRF/private hosts."
+        },
+        {
+          "name": "text",
+          "label": "Text Source",
+          "type": "text",
+          "cliFlag": "--text",
+          "description": "Pasted text source; secrets are redacted before upload and storage."
+        },
+        {
+          "name": "text_file",
+          "label": "Text Source File",
+          "type": "text",
+          "cliFlag": "--text-file",
+          "placeholder": "sources/notes.txt",
+          "description": "Read the text source from a file instead of --text."
+        },
+        {
+          "name": "file",
+          "label": "File Source",
+          "type": "text",
+          "cliFlag": "--file",
+          "placeholder": "sources/paper.pdf",
+          "description": "Local file to upload as a source."
+        },
+        {
+          "name": "source_id",
+          "label": "Source ID",
+          "type": "text",
+          "cliFlag": "--source-id",
+          "description": "Source id used by wait-source."
+        },
+        {
+          "name": "query",
+          "label": "Research Query",
+          "type": "text",
+          "cliFlag": "--query",
+          "description": "Research query for fast/deep research."
+        },
+        {
+          "name": "depth",
+          "label": "Research Depth",
+          "type": "select",
+          "default": "fast",
+          "cliFlag": "--depth",
+          "options": [
+            "fast",
+            "deep"
+          ],
+          "description": "Research depth."
+        },
+        {
+          "name": "persona",
+          "label": "Chat Persona",
+          "type": "text",
+          "cliFlag": "--persona",
+          "description": "Optional custom persona for chat.ask."
+        },
+        {
+          "name": "question",
+          "label": "Chat Question",
+          "type": "text",
+          "cliFlag": "--question",
+          "description": "Question for chat.ask."
+        },
+        {
+          "name": "content",
+          "label": "Note Content",
+          "type": "text",
+          "cliFlag": "--content",
+          "description": "Content for notes.create."
+        },
+        {
+          "name": "content_file",
+          "label": "Note Content File",
+          "type": "text",
+          "cliFlag": "--content-file",
+          "placeholder": "sources/note.md",
+          "description": "Read note content from a file."
+        },
+        {
+          "name": "kind",
+          "label": "Artifact Kind",
+          "type": "select",
+          "cliFlag": "--kind",
+          "options": [
+            "audio",
+            "video",
+            "slide_deck",
+            "infographic",
+            "quiz",
+            "flashcards",
+            "report",
+            "data_table",
+            "mind_map"
+          ],
+          "description": "Artifact to generate; download and mapping are draft-only."
+        },
+        {
+          "name": "instructions",
+          "label": "Artifact Instructions",
+          "type": "text",
+          "cliFlag": "--instructions",
+          "description": "Optional instructions for the artifact generator."
+        },
+        {
+          "name": "no_wait",
+          "label": "Do Not Wait",
+          "type": "boolean",
+          "default": false,
+          "cliFlag": "--no-wait",
+          "description": "Return after submission instead of waiting for completion."
+        },
+        {
+          "name": "no_auto_import",
+          "label": "Disable Research Auto-Import",
+          "type": "boolean",
+          "default": false,
+          "cliFlag": "--no-auto-import",
+          "description": "Do not auto-import research sources."
+        },
+        {
+          "name": "timeout",
+          "label": "Wait Timeout (s)",
+          "type": "number",
+          "cliFlag": "--timeout",
+          "description": "Remote wait timeout in seconds."
+        },
+        {
+          "name": "output_dir",
+          "label": "Export Directory",
+          "type": "text",
+          "default": "raw/notebooklm",
+          "cliFlag": "--output-dir",
+          "description": "Destination root for draft outputs."
+        },
+        {
+          "name": "force",
+          "label": "Force Replay After Reconciliation",
+          "type": "boolean",
+          "default": false,
+          "cliFlag": "--force",
+          "description": "Allow replay of a non-idempotent operation previously left UNKNOWN."
+        }
+      ],
+      "automation": {
+        "safety": "workspace",
+        "schedulable": false,
+        "enabledDefault": false,
+        "defaultSchedule": "0 1 * * 0",
+        "defaultArgs": {
+          "action": "status"
+        },
+        "requires": [
+          "network"
+        ],
+        "notes": "Extra opzionale notebooklm-py: create/sources/research/chat/artifacts in raw/notebooklm/ con status draft; reimport solo pianificato, mai stable automatico."
+      }
+    },
     "migrate_to_okf": {
       "id": "migrate_to_okf",
       "path": "scripts/migrate_to_okf.py",
