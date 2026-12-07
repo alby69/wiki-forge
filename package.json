@@ -48,7 +48,7 @@
     "@opentelemetry/api": "^1.10.0",
     "ajv": "^8.20.0",
     "commander": "^15.1.0",
-    "cron-parser": "^5.10.6",
+    "cron-parser": "^5.10.7",
     "force-graph": "^1.52.0",
     "marked": "^18.3.0",
     "smol-toml": "1.9.1",
