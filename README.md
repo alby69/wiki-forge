@@ -219,7 +219,7 @@ La decisione finale su questi due componenti è tracciata nella fase corrisponde
 ### Immagini container
 
 Le GitHub Release sono generate da `semantic-release` (oggi `v1.0.0`, `v1.1.0`,
-`v1.1.1`); il workflow di release pubblica su GHCR le quattro immagini con tag
+`v1.1.0`, `v1.1.1`, `v1.1.2`); il workflow di release pubblica su GHCR le quattro immagini con tag
 `latest` e, per ogni nuova release, con il tag di versione firmato:
 
 | Servizio | Immagine |
