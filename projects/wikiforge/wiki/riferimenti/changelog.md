@@ -1,6 +1,6 @@
 ---
 type: Reference
-title: "1.1.1 (2026-12-07)"
+title: "1.1.2 (2026-12-09)"
 description: "Release di distribuzione Fase 103 / 103b: packaging verificabile e"
 resource: docs/riferimenti/CHANGELOG.md
 tags: [scope/docs, layer/generated, area/riferimenti, lang/en]
@@ -11,9 +11,16 @@ generated:
 sources:
   - id: source-docs-riferimenti-changelog-md
     resource: docs/riferimenti/CHANGELOG.md
-    title: "1.1.1 (2026-12-07)"
+    title: "1.1.2 (2026-12-09)"
     author: human:alby69
 ---
+## [1.1.2](https://github.com/alby69/wiki-forge/compare/v1.1.1...v1.1.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **ci:** unblock signed release images and nightly gates ([2eca2b1](https://github.com/alby69/wiki-forge/commit/2eca2b1e5ebeb6322560b7e530dd278bdf4575fd))
+
 ## [1.1.1](https://github.com/alby69/wiki-forge/compare/v1.1.0...v1.1.1) (2026-12-07)
 
 
