@@ -14,8 +14,10 @@ jobs:
   release:
     runs-on: ubuntu-latest
     outputs:
-      published: ${{ steps.semantic.outputs.new_release_published }}
-      version: ${{ steps.semantic.outputs.new_release_version }}
+      # semantic-release does not publish GitHub Actions outputs (v24), so the
+      # step below derives them from the tag created on HEAD in this run.
+      published: ${{ steps.semantic.outputs.published }}
+      version: ${{ steps.semantic.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -53,7 +55,20 @@ jobs:
         id: semantic
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx -p semantic-release -p @semantic-release/changelog -p @semantic-release/exec -p @semantic-release/git -p @semantic-release/github -p @semantic-release/npm semantic-release
+        run: |
+          before="$(git tag --points-at HEAD | tr '\n' ' ')"
+          npx -p semantic-release -p @semantic-release/changelog -p @semantic-release/exec -p @semantic-release/git -p @semantic-release/github -p @semantic-release/npm semantic-release
+          published=false
+          version=""
+          for tag in $(git tag --points-at HEAD); do
+            case " $before " in
+              *" $tag "*) ;;
+              *) published=true; version="${tag#v}" ;;
+            esac
+          done
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Release published: $published${version:+ (v$version)}"
 
   publish-images:
     name: Publish signed GHCR images

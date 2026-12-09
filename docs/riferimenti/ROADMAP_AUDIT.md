@@ -64,7 +64,7 @@ Generato dalla Fase 105. Ogni deliverable e criterio di accettazione delle fasi 
 | 102 | `npm run bench` | `scripts/bench.mjs`, `package.json` (`npm run bench`) | ✅ Fase 102b completata |
 | 102 | Benchmark reali, `PERFORMANCE.md`, virtualizzazione/backpressure | `scripts/bench.mjs`, `docs/riferimenti/PERFORMANCE.md`, `treePagination.ts`, `graphRendering.ts`, `GraphEventHub`, test dedicati | ✅ |
 | 103 | CONTRIBUTING, CoC, CITATION | `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff` | ✅ |
-| 103 | GHCR, cosign, compose prod, release v4.2.0, README.en | `docker-compose.prod.yml`, `Dockerfile.ui/.api/.kg-api/.worker`, `docker-publish.yml`, `release.yml`, `.releaserc.json`, `README.en.md`, CHANGELOG `4.2.0`, procedura di recupero `v4.2.0` | 🔄 Preparato in locale; pubblicazione `v4.2.0`, GHCR `ui/api/kg-api/worker`+cosign in attesa di autorizzazione (103b) |
+| 103 | GHCR, cosign, compose prod, release, README.en | `docker-compose.prod.yml`, `Dockerfile.ui/.api/.kg-api/.worker`, `docker-publish.yml`, `release.yml`, `.releaserc.json`, `README.en.md`, GitHub Release `v1.0.0`/`v1.1.0`/`v1.1.1` | 🔄 Release e changelog online; trigger GHCR corretto il 2026-12-09, restano tag immagine firmati (103b) |
 | 103 | Decisione `src-tauri/`/`extension/` | `README.md` (sperimentali) | ✅ |
 | 104 | `MANIFEST_GAPS.md` generato | `scripts/gen_manifest_gaps.mjs`, `docs/riferimenti/MANIFEST_GAPS.md` | ✅ |
 | 104 | Soglia gap decrescente | `GAP_THRESHOLD = 10` in `gen_command_manifest.mjs` | ⚠️ Parziale: meccanismo non decrescente automaticamente |
@@ -72,7 +72,7 @@ Generato dalla Fase 105. Ogni deliverable e criterio di accettazione delle fasi 
 | 104 | Nessun comando "non implementato" | Ricerca nei percorsi catalogati: nessuna occorrenza | ✅ |
 | 113 | E2E ≥12 percorsi e `axe` zero serious/critical | `tests/e2e/*.spec.ts`, gate Playwright in `npm run verify`, `tests/releaseArtifacts.test.ts` | 🔄 Verificati; release firmata in 103b |
 | 113 | Pack di dominio completi | `packs/*` (6), `scripts/validate_packs.py`, `packs.yml` | ✅ |
-| 113 | Release `v4.2.0`, immagini firmate, compose/README.en | `docker-compose.prod.yml`, workflow release/GHCR, `README.en.md` | 🔄 Pubblicazione autorizzata in 103b |
+| 113 | Release, immagini firmate, compose/README.en | `docker-compose.prod.yml`, workflow release/GHCR, `README.en.md` | 🔄 Release GitHub online; tag immagine firmati in 103b |
 | 114 | Adapter opzionale fail-closed e script registrato | `src/backend/wikiforge/integrations/notebooklm/`, `scripts/notebooklm_sync.py`, `script_schema.py`, `tests/python/test_notebooklm_integration.py` | ✅ Read-only draft/untrusted, mock test, doc |
 | 114 | Pipeline end-to-end draft-only | `src/backend/wikiforge/integrations/notebooklm/adapter.py` (`NotebookLmClientPipeline`, `NotebookLmPipelineBridge`), `scripts/notebooklm_pipeline.py`, `tests/python/test_notebooklm_pipeline.py` | ✅ `notebooks.create/list`, sources URL/testo/file + `wait_until_ready` + cap, research fast/deep, `chat.ask` con citazioni `unresolved`, `notes.create`, artifacts/download + mapping (mind map `[[wikilink]]`, quiz/flashcard/slide/media/CSV), `reimport.json` con `set_stable` bloccato |
 | 114 | Smoke live su notebook reale | Non eseguita: richiede credenziali Google reali ed è esclusa dalla CI | ⬜ Residuo live dichiarato |
@@ -81,7 +81,7 @@ Generato dalla Fase 105. Ogni deliverable e criterio di accettazione delle fasi 
 
 - Fasi confermate ✅: 90, 91, 94, 95, 102, 104.
 - Fasi con residui documentati e riportate a 🔄: 93, 96, 97, 98, 99, 100, 101, 103, 113, 114.
-- Fase 103: preparazione locale completa (comunità, packaging verificabile, riallineamento `v4.2.0`, recupero release); resta pubblicazione autorizzata tracciata in 103b.
+- Fase 103: release e changelog pubblicati da `semantic-release`; resta la pubblicazione firmata delle immagini tracciata in 103b.
 - Fase 113: percorsi E2E e pack verificati; resta la release firmata della Fase 103b.
 - Fase 114: adapter read-only opzionale e safety test completati; pipeline draft-only completa (create/sources/research/chat/notes/artifacts/reimport plan) con test mock. Resta solo la smoke live su notebook reale, esclusa dalla CI perché richiede credenziali Google.
 - Le discrepanze R1–R7 della specifica v2 sono state riconciliate: dashboard e sezioni ora concordano, il blocco duplicato della Fase 95 è stato rimosso, i numeri sono generati dal manifest, la suite injection ha un'asserzione ≥20 payload e le sotto-fasi elencano i residui reali.

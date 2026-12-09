@@ -2,8 +2,8 @@ cff-version: 1.2.0
 title: Wiki-Forge
 message: "If you use Wiki-Forge in academic work, please cite it using this metadata."
 type: software
-version: 4.2.0
-date-released: "2026-12-03"
+version: 1.1.1
+date-released: "2026-12-07"
 license: MIT
 repository-code: "https://github.com/alby69/wiki-forge"
 url: "https://github.com/alby69/wiki-forge"

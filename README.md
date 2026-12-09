@@ -218,18 +218,20 @@ La decisione finale su questi due componenti è tracciata nella fase corrisponde
 
 ### Immagini container
 
-La release **v4.2.0** pubblica su GHCR:
+Le GitHub Release sono generate da `semantic-release` (oggi `v1.0.0`, `v1.1.0`,
+`v1.1.1`); il workflow di release pubblica su GHCR le quattro immagini con tag
+`latest` e, per ogni nuova release, con il tag di versione firmato:
 
 | Servizio | Immagine |
 |---|---|
-| Web UI + gateway | `ghcr.io/alby69/wiki-forge-ui:v4.2.0` |
-| API Node | `ghcr.io/alby69/wiki-forge-api:v4.2.0` |
-| Knowledge graph Python | `ghcr.io/alby69/wiki-forge-kg-api:v4.2.0` |
-| Worker schedulato | `ghcr.io/alby69/wiki-forge-worker:v4.2.0` |
+| Web UI + gateway | `ghcr.io/alby69/wiki-forge-ui:latest` |
+| API Node | `ghcr.io/alby69/wiki-forge-api:latest` |
+| Knowledge graph Python | `ghcr.io/alby69/wiki-forge-kg-api:latest` |
+| Worker schedulato | `ghcr.io/alby69/wiki-forge-worker:latest` |
 
 `docker-compose.prod.yml` usa le immagini pubblicate per default e le ricostruisce
 in locale se il pull non è disponibile. Variabili utili: `GHCR_OWNER` (default
-`alby69`), `WF_VERSION` (default `v4.2.0`), `WF_PORT` (default `3101`),
+`alby69`), `WF_VERSION` (default `latest`), `WF_PORT` (default `3101`),
 `WF_ADMIN_USERNAME` e `WF_ADMIN_PASSWORD`.
 
 ```bash
@@ -239,7 +241,7 @@ docker compose -f docker-compose.prod.yml up
 docker run --rm -p 3101:3101 \
   -e WIKIFORGE_ADMIN_USERNAME=admin \
   -e WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo \
-  ghcr.io/alby69/wiki-forge-ui:v4.2.0
+  ghcr.io/alby69/wiki-forge-ui:latest
 ```
 
 L'immagine contiene il vault demo in `/app/projects` e la configurazione in
@@ -247,10 +249,11 @@ L'immagine contiene il vault demo in `/app/projects` e la configurazione in
 accedi con le credenziali passate (mai usare la password demo su una rete
 esposta).
 
-Le quattro immagini sono firmate con **cosign keyless OIDC**. Verifica:
+Le quattro immagini sono firmate con **cosign keyless OIDC**. Verifica il tag
+che stai eseguendo (sostituisci `latest` con il tag `vX.Y.Z` della release):
 
 ```bash
-cosign verify ghcr.io/alby69/wiki-forge-ui:v4.2.0 \
+cosign verify ghcr.io/alby69/wiki-forge-ui:latest \
   --certificate-identity-regexp='.*' \
   --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```

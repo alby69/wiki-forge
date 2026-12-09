@@ -35,7 +35,10 @@ Thumbs.db
 **/.wiki-forge/trash/
 # Phase 94 retrieval artifacts (regenerable): persisted BM25/vector indexes and eval reports.
 .wiki-forge/index/
-.wiki-forge/health/eval/
+# Eval reports are regenerable; only the ratchet history is versioned so the
+# nightly trend survives a clean checkout.
+.wiki-forge/health/eval/*
+!.wiki-forge/health/eval/history.jsonl
 # Scheduler runtime state, PID lock and approval queue (F2/F6): machine-local, never versioned.
 .wiki-forge/state/
 .wiki-forge/ui-preferences.json

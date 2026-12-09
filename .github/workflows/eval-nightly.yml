@@ -29,6 +29,9 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
+      - name: Run retrieval eval
+        run: npm run eval:check
+
       - name: Run end-to-end eval and append trend
         run: npm run eval:nightly
 
@@ -47,7 +50,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .wiki-forge/health/eval/history.jsonl .wiki-forge/health/eval/e2e-latest.json .wiki-forge/health/eval/answers.json .wiki-forge/health/eval/tools.json
+          git add .wiki-forge/health/eval/history.jsonl
           if git diff --cached --quiet; then
             echo "no eval trend changes"
           else

@@ -28,7 +28,7 @@ Il demo locale parte con `admin` / `wiki-forge-demo`; sovrascrivi `WF_ADMIN_USER
 docker run --rm -p 3101:3101 \
   -e WIKIFORGE_ADMIN_USERNAME=admin \
   -e WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo \
-  ghcr.io/alby69/wiki-forge-ui:v4.2.0
+  ghcr.io/alby69/wiki-forge-ui:latest
 ```
 
 Apri <http://localhost:3101>: l'immagine include già il vault demo e la configurazione.
@@ -54,7 +54,7 @@ The local demo boots with `admin` / `wiki-forge-demo`; override
 docker run --rm -p 3101:3101 \
   -e WIKIFORGE_ADMIN_USERNAME=admin \
   -e WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo \
-  ghcr.io/alby69/wiki-forge-ui:v4.2.0
+  ghcr.io/alby69/wiki-forge-ui:latest
 ```
 
 Open <http://localhost:3101>; the image already contains the demo vault and

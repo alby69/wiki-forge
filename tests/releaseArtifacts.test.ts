@@ -41,7 +41,7 @@ test('Phase 103 compose defines the four distributable images', () => {
     assert.ok(compose.includes(image), `missing ${image} image reference`);
   }
   assert.match(compose, /GHCR_OWNER:-\w+/);
-  assert.match(compose, /WF_VERSION:-v\d+\.\d+\.\d+/);
+  assert.match(compose, /WF_VERSION:-latest/);
   assert.match(compose, /WIKIFORGE_ADMIN_PASSWORD/);
   assert.match(compose, /WIKIFORGE_USER_STORE_FILE/);
 });
@@ -65,7 +65,11 @@ test('Phase 103 release workflow publishes images in the same run', () => {
   const release = read('.github/workflows/release.yml');
   assert.match(release, /semantic-release/);
   assert.match(release, /uses: \.\/\.github\/workflows\/docker-publish\.yml/);
-  assert.match(release, /new_release_published/);
+  // semantic-release v24 does not emit `new_release_*` outputs, so the job
+  // must derive published/version from the tag created on HEAD in this run.
+  assert.match(release, /git tag --points-at HEAD/);
+  assert.match(release, /echo "published=\$published" >> "\$GITHUB_OUTPUT"/);
+  assert.match(release, /echo "version=\$version" >> "\$GITHUB_OUTPUT"/);
   assert.match(release, /id-token: write/);
 
   const publish = read('.github/workflows/docker-publish.yml');
@@ -92,6 +96,7 @@ test('Phase 103 English README and quickstart document the demo container run', 
 test('Phase 103 release recovery evidence is documented', () => {
   const roadmap = read('ROADMAP.md');
   assert.match(roadmap, /Phase 103/);
-  assert.match(roadmap, /v4\.2\.0/);
+  assert.match(roadmap, /v1\.1\.1/);
   assert.match(roadmap, /docker run/);
+  assert.match(roadmap, /cosign verify/);
 });

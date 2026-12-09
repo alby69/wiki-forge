@@ -1,0 +1,14 @@
+# Gitleaks configuration for wiki-forge.
+#
+# Keep the default rule set, then allow the known false positives from test
+# fixtures. `tests/fsOperations.test.ts` passes Italian note filenames
+# ("05-vecchio.md", "05-nuovo-titolo.md") to fs helpers; the generic-api-key
+# heuristic flags their entropy as a credential. The exception is deliberately
+# narrow: one file, one rule.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Italian note filenames in fs operation tests are not credentials"
+paths = ['''^tests/fsOperations\.test\.ts$''']
+targetRules = ['generic-api-key']

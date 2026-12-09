@@ -96,7 +96,7 @@ di [`docs/README.md`](docs-readme.md).
 | 100 | Pack di dominio (verticali) | ✅ | Sei pack, `wf pack`, wizard, lint+SHACL+L3; vedi 100b. |
 | 101 | Accessibilità, UX e wizard persistente | ✅ | Wizard server-side+localStorage; focus trap; ARIA; grafo testuale; axe WCAG2.2AA; i18n; budget UI; vedi 101b. |
 | 102 | Scalabilità e prestazioni | ✅ | Completata: generatore vault, benchmark 1k/10k/50k e budget UI; render finestrato di albero/grafo e backpressure SSE (vedi 102b). |
-| 103 | Release, distribuzione e comunità | 🔄 | Preparazione locale completa; resta pubblicazione autorizzata 4.2.0, GHCR+cosign (vedi 103b). |
+| 103 | Release, distribuzione e comunità | 🔄 | GitHub Release `v1.0.0`/`v1.1.0`/`v1.1.1` pubblicate; fix del trigger GHCR pronto, restano immagini versionate+firmate (vedi 103b). |
 | 104 | Burn-down dei gap del manifest e copertura comandi | ✅ | 0 gap noti, soglia 10, case dedicato per i comandi richiesti. |
 | 93b | Centralizzazione spawn Python | ✅ | Confine unico `pythonProcessClient.ts`, gate `pythonSpawnBoundary` in verify; client HTTP tipizzato generato per il servizio kg-api. |
 | 96b | Egress e confine di turno | ✅ | `egressPolicy.ts` con allowlist+SSRF+decision audit, `untrusted` per upload/conversioni, redazione Admin, dominio risk; suite red-team end-to-end + audit di turno; SSRF `[::1]` corretto. |
@@ -106,7 +106,7 @@ di [`docs/README.md`](docs-readme.md).
 | 100b | Pack di dominio mancanti | ✅ | Sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set; `wf pack`, `validate_packs.py`, wizard; `packs.yml`. |
 | 101b | Accessibilità e i18n verificati | ✅ | axe WCAG2.2AA, CI i18n IT/EN, budget UI, ripresa wizard UI. |
 | 102b | Benchmark e limiti noti | ✅ | `npm run bench`, `bench.mjs` 1k/10k/50k, `PERFORMANCE.md`, regressione p95; 10k PASS; limiti noti tracciati (102). |
-| 103b | Release e distribuzione verificabili | 🔄 | Residuo Fase 103: `v4.2.0`, GHCR+cosign, compose prod, `README.en.md`. |
+| 103b | Release e distribuzione verificabili | 🔄 | Release online; il trigger `semantic-release`→GHCR era rotto e ora è corretto; resta la pubblicazione di tag immagine firmati. |
 | 105 | Audit di veridicità della ROADMAP e riconciliazione stati | ✅ | `ROADMAP_AUDIT.md`, `check_roadmap.py` e numeri generati dal manifest. |
 | 106 | Profili di tool MCP e superficie minima | ✅ | Profili condivisi, `core` ≤15 tool, filtro RBAC e lint nel manifest. |
 | 107 | Isolamento, supply chain dei modelli e air-gapped verificato | ✅ | Threat model STRIDE, sandbox bwrap, SHA-256 GGUF, 40 payload e job air-gapped. |
@@ -550,28 +550,23 @@ accettazione verificati e `npm run verify` verde.
 
 **Criteri di accettazione:**
 - `docker run` dell'immagine pubblicata avvia l'app con vault demo.
-- La release `v4.2.0` (o successiva) esiste con artefatti verificabili.
+- La release corrente (o successiva) esiste con artefatti verificabili.
 
-**Stato: preparazione locale completa, pubblicazione in attesa di autorizzazione.** (Fase mantenuta 🔄.)
-Non sono stati creati tag `v4.2.0`, GitHub Release, immagini GHCR né firme cosign; non è stato eseguito `git push`, `git tag`, `gh release create` né `cosign sign`. Il testo sotto non attesta che `v4.2.0` esista online, solo che la ricetta di recupero è pronta.
+**Stato: release GitHub pubblicate; immagini versionate/firmate ancora da pubblicare.** (Fase mantenuta 🔄.)
 
-**Versione e recupero `v4.2.0`:** `package.json`, `package-lock.json`, top `docs/riferimenti/CHANGELOG.md`, `CITATION.cff`, `SECURITY.md` e proiezione `projects/wikiforge/wiki/riferimenti/changelog.md` sono riallineati a `4.2.0`. La `v1.0.0` esistente è errata: il primo `semantic-release` ha girato senza tag preesistenti e ha numerato `1.0.0` l'intera storia senza distinguere feature/fix. Per recuperare **senza distruggere nulla** (e con autorizzazione esplicita di un maintainer):
+**Realtà online (verificata via GitHub API il 2026-12-09):** `semantic-release` ha pubblicato le GitHub Release `v1.0.0` (2026-12-02), `v1.1.0` e `v1.1.1` (2026-12-07) con changelog generato; `package.json` è a `1.1.1`. La vecchia procedura manuale `v4.2.0` è superata dai fatti e non va eseguita: la numerazione corrente è quella di `semantic-release`, non il numero di roadmap. Su GHCR esistono i package `wiki-forge`, `wiki-forge-ui`, `wiki-forge-api`, `wiki-forge-kg-api`, `wiki-forge-worker`, ma **solo con tag `latest`**: i tag `v1.0.0`/`v1.1.0`/`v1.1.1` restituiscono `404` e non ci sono firme verificabili.
 
-1. commit locale del riallineamento `4.2.0` e regenerazione docs→wiki (`python3 scripts/docs_to_wiki.py`), verifica `npm run verify`;
-2. `git tag -a v4.2.0 -m "Release v4.2.0" <commit-release>` (non riscrivere la `v1.0.0` storica; la `v1.0.0` errata va lasciata o rimossa con scelta esplicita del maintainer — `git tag -d v1.0.0 && git push origin :refs/tags/v1.0.0` — prima di procedere);
-3. `git push origin main` e `git push origin v4.2.0`;
-4. creare la GitHub Release `v4.2.0` dal tag (`gh release create v4.2.0 --notes-file docs/riferimenti/CHANGELOG.md` o UI) oppure affidarsi al `semantic-release` del workflow `.github/workflows/release.yml`;
-5. pubblicare/firmare immagini GHCR `wiki-forge-ui`, `wiki-forge-api`, `wiki-forge-kg-api`, `wiki-forge-worker`: workflow `docker-publish.yml` (reusable `workflow_call`, `on: push tags v*.*.*`, `on: release published`, `workflow_dispatch -f version=4.2.0`) costruisce in dual-arch e firma con cosign keyless OIDC; verifica `cosign verify ghcr.io/<owner>/<image>:v4.2.0 --certificate-identity-regexp=.* --certificate-oidc-issuer=https://token.actions.githubusercontent.com`.
+**Causa e fix (2026-12-09):** il job `Publish signed GHCR images` risultava sempre `skipped` perché `semantic-release` v24 non pubblica gli output `new_release_published`/`new_release_version`: `steps.semantic.outputs.*` era quindi vuoto e `if: outputs.published == 'true'` mai vero. `.github/workflows/release.yml` ora ricava `published` e `version` dal tag creato su `HEAD` durante il run (confronto tag prima/dopo `semantic-release`), così il reusable workflow `docker-publish.yml` costruisce in dual-arch e firma con cosign keyless OIDC. Al prossimo commit `fix:`/`feat:` su `main` la nuova release deve produrre tag immagine versionati e firme; verifica: `cosign verify ghcr.io/alby69/wiki-forge-ui:v<versione> --certificate-identity-regexp=.* --certificate-oidc-issuer=https://token.actions.githubusercontent.com`.
 
-**Verifica locale del packaging (senza pubblicazione):** `docker compose -f docker-compose.prod.yml config` esito 0; `docker build -f Dockerfile.ui/.api/.kg-api/.worker`; immagine UI `wf-ui:local` eseguita con `WIKIFORGE_ADMIN_USERNAME=admin`/`WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo`: `GET /api/healthz` 200, login `source=local`, `GET /api/projects` 3 progetti, `GET /api/wiki/notes?projectId=wikiforge` 57 note. Esempio `docker run` di produzione (`docker run --rm -p 3101:3101 -e WIKIFORGE_ADMIN_USERNAME=admin -e WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo ghcr.io/alby69/wiki-forge-ui:v4.2.0`, equivalente locale con `wf-ui:local`) avvia l'app con vault demo; vedi `docs/guida/TRY_IN_5_MINUTES.md` e `README.en.md`. Bloccante finale: `gh` CLI assente, nessun `GITHUB_TOKEN`/`GH_TOKEN`, push non autorizzato; GHCR/cosign/GitHub Release non eseguibili in locale.
+**Verifica locale del packaging (senza pubblicazione):** `docker compose -f docker-compose.prod.yml config` esito 0; build delle quattro immagini; immagine UI `wf-ui:local` eseguita con `WIKIFORGE_ADMIN_USERNAME=admin`/`WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo`: `GET /api/healthz` 200, login `source=local`, `GET /api/projects` 3 progetti, `GET /api/wiki/notes?projectId=wikiforge` 57 note. Esempio `docker run` di produzione (`docker run --rm -p 3101:3101 -e WIKIFORGE_ADMIN_USERNAME=admin -e WIKIFORGE_ADMIN_PASSWORD=wiki-forge-demo ghcr.io/alby69/wiki-forge-ui:latest`, equivalente locale con `wf-ui:local`) avvia l'app con vault demo; vedi `docs/guida/TRY_IN_5_MINUTES.md` e `README.en.md`. Bloccante residuo: pubblicare il fix e verificare online immagini versionate/firmate (`gh` CLI assente in locale, push non eseguito in questa sessione).
 
 ## Phase 103b — Release e distribuzione verificabili 🔄 In progress
 
 **Goal:** Pubblicare artefatti che l'utente possa verificare.
 
 **Deliverables:**
-- Release `v4.2.0` con changelog generato, tag e GitHub Release.
-- Immagini GHCR `ui`, `api`, `kg-api`, `worker` firmate con cosign e `docker-compose.prod.yml`.
+- Release con changelog generato, tag e GitHub Release (fatto: `v1.0.0`, `v1.1.0`, `v1.1.1`).
+- Immagini GHCR `ui`, `api`, `kg-api`, `worker` con tag di versione firmati cosign e `docker-compose.prod.yml` (fix del trigger pronto; pubblicazione al prossimo push su `main`).
 - `README.en.md`, guida "Prova in 5 minuti" e screenshot aggiornati; decisione su `src-tauri/`/`extension/` già dichiarata come sperimentale.
 
 **Criteri di accettazione:**
@@ -760,7 +755,7 @@ Non sono stati creati tag `v4.2.0`, GitHub Release, immagini GHCR né firme cosi
 **Criteri di accettazione:**
 - Zero violazioni `axe` serious/critical; E2E ≥12 verdi; pack e release verificabili in CI.
 
-**Stato: copertura E2E/pack verificata; resta la pubblicazione firmata.** `tests/releaseArtifacts.test.ts` verifica in modo statico che il contratto dichiarato (6 pack completi, ≥12 percorsi E2E, workflow di release/GHCR/cosign, compose prod, README.en) non regredisca. I percorsi E2E reali e `axe` girano in `npm run verify`; la release `v4.2.0` e le firme cosign restano bloccate dalla pubblicazione autorizzata (vedi Fase 103/103b), quindi la fase non passa a ✅.
+**Stato: copertura E2E/pack verificata; resta la pubblicazione firmata.** `tests/releaseArtifacts.test.ts` verifica in modo statico che il contratto dichiarato (6 pack completi, ≥12 percorsi E2E, workflow di release/GHCR/cosign, compose prod, README.en) non regredisca. I percorsi E2E reali e `axe` girano in `npm run verify`; le release GitHub sono online, mentre i tag immagine firmati dipendono dal fix del workflow di release (vedi Fase 103/103b), quindi la fase non passa a ✅.
 
 ## Phase 114 — Optional Gemini Notebook / `notebooklm-py` interop 🔄 In progress
 
@@ -805,11 +800,16 @@ Non sono stati creati tag `v4.2.0`, GitHub Release, immagini GHCR né firme cosi
 
 ## Punto di ripresa (stop sessione)
 
-- **Data ripresa**: 2026-12-04. `npm run verify` **verde (EXIT=0)**: 724 test TS (723 pass, 1 skip), 259 pytest, 12 E2E, coverage TS 92.35% (baseline 88.50%), Python sopra le soglie 24/64.
-- **Chiuso/incrementato in questa sessione**: follow-up Fase 102 con risoluzione wikilink indicizzata (`linkIndex.ts`, backlink/grafo/audit O(1)); Fase 113 con evidenza di E2E ≥12 e pack completi; Fase 114 con adapter opzionale Gemini Notebook read-only (`draft`/`untrusted`, redazione, no-replay, SSRF, mock test, doc IT/EN).
-- **Riallineamento**: fast-forward sul commit upstream `2bc0791` (`v4.2.0` packaging locale); version sync accetta l'heading `# x.y.z` di semantic-release e rigenera docs→wiki.
-- **Non toccati**: `raw/`, `.wiki-forge/` (solo rigeneratori previsti). `config/config.toml` è stato ripristinato dopo una mutazione lasciata dai test E2E wizard.
-- **Commit/push**: nessun commit né push eseguiti; working tree con modifiche non committate. Restano aperti 103b (pubblicazione autorizzata `v4.2.0`/GHCR/cosign) e il residuo pipeline/live-smoke della 114.
+- **Data ripresa**: 2026-12-09. Baseline `npm run verify` da rieseguire a fine sessione dopo i fix CI.
+- **Chiuso/incrementato in questa sessione**: diagnosticati e corretti tre fallimenti reali dei workflow, tutti bloccanti per 103b/113.
+  - **Release/GHCR**: `semantic-release` v24 non pubblica gli output `new_release_*`; `Publish signed GHCR images` era sempre `skipped` e su GHCR esistevano solo tag `latest`. `release.yml` ora confronta i tag su `HEAD` prima/dopo `semantic-release` e imposta `published`/`version` per il reusable workflow.
+  - **Eval nightly**: su checkout pulito mancava `.wiki-forge/health/eval/latest.json`, quindi `retrieval.passed` era falso e il job falliva; aggiunto `npm run eval:check` prima di `eval:nightly`. La ratchet history era gitignorata e il commit notturno non poteva funzionare: ora `.wiki-forge/health/eval/*` resta ignorato ma `history.jsonl` è versionato e il job committa solo quello.
+  - **Security**: gitleaks segnalava falsi positivi `generic-api-key` sui nomi file italiani in `tests/fsOperations.test.ts`; aggiunto `.gitleaks.toml` con allowlist ristretta (un file, una regola). `gitleaks detect` locale: **no leaks found**.
+  - **E2E wizard**: `wizardResume.spec.ts` non era isolato: al secondo `npm run verify` riprendeva dallo step 2 persistito e falliva. Il test ora azzera lo step server-side (PUT autenticato su `projects/:id/config`) prima e dopo l'esecuzione; verificato due volte di fila.
+- **Verifica**: `npm run verify` **verde (EXIT=0)** sul tree finale: 726 test TS (725 pass, 1 skip), 278 pytest, 12 E2E, eval e2e `passed=true`, gate coverage invariati.
+- **Verità online**: GitHub Release `v1.0.0` (2026-12-02), `v1.1.0` e `v1.1.1` (2026-12-07) esistono; `package.json` è `1.1.1`. Le immagini GHCR esistono solo con tag `latest`; i tag `v*` sono `404` finché il fix non viene pushato e una nuova release non gira.
+- **Non toccati**: `raw/`, `config/config.toml`, dati di progetto; unica eccezione voluta `.wiki-forge/health/eval/history.jsonl` (trend ratchet versionato).
+- **Commit/push**: modifiche pronte in working tree; il push su `main` attiva il prossimo `semantic-release` e la pubblicazione firmata delle immagini.
 
 ## Cosa resta da fare
 
@@ -828,10 +828,10 @@ momento successivo (vedi `docs/riferimenti/ROADMAP_AUDIT.md`):
 - **100b** ✅ — chiusa: sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set, `wf pack list|install|remove`, `validate_packs.py` (tutti PASS **L3** su vault vuoto), `.github/workflows/packs.yml`, wizard pack+resume, avviso non-consulenza; `npm run verify` verde.
 - **101b** 🔄 — stato wizard server-side; resta `axe` WCAG 2.2 AA in Playwright, CI i18n IT/EN, budget UI, ripresa wizard in UI. *Parziale.*
 - **102b** ✅ — chiusa: `gen_bench_vault` 1k/10k/50k, `bench.mjs`, `PERFORMANCE.md`, test p95; Fase 102 chiusa con albero finestrato, budget di rendering del grafo e backpressure SSE. Restano solo i limiti O(n²) documentati.
-- **103b** 🔄 — documentazione comunità; resta `v4.2.0`, GHCR `ui/api/kg-api/worker`+cosign, `docker-compose.prod.yml`, `README.en.md`, guida rapida. *Non ancora applicato in questa ripresa.*
-- **113** 🔄 — E2E ≥12 e pack completi verificati da `tests/releaseArtifacts.test.ts` e dal gate; resta la release firmata in CI, bloccata dalla pubblicazione autorizzata (103b).
+- **103b** 🔄 — GitHub Release `v1.0.0`/`v1.1.0`/`v1.1.1` e changelog online; il job `Publish signed GHCR images` era sempre saltato perché `semantic-release` v24 non emette output, ora `release.yml` deriva `published`/`version` dal tag su `HEAD`; restano da pubblicare e verificare i tag immagine firmati al prossimo push su `main`.
+- **113** 🔄 — E2E ≥12 e pack completi verificati da `tests/releaseArtifacts.test.ts` e dal gate; resta la release firmata in CI, dipendente dal fix del trigger GHCR (103b).
 - **114** 🔄 — pipeline draft-only completa: `NotebookLmPipelineBridge`/`NotebookLmClientPipeline` (create/list idempotente, sources URL/testo/file + cap, research fast/deep, `chat.ask`, `notes.create`, artifacts/download + mapping, `reimport.json` con `set_stable` bloccato), `scripts/notebooklm_pipeline.py` registrato, `tests/python/test_notebooklm_pipeline.py`; resta solo la smoke live reale, fuori CI.
 
-Nota di processo: in questa sessione il sotto-agente (`task`) non è più
-disponibile; il lavoro è stato portato avanti direttamente. Il commit e il push
-su `main` vengono eseguiti a chiusura; non si creano branch aggiuntivi.
+Nota di processo: sessione 2026-12-09 senza branch aggiuntivi; i fix sono
+pronti per il commit su `main`. Il push è l'azione che sblocca il prossimo
+`semantic-release` e, di conseguenza, i tag immagine firmati su GHCR.

@@ -8,7 +8,7 @@ name: wiki-forge-prod
 
 services:
   ui:
-    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-ui:${WF_VERSION:-v4.2.0}
+    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-ui:${WF_VERSION:-latest}
     build:
       context: .
       dockerfile: Dockerfile.ui
@@ -42,7 +42,7 @@ services:
         condition: service_started
 
   api:
-    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-api:${WF_VERSION:-v4.2.0}
+    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-api:${WF_VERSION:-latest}
     build:
       context: .
       dockerfile: Dockerfile.api
@@ -69,7 +69,7 @@ services:
         condition: service_started
 
   kg-api:
-    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-kg-api:${WF_VERSION:-v4.2.0}
+    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-kg-api:${WF_VERSION:-latest}
     build:
       context: .
       dockerfile: Dockerfile.kg-api
@@ -92,7 +92,7 @@ services:
       start_period: 20s
 
   worker:
-    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-worker:${WF_VERSION:-v4.2.0}
+    image: ghcr.io/${GHCR_OWNER:-alby69}/wiki-forge-worker:${WF_VERSION:-latest}
     build:
       context: .
       dockerfile: Dockerfile.worker
