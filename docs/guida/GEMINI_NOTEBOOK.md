@@ -93,6 +93,85 @@ flusso normale: `/compile`, `okf_lint`, `shacl`, `/verify-citations`,
    python scripts/notebooklm_sync.py --notebook-id <ID> --json
    ```
 
+## Configurazione manuale (checklist)
+
+Questi passaggi sono **manuali** perché richiedono credenziali Google reali e
+usano API non ufficiali. Non vanno eseguiti in CI e non vanno schedulati.
+
+### A. Setup locale (una tantum)
+
+- [ ] Usa un **account Google dedicato** (consigliato: il master token ha
+      accesso completo all'account; non usare l'account personale principale).
+- [ ] Installa l'extra opzionale fuori dal core:
+      `pip install -r requirements-notebooklm.txt`
+- [ ] Autentica **fuori dal repository** (scegli una sola modalità):
+  - profilo locale: `notebooklm login` (browser), poi verifica con
+    `notebooklm auth check`; opzionale `notebooklm login --profile <nome>`;
+  - oppure variabile d'ambiente: `export NOTEBOOKLM_HOME="$HOME/.notebooklm"`
+    (directory `0700`, file credenziali `0600`);
+  - oppure secret manager/CI locale: `NOTEBOOKLM_AUTH_JSON='...'` (solo in env,
+    **mai** in `config.toml`, nel repo, nei log o nel changelog).
+- [ ] Abilita esplicitamente la feature (default = off):
+  - `config/config.toml`: `[integrations.notebooklm] enabled = true`, oppure
+  - `export WIKIFORGE_NOTEBOOKLM_ENABLED=1`.
+- [ ] Conferma il cap sorgenti (default 50, max 500):
+      `WIKIFORGE_NOTEBOOKLM_MAX_SOURCES=50` o `max_sources` in config.
+- [ ] Verifica readiness offline (nessuna rete, nessun secret stampato):
+  ```bash
+  python scripts/notebooklm_pipeline.py --action status --json
+  python scripts/notebooklm_pipeline.py --action preflight --json
+  ```
+  `ready_for_live_smoke` deve diventare `true` solo quando pacchetto, flag e
+  auth sono configurati.
+
+### B. Smoke live manuale (fuori CI, notebook usa-e-getta)
+
+Esegui su un notebook di prova **usa-e-getta**. Se un'operazione non idempotente
+resta in stato `unknown`, **non** ripetere alla cieca: riconcilia manualmente e
+usa `--force` solo dopo la verifica.
+
+- [ ] `python scripts/notebooklm_pipeline.py --action create --title "Wiki-Forge smoke" --json`
+- [ ] `python scripts/notebooklm_pipeline.py --action add-url --notebook-id <ID> --url https://example.com --json`
+- [ ] `python scripts/notebooklm_pipeline.py --action add-text --notebook-id <ID> --title "Smoke text" --text "contenuto di prova" --json`
+- [ ] (opzionale) `--action add-file --notebook-id <ID> --file <path locale>`
+- [ ] `python scripts/notebooklm_pipeline.py --action wait-source --notebook-id <ID> --source-id <SOURCE_ID> --json`
+- [ ] `python scripts/notebooklm_pipeline.py --action research --notebook-id <ID> --query "smoke test" --depth fast --json`
+- [ ] `python scripts/notebooklm_pipeline.py --action ask --notebook-id <ID> --question "Riassumi le fonti" --json`
+- [ ] `python scripts/notebooklm_pipeline.py --action artifact --notebook-id <ID> --kind report --json`
+- [ ] `python scripts/notebooklm_pipeline.py --action export --notebook-id <ID> --json`
+- [ ] `python scripts/notebooklm_pipeline.py --action reimport --notebook-id <ID> --json`
+
+Controlli di accettazione (tutti obbligatori):
+
+- [ ] output solo sotto `raw/notebooklm/<notebook_id>/` (nessuna scrittura in
+      `wiki/`);
+- [ ] note/manifest con `status: draft`, `trust: untrusted`,
+      `auto_stable: false`;
+- [ ] citazioni NotebookLM marcate `unresolved` (nessuna ancora OKF inventata);
+- [ ] `reimport.json` contiene i gate e `set_stable` è `blocked`;
+- [ ] nessun secret in file esportati/log/repo.
+
+### C. Promozione manuale (gates normali wiki-forge)
+
+`reimport` non compila né indicizza: esegui i gate normali e promuovi a `stable`
+solo dopo revisione umana.
+
+- [ ] `/compile` (o il flusso di compilazione del progetto)
+- [ ] `python scripts/okf_lint.py <wiki>`
+- [ ] `python scripts/validate_shacl.py <wiki>`
+- [ ] `/verify-citations`
+- [ ] `python scripts/ke_maturity.py`
+- [ ] `/reindex`
+- [ ] revisione umana → solo allora `status: stable` (mai automatico)
+
+### Cosa NON fare
+
+- Non committare credenziali, cookie, token o `NOTEBOOKLM_AUTH_JSON`.
+- Non abilitare lo scheduling (il job è dichiarato non schedulabile).
+- Non usare `--force` senza riconciliazione manuale di un'operazione `unknown`.
+- Non promuovere automaticamente a `stable` e non scrivere in `wiki/` dal
+  pipeline.
+
 ## Pipeline end-to-end
 
 Tutte le azioni accettano `--json`; `status`, `list` ed `export` non mutano il
@@ -100,8 +179,11 @@ remoto, mentre le altre scrivono solo in `raw/notebooklm/`. Il default è
 `status` (nessuna chiamata di rete).
 
 ```bash
-# stato e capability
+# stato e capability (offline, nessuna rete/credenziale)
 python scripts/notebooklm_pipeline.py --action status --json
+
+# readiness per smoke live manuale (offline, nessuna rete/credenziale)
+python scripts/notebooklm_pipeline.py --action preflight --json
 
 # crea o riusa un notebook con lo stesso titolo
 python scripts/notebooklm_pipeline.py --action create --title "AI Research" --json

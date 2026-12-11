@@ -223,7 +223,7 @@ export const GENERATED_SCRIPT_REGISTRY: Record<string, ScriptDef> = {
       "path": "scripts/notebooklm_pipeline.py",
       "displayName": "Gemini Notebook Pipeline (optional)",
       "category": "Ingestion",
-      "description": "Opt-in, draft-only Gemini Notebook (NotebookLM) lifecycle: create, sources, research, chat, artifacts and reimport planning via notebooklm-py; never writes to wiki/.",
+      "description": "Opt-in, draft-only Gemini Notebook (NotebookLM) lifecycle: preflight/create/sources/research/chat/artifacts/export/reimport via notebooklm-py; never writes to wiki/.",
       "parameters": [
         {
           "name": "action",
@@ -233,6 +233,7 @@ export const GENERATED_SCRIPT_REGISTRY: Record<string, ScriptDef> = {
           "cliFlag": "--action",
           "options": [
             "status",
+            "preflight",
             "create",
             "list",
             "add-url",
@@ -247,7 +248,7 @@ export const GENERATED_SCRIPT_REGISTRY: Record<string, ScriptDef> = {
             "export",
             "reimport"
           ],
-          "description": "Pipeline operation; the default status is read-only."
+          "description": "Pipeline operation; status/preflight are read-only and work without credentials."
         },
         {
           "name": "notebook_id",

@@ -79,9 +79,9 @@ SCRIPT_SCHEMAS: Dict[str, Dict[str, Any]] = {
         "path": "scripts/notebooklm_pipeline.py",
         "displayName": "Gemini Notebook Pipeline (optional)",
         "category": "Ingestion",
-        "description": "Opt-in, draft-only Gemini Notebook (NotebookLM) lifecycle: create, sources, research, chat, artifacts and reimport planning via notebooklm-py; never writes to wiki/.",
+        "description": "Opt-in, draft-only Gemini Notebook (NotebookLM) lifecycle: preflight/create/sources/research/chat/artifacts/export/reimport via notebooklm-py; never writes to wiki/.",
         "parameters": [
-            {"name": "action", "label": "Action", "type": "select", "default": "status", "cliFlag": "--action", "options": ["status", "create", "list", "add-url", "add-text", "add-file", "wait-source", "research", "ask", "note", "artifact", "mind-map", "export", "reimport"], "description": "Pipeline operation; the default status is read-only."},
+            {"name": "action", "label": "Action", "type": "select", "default": "status", "cliFlag": "--action", "options": ["status", "preflight", "create", "list", "add-url", "add-text", "add-file", "wait-source", "research", "ask", "note", "artifact", "mind-map", "export", "reimport"], "description": "Pipeline operation; status/preflight are read-only and work without credentials."},
             {"name": "notebook_id", "label": "Notebook ID", "type": "text", "cliFlag": "--notebook-id", "placeholder": "notebook id", "description": "Remote notebook id (required by every mutating action)."},
             {"name": "title", "label": "Title", "type": "text", "cliFlag": "--title", "description": "Notebook, source or note title."},
             {"name": "url", "label": "Source URL", "type": "text", "cliFlag": "--url", "placeholder": "https://example.com/paper", "description": "URL source; validated against SSRF/private hosts."},

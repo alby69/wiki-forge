@@ -353,6 +353,28 @@ def test_cli_status_is_offline_and_machine_readable() -> None:
     assert payload["writes"] == "raw/notebooklm/"
 
 
+def test_cli_preflight_is_offline_and_reports_live_smoke_plan() -> None:
+    proc = subprocess.run(
+        [sys.executable, "scripts/notebooklm_pipeline.py", "--action", "preflight", "--json"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["status"] == "ok"
+    assert payload["ready_for_live_smoke"] is False
+    assert payload["stable_allowed"] is False
+    assert payload["manual_smoke"]["required"] is True
+    assert "never run in ci" in payload["manual_smoke"]["reason"].lower()
+    ids = {check["id"] for check in payload["checks"]}
+    assert {"package-installed", "feature-enabled", "auth-configured", "draft-only-contract", "ci-gate-isolated"}.issubset(ids)
+    commands = "\n".join(payload["manual_smoke"]["commands"])
+    assert "--action create" in commands
+    assert "--action reimport" in commands
+
+
 def test_cli_json_schema_matches_the_ssot() -> None:
     proc = subprocess.run(
         [sys.executable, "scripts/notebooklm_pipeline.py", "--json-schema"],

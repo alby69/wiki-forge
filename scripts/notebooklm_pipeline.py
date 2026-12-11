@@ -53,6 +53,7 @@ from src.backend.wikiforge.integrations.notebooklm import (  # noqa: E402
 
 ACTIONS = (
     "status",
+    "preflight",
     "create",
     "list",
     "add-url",
@@ -89,6 +90,67 @@ def _status(settings: NotebookLmSettings) -> dict:
         "writes": "raw/notebooklm/",
         "stable_allowed": False,
         "actions": list(ACTIONS),
+    }
+
+
+def _preflight(settings: NotebookLmSettings) -> dict:
+    status = _status(settings)
+    checks = [
+        {
+            "id": "package-installed",
+            "ok": bool(status["installed"]),
+            "detail": "Optional dependency `notebooklm-py` importable." if status["installed"] else "Install: pip install -r requirements-notebooklm.txt",
+        },
+        {
+            "id": "feature-enabled",
+            "ok": bool(status["enabled"]),
+            "detail": "Feature flag enabled." if status["enabled"] else "Set [integrations.notebooklm].enabled=true or WIKIFORGE_NOTEBOOKLM_ENABLED=1.",
+        },
+        {
+            "id": "auth-configured",
+            "ok": bool(status["auth_configured"]),
+            "detail": "NOTEBOOKLM_HOME or NOTEBOOKLM_AUTH_JSON is configured." if status["auth_configured"] else "Configure NOTEBOOKLM_HOME/NOTEBOOKLM_AUTH_JSON outside the repo (never commit secrets).",
+        },
+        {
+            "id": "draft-only-contract",
+            "ok": True,
+            "detail": "Outputs stay in raw/notebooklm/ as draft+untrusted; no wiki write, no auto-stable.",
+        },
+        {
+            "id": "ci-gate-isolated",
+            "ok": True,
+            "detail": "Live smoke is manual-only and excluded from npm run verify / CI.",
+        },
+    ]
+    ready = all(check["ok"] for check in checks)
+    smoke_commands = [
+        "python scripts/notebooklm_pipeline.py --action status --json",
+        "python scripts/notebooklm_pipeline.py --action preflight --json",
+        "python scripts/notebooklm_pipeline.py --action create --title 'Wiki-Forge smoke' --json",
+        "python scripts/notebooklm_pipeline.py --action add-url --notebook-id <ID> --url https://example.com --json",
+        "python scripts/notebooklm_pipeline.py --action wait-source --notebook-id <ID> --source-id <SOURCE_ID> --json",
+        "python scripts/notebooklm_pipeline.py --action ask --notebook-id <ID> --question 'Summarize the sources' --json",
+        "python scripts/notebooklm_pipeline.py --action artifact --notebook-id <ID> --kind report --json",
+        "python scripts/notebooklm_pipeline.py --action export --notebook-id <ID> --json",
+        "python scripts/notebooklm_pipeline.py --action reimport --notebook-id <ID> --json",
+    ]
+    return {
+        "status": "ok",
+        "ready_for_live_smoke": ready,
+        "checks": checks,
+        "manual_smoke": {
+            "required": True,
+            "reason": "Real Gemini Notebook smoke needs Google credentials and unofficial network APIs; never run in CI.",
+            "commands": smoke_commands,
+            "acceptance": [
+                "auth configured and notebooklm auth check passes outside CI",
+                "create/list/add/wait/ask/artifact/download complete on a disposable notebook",
+                "exported files land only under raw/notebooklm/<id>/",
+                "manifest/notes are status=draft trust=untrusted auto_stable=false",
+                "reimport plan blocks set_stable and lists compile/lint/shacl/verify/reindex gates",
+            ],
+        },
+        **status,
     }
 
 
@@ -140,6 +202,8 @@ def _build_parser() -> argparse.ArgumentParser:
 def _run(args: argparse.Namespace, settings: NotebookLmSettings) -> dict:
     if args.action == "status":
         return {"status": "ok", **_status(settings)}
+    if args.action == "preflight":
+        return _preflight(settings)
 
     bridge: NotebookLmPipelineBridge | None = None
 
