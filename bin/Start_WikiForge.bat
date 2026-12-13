@@ -35,11 +35,24 @@ set "RUNNING_FILE=%TEMP%\wikiforge-running.txt"
 set "ATTEMPTS=31"
 :check_services
 set "MISSING_SERVICE="
+set "HAS_API="
+set "HAS_UI="
+set "HAS_KG_API="
+set "HAS_WORKER="
+set "HAS_MCP_SERVER="
 docker compose ps --status=running --services > "%RUNNING_FILE%"
-for %%S in (api ui kg-api worker mcp-server) do (
-    findstr /x /c:"%%S" "%RUNNING_FILE%" >nul
-    if errorlevel 1 set "MISSING_SERVICE=%%S"
+for /f "usebackq delims=" %%S in ("%RUNNING_FILE%") do (
+    if "%%S"=="api" set "HAS_API=1"
+    if "%%S"=="ui" set "HAS_UI=1"
+    if "%%S"=="kg-api" set "HAS_KG_API=1"
+    if "%%S"=="worker" set "HAS_WORKER=1"
+    if "%%S"=="mcp-server" set "HAS_MCP_SERVER=1"
 )
+if not defined HAS_API set "MISSING_SERVICE=api"
+if not defined HAS_UI set "MISSING_SERVICE=ui"
+if not defined HAS_KG_API set "MISSING_SERVICE=kg-api"
+if not defined HAS_WORKER set "MISSING_SERVICE=worker"
+if not defined HAS_MCP_SERVER set "MISSING_SERVICE=mcp-server"
 if not defined MISSING_SERVICE goto services_ready
 set /a ATTEMPTS-=1
 if %ATTEMPTS% LEQ 0 goto startup_failed
