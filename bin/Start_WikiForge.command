@@ -26,17 +26,31 @@ if ! docker compose up -d; then
     read -p "Premi Invio per uscire..."
     exit 1
 fi
-running="$(docker compose ps --status=running --services)"
-for svc in api ui kg-api worker mcp-server; do
-    if ! printf '%s\n' "$running" | grep -qx "$svc"; then
-        echo ""
-        echo "[ERRORE] Servizio '$svc' non in esecuzione."
-        docker compose logs --tail=40 "$svc"
-        docker compose ps -a
-        read -p "Premi Invio per uscire..."
-        exit 1
+missing_service=""
+for attempt in {1..31}; do
+    running="$(docker compose ps --status=running --services)"
+    missing_service=""
+    for svc in api ui kg-api worker mcp-server; do
+        if ! printf '%s\n' "$running" | grep -qx "$svc"; then
+            missing_service="$svc"
+            break
+        fi
+    done
+    if [[ -z "$missing_service" ]]; then
+        break
+    fi
+    if (( attempt < 31 )); then
+        sleep 2
     fi
 done
+if [[ -n "$missing_service" ]]; then
+    echo ""
+    echo "[ERRORE] Servizio '$missing_service' non in esecuzione dopo 60 secondi."
+    docker compose logs --tail=40 "$missing_service"
+    docker compose ps -a
+    read -p "Premi Invio per uscire..."
+    exit 1
+fi
 echo ""
 echo "Apertura del browser in corso..."
 open "http://localhost:${UI_PORT}" || echo "Impossibile aprire il browser automaticamente. Visita: http://localhost:${UI_PORT}"
