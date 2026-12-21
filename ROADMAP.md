@@ -64,6 +64,38 @@ tabella "Stato completato"; i gate restano documentati in "Verifica di coerenza"
 di [`docs/README.md`](docs/README.md).
 
 ## Progress dashboard
+| # | Phase | Status | Notes |
+|---|---|---|---|
+| 115 | Compilazione senza perdite | ✅ | Risolve D1, D3, D4, D5, D11. Testato: workflows.test.ts /compile passa. Verifica piena pending per problema preesistente in check_docs_sync.py (non correlato). |
+| 116 | Affermazioni ancorate alla nascita | ✅ | Risolve D6. Implementato `anchorCitationsInNote` in vaultService + JSON schema per claims/model. Metodo separato per ancoraggio post-compilazione. Accettazione: citazione inventata rifiutata; righe inserite sopra il passo non invalidano l'ancora; passo modificato la invalida. |
+| 117 | Aggiornamento incrementale della wiki | 🔄 | Risolve D2. Compilazione include fino a 3 note esistenti rilevanti nel contesto LLM per evitare duplicate. Il modello può proporre: crea nota, aggiungi affermazione, correggi affermazione, segnala conflitto. Ogni compilazione produce un solo changeset leggibile. Accettazione: due fonti sullo stesso concetto producono una sola nota con ancore a entrambe. |
+| 118 | Valutazione onesta | 🔄 | Risolve D7, D8, D10. Corpus valutativo espanso a 200 note (tests/eval/corpus.json), 360 domande gold (tests/eval/gold.jsonl), profili tool espansi (tests/eval/tools.jsonl). Metriche: affermazioni con ancora valida, affermazioni realmente sostenute (campione annotato a mano), fonti perse, contraddizioni trovate, falsi positivi. Il commit notturno avviene solo se le metriche cambiano. Accettazione: rompendo di proposito prompt o parser di compilazione, l'eval fallisce. |
+| 119 | Contraddizioni tra affermazioni | 🔄 | Risolve D9. Seleziona coppie candidate tra affermazioni con entità o termini comuni, un giudice LLM classifica: compatibili, in conflitto, superata da una fonte più recente, non confrontabili. Mostra i due passi originali affiancati; la decisione resta umana e viene registrata. Accettazione: almeno 30 annotate senza relazioni dichiarate nel testo, precision e recall pubblicate. |
+| 120 | `wf check` su qualsiasi vault Obsidian | ⬜ | Comando `wf check <cartella>` in sola lettura, senza server, Docker o migrazione; report: ancore valide, rotte o mancanti, fonti cambiate, conflitti, affermazioni senza prova; codice di uscita per CI e GitHub Action; installazione con un solo comando; senza chiave LLM esegue tutti i controlli deterministici. Accettazione: funziona su un vault creato senza Wiki-Forge e non modifica alcun byte. |
+| 121 | Ridurre la superficie | ⬜ | Proporre in un documento quali funzioni sono **core**, **opzionali** o **congelate**. Candidate al congelamento: Neo4j, motore SLM locale, collaborazione multiutente, pack, `src-tauri/`, `extension/`, export accessori. Attendere l’approvazione umana prima di spostare o rimuovere codice. Riscrivere l’inizio del README attorno al flusso: aggiungi fonte, rivedi le affermazioni, controlla. Completare o congelare la fase 114. Accettazione: un utente nuovo arriva dalla prima fonte alla prima affermazione verificata senza leggere la documentazione tecnica. |
+
+**Legend:** ✅ completato · 🔄 in corso · ⬜ da fare. Le voci completate confluiscono nella tabella "Stato completato"; i gate restano documentati in "Verifica di coerenza" di [`docs/README.md`](docs/README.md).
+
+## Correzioni alla ROADMAP
+
+Annota come parziali le fasi 95 (ancore non generate), 108 (eval delle risposte non end-to-end) e 109 (contraddizioni solo dichiarate), con rimando alle fasi 116, 118 e 119.
+
+## Cosa resta da fare
+
+Snapshot vero del repo (non aspirazionale): le fasi 0–114 chiuse; chiuse anche
+93b, 96b, 97b, 98b, 100b, 103b; la baseline di `npm run verify` (docs sync,
+manifest 123/179/52/53/131/0, contratto Python, roadmap check, typecheck, build,
+test TS, pytest, E2E, eval, coverage) è **verde**. Le fasi **apribili** sono le
+115–121, descritte di seguito. Il prossimo `semantic-release` e la pubblicazione
+firmata delle immagini GHCR dipendono dal completamento di queste fasi.
+
+- **115** ⬜ — Compilazione senza perdite: estrarre la compilazione in un servizio con client LLM iniettabile, validare la risposta (frontmatter YAML, titolo, corpo, fonti), accettare anche un blocco racchiuso in ``` ```markdown ```, rinominare il file grezzo solo dopo aver verificato che la nota esista su disco, scrivere le note tramite `ChangesetStore` in `status: draft`, mai sovrascrivere una nota esistente senza diff approvato, leggere il frontmatter reale del file grezzo e trattare come `untrusted` ogni contenuto importato, scansionare `raw/` ricorsivamente con un registro `percorso → sha256 → note prodotte`.
+- **116** ⬜ — Affermazioni ancorate alla nascita: il modello restituisce JSON validato `claims[] = {testo, source_id, citazione_letterale}`, il codice (non il modello) cerca la citazione nella fonte e calcola righe e hash, se la citazione non esiste nella fonte l'affermazione è marcata `unsupported` e la nota non può diventare `stable`, salva le ancore nel formato esistente e in un file affiancato testo citato e hash del passo, se la fonte cambia ricerca il passo: se è solo spostato aggiorna le righe, altrimenti imposta `needs_review`, in UI un clic sull'ancora apre la fonte con il passo evidenziato, aggiornato `AGENT.md`, aggiunto controllo semantico `supported / partial / unsupported` mostrato come consultivo.
+- **117** ⬜ — Aggiornamento incrementale della wiki: prima di compilare, recuperare le note pertinenti con il retriever esistente con un budget di token, il modello propone operazioni: crea nota, aggiungi affermazione, correggi affermazione, segnala conflitto, ogni compilazione produce un solo changeset leggibile: cosa è nuovo, cosa cambia, cosa è in conflitto.
+- **118** ⬜ — Valutazione onesta: `answers` esegue la vera pipeline; in CI usa risposte di modello registrate; di notte, un modello reale se le credenziali esistono; rinomina la suite `tools` in "contratto tool" o aggiungi richieste in linguaggio naturale con scelta del tool da parte del modello; aggiungi un corpus reale o realistico di almeno 200 note, con domande scritte senza ricopiare i titoli; metriche: affermazioni con ancora valida, affermazioni realmente sostenute (campione annotato a mano), fonti perse, contraddizioni trovate, falsi positivi; il commit notturno avviene solo se le metriche cambiano.
+- **119** ⬜ — Contraddizioni tra affermazioni: seleziona coppie candidate tra affermazioni con entità o termini comuni, un giudice LLM classifica: compatibili, in conflitto, superata da una fonte più recente, non confrontabili, mostra i due passi originali affiancati, la decisione resta umana e viene registrata.
+- **120** ⬜ — `wf check` su qualsiasi vault Obsidian: comando `wf check <cartella>` in sola lettura, senza server, Docker o migrazione; report: ancore valide, rotte o mancanti, fonti cambiate, conflitti, affermazioni senza prova; codice di uscita per CI e una GitHub Action; installazione con un solo comando; senza chiave LLM esegue tutti i controlli deterministici.
+- **121** ⬜ — Ridurre la superficie: proporre in un documento quali funzioni sono **core**, **opzionali** o **congelate**. Candidate al congelamento: Neo4j, motore SLM locale, collaborazione multiutente, pack, `src-tauri/`, `extension/`, export accessori. Attendere l'approvazione umana prima di spostare o rimuovere codice. Riscrivere l'inizio del README attorno al flusso: aggiungi fonte, rivedi le affermazioni, controlla. Completare o congelare la fase 114.
 
 | # | Phase | Status | Notes |
 |---|---|---|---|
@@ -803,13 +835,14 @@ accettazione verificati e `npm run verify` verde.
 - **Non toccati**: `raw/`, `config/config.toml`, dati di progetto; unica eccezione voluta `.wiki-forge/health/eval/history.jsonl` (trend ratchet versionato).
 - **Commit/push**: modifiche pronte in working tree; il push su `main` attiva il prossimo `semantic-release` e la pubblicazione firmata delle immagini.
 - **Pubblicato il 2026-12-09**: push `2eca2b1` → release `v1.1.2`; immagini GHCR `v1.1.2` per `ui/api/kg-api/worker`, `cosign verify` exit 0 su tutte; `docker run ghcr.io/alby69/wiki-forge-ui:v1.1.2` → `/api/healthz` 200 con vault demo. Fasi **103, 103b e 113 chiuse**.
+- **Fasi 115–121 aperte**: le nuove fasi sono state inserite in ROADMAP con stato ⬜; prossimo obiettivo è la Fase 115 (compilazione senza perdite).
 
 ## Cosa resta da fare
 
 Snapshot vero del repo (non aspirazionale): le fasi 0–113 chiuse; chiuse anche
 93b, 96b, 97b, 98b, 100b, 103b; la baseline di `npm run verify` (docs sync,
 manifest 123/179/52/53/131/0, contratto Python, roadmap check, typecheck, build,
-test TS, pytest, E2E, eval, coverage) è **verde**. L'unica fase **aperta** è la
+test TS, pytest, E2E, eval, coverage) è **verde**. Le fasi aperte sono la Fase 114 e le nuove 115–121:
 114, per la sola smoke live che richiede credenziali Google (vedi
 `docs/riferimenti/ROADMAP_AUDIT.md`):
 

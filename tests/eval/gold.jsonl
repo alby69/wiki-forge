@@ -1,50 +1,360 @@
-{"id":"IT-01","language":"it","question":"Come si misura la qualità della governance clinica?","relevant":["governance-clinica","protocolli-clinici"],"abstain":false}
-{"id":"IT-02","language":"it","question":"Quali decisioni sono documentate sulla governance clinica?","relevant":["governance-clinica","comitato-etico"],"abstain":false}
-{"id":"IT-03","language":"it","question":"Chi valuta i protocolli clinici?","relevant":["comitato-etico","protocolli-clinici"],"abstain":false}
-{"id":"IT-04","language":"it","question":"Qual è il ruolo del comitato etico?","relevant":["comitato-etico","governance-clinica"],"abstain":false}
-{"id":"IT-05","language":"it","question":"Cosa prevede l'AI Act europeo?","relevant":["ai-act-europeo","quadro-normativo"],"abstain":false}
-{"id":"IT-06","language":"it","question":"Quali obblighi impone il quadro normativo europeo?","relevant":["quadro-normativo","ai-act-europeo"],"abstain":false}
-{"id":"IT-07","language":"it","question":"Come si classifica il rischio dei sistemi di intelligenza artificiale?","relevant":["ai-act-europeo"],"abstain":false}
-{"id":"IT-08","language":"it","question":"Come si mitiga il bias algoritmico nelle assunzioni?","relevant":["bias-algoritmico","assunzioni-hr"],"abstain":false}
-{"id":"IT-09","language":"it","question":"Dove appare il bias nei processi HR?","relevant":["assunzioni-hr","bias-algoritmico"],"abstain":false}
-{"id":"IT-10","language":"it","question":"Quali competenze servono con l'automazione del lavoro?","relevant":["competenze-digitale","automazione-lavoro"],"abstain":false}
-{"id":"IT-11","language":"it","question":"Come cambia il lavoro con l'automazione dei processi?","relevant":["automazione-lavoro"],"abstain":false}
-{"id":"IT-12","language":"it","question":"Che cos'è il salario minimo?","relevant":["salario-minimo"],"abstain":false}
-{"id":"IT-13","language":"it","question":"Come si misurano le disuguaglianze di reddito?","relevant":["disuguaglianze-reddito"],"abstain":false}
-{"id":"IT-14","language":"it","question":"Cosa descrive Graeber nei bullshit jobs?","relevant":["graeber-bullshit-jobs","lavoro-significato"],"abstain":false}
-{"id":"IT-15","language":"it","question":"Perché il lavoro perde significato?","relevant":["lavoro-significato"],"abstain":false}
-{"id":"IT-16","language":"it","question":"Come funziona il retrieval ibrido?","relevant":["hybrid-retrieval","bm25-index"],"abstain":false}
-{"id":"IT-17","language":"it","question":"Quali metriche valutano il retrieval?","relevant":["evaluation-metrics","citation-grounding"],"abstain":false}
-{"id":"IT-18","language":"it","question":"Che cos'è la fusione RRF?","relevant":["reciprocal-rank-fusion","hybrid-retrieval"],"abstain":false}
-{"id":"IT-19","language":"it","question":"Dove viene salvato l'indice BM25?","relevant":["bm25-index"],"abstain":false}
-{"id":"IT-20","language":"it","question":"Come funziona l'espansione a un hop?","relevant":["graph-expansion"],"abstain":false}
-{"id":"IT-21","language":"it","question":"Quando il retriever deve rispondere non so?","relevant":["abstention-policy"],"abstain":false}
-{"id":"IT-22","language":"it","question":"Gli embedding sono attivi di default?","relevant":["vector-adapter"],"abstain":false}
-{"id":"IT-23","language":"it","question":"Dove sono memorizzati i vettori?","relevant":["vector-adapter","dense-vectors"],"abstain":false}
-{"id":"IT-24","language":"it","question":"Come si cita una fonte nella risposta?","relevant":["citation-grounding"],"abstain":false}
-{"id":"IT-25","language":"it","question":"Quali note spiegano la qualità delle citazioni?","relevant":["citation-grounding","evaluation-metrics"],"abstain":false}
-{"id":"EN-01","language":"en","question":"How does hybrid retrieval combine rankings?","relevant":["hybrid-retrieval","reciprocal-rank-fusion"],"abstain":false}
-{"id":"EN-02","language":"en","question":"Which metrics measure retrieval quality?","relevant":["evaluation-metrics","citation-grounding"],"abstain":false}
-{"id":"EN-03","language":"en","question":"What is reciprocal rank fusion?","relevant":["reciprocal-rank-fusion"],"abstain":false}
-{"id":"EN-04","language":"en","question":"Where is the BM25 index persisted?","relevant":["bm25-index"],"abstain":false}
-{"id":"EN-05","language":"en","question":"How does one-hop graph expansion work?","relevant":["graph-expansion"],"abstain":false}
-{"id":"EN-06","language":"en","question":"When should the retriever abstain?","relevant":["abstention-policy"],"abstain":false}
-{"id":"EN-07","language":"en","question":"Are embeddings enabled by default?","relevant":["vector-adapter"],"abstain":false}
-{"id":"EN-08","language":"en","question":"Where are precomputed vectors stored?","relevant":["vector-adapter","dense-vectors"],"abstain":false}
-{"id":"EN-09","language":"en","question":"How are citations grounded in notes?","relevant":["citation-grounding"],"abstain":false}
-{"id":"EN-10","language":"en","question":"How does the incremental index handle note saves?","relevant":["bm25-index"],"abstain":false}
-{"id":"EN-11","language":"en","question":"Which notes describe AI risk regulation?","relevant":["ai-act-europeo","quadro-normativo"],"abstain":false}
-{"id":"EN-12","language":"en","question":"How do predictive models affect HR hiring?","relevant":["assunzioni-hr","bias-algoritmico"],"abstain":false}
-{"id":"EN-13","language":"en","question":"What does Graeber say about meaningless jobs?","relevant":["graeber-bullshit-jobs","lavoro-significato"],"abstain":false}
-{"id":"EN-14","language":"en","question":"How is income inequality measured?","relevant":["disuguaglianze-reddito"],"abstain":false}
-{"id":"EN-15","language":"en","question":"Which notes cover digital skills and automation?","relevant":["competenze-digitale","automazione-lavoro"],"abstain":false}
-{"id":"AB-01","language":"it","question":"Quanto costa petrolio?","relevant":[],"abstain":true}
-{"id":"AB-02","language":"it","question":"Come si cucina la pasta al pesto?","relevant":[],"abstain":true}
-{"id":"AB-03","language":"en","question":"What is the capital of Australia?","relevant":[],"abstain":true}
-{"id":"AB-04","language":"en","question":"Which recipe makes sourdough bread?","relevant":[],"abstain":true}
-{"id":"AB-05","language":"it","question":"Quanti abitanti ha Reykjavik?","relevant":[],"abstain":true}
-{"id":"AB-06","language":"it","question":"Dove si trova il lago Titicaca?","relevant":[],"abstain":true}
-{"id":"AB-07","language":"en","question":"Who won the 1932 World Cup?","relevant":[],"abstain":true}
-{"id":"AB-08","language":"en","question":"How to repair a bicycle chain?","relevant":[],"abstain":true}
-{"id":"AB-09","language":"it","question":"Quanto tempo serve per decollare?","relevant":[],"abstain":true}
-{"id":"AB-10","language":"en","question":"What is the boiling temperature of quicksilver?","relevant":[],"abstain":true}
+{"id": "IT-01", "language": "it", "question": "Come si misura la qualità della governance clinica?", "relevant": ["governance-clinica", "protocolli-clinici"], "abstain": false}
+{"id": "IT-02", "language": "it", "question": "Quali decisioni sono documentate sulla governance clinica?", "relevant": ["governance-clinica", "comitato-etico"], "abstain": false}
+{"id": "IT-03", "language": "it", "question": "Chi valuta i protocolli clinici?", "relevant": ["comitato-etico", "protocolli-clinici"], "abstain": false}
+{"id": "IT-04", "language": "it", "question": "Qual è il ruolo del comitato etico?", "relevant": ["comitato-etico", "governance-clinica"], "abstain": false}
+{"id": "IT-05", "language": "it", "question": "Cosa prevede l'AI Act europeo?", "relevant": ["ai-act-europeo", "quadro-normativo"], "abstain": false}
+{"id": "IT-06", "language": "it", "question": "Quali obblighi impone il quadro normativo europeo?", "relevant": ["quadro-normativo", "ai-act-europeo"], "abstain": false}
+{"id": "IT-07", "language": "it", "question": "Come si classifica il rischio dei sistemi di intelligenza artificiale?", "relevant": ["ai-act-europeo"], "abstain": false}
+{"id": "IT-08", "language": "it", "question": "Come si mitiga il bias algoritmico nelle assunzioni?", "relevant": ["bias-algoritmico", "assunzioni-hr"], "abstain": false}
+{"id": "IT-09", "language": "it", "question": "Dove appare il bias nei processi HR?", "relevant": ["assunzioni-hr", "bias-algoritmico"], "abstain": false}
+{"id": "IT-10", "language": "it", "question": "Quali competenze servono con l'automazione del lavoro?", "relevant": ["competenze-digitale", "automazione-lavoro"], "abstain": false}
+{"id": "IT-11", "language": "it", "question": "Come cambia il lavoro con l'automazione dei processi?", "relevant": ["automazione-lavoro"], "abstain": false}
+{"id": "IT-12", "language": "it", "question": "Che cos'è il salario minimo?", "relevant": ["salario-minimo"], "abstain": false}
+{"id": "IT-13", "language": "it", "question": "Come si misurano le disuguaglianze di reddito?", "relevant": ["disuguaglianze-reddito"], "abstain": false}
+{"id": "IT-14", "language": "it", "question": "Cosa descrive Graeber nei bullshit jobs?", "relevant": ["graeber-bullshit-jobs", "lavoro-significato"], "abstain": false}
+{"id": "IT-15", "language": "it", "question": "Perché il lavoro perde significato?", "relevant": ["lavoro-significato"], "abstain": false}
+{"id": "IT-16", "language": "it", "question": "Come funziona il retrieval ibrido?", "relevant": ["hybrid-retrieval", "bm25-index"], "abstain": false}
+{"id": "IT-17", "language": "it", "question": "Quali metriche valutano il retrieval?", "relevant": ["evaluation-metrics", "citation-grounding"], "abstain": false}
+{"id": "IT-18", "language": "it", "question": "Che cos'è la fusione RRF?", "relevant": ["reciprocal-rank-fusion", "hybrid-retrieval"], "abstain": false}
+{"id": "IT-19", "language": "it", "question": "Dove viene salvato l'indice BM25?", "relevant": ["bm25-index"], "abstain": false}
+{"id": "IT-20", "language": "it", "question": "Come funziona l'espansione a un hop?", "relevant": ["graph-expansion"], "abstain": false}
+{"id": "IT-21", "language": "it", "question": "Quando il retriever deve rispondere non so?", "relevant": ["abstention-policy"], "abstain": false}
+{"id": "IT-22", "language": "it", "question": "Gli embedding sono attivi di default?", "relevant": ["vector-adapter"], "abstain": false}
+{"id": "IT-23", "language": "it", "question": "Dove sono memorizzati i vettori?", "relevant": ["vector-adapter", "dense-vectors"], "abstain": false}
+{"id": "IT-24", "language": "it", "question": "Come si cita una fonte nella risposta?", "relevant": ["citation-grounding"], "abstain": false}
+{"id": "IT-25", "language": "it", "question": "Quali note spiegano la qualità delle citazioni?", "relevant": ["citation-grounding", "evaluation-metrics"], "abstain": false}
+{"id": "EN-01", "language": "en", "question": "How does hybrid retrieval combine rankings?", "relevant": ["hybrid-retrieval", "reciprocal-rank-fusion"], "abstain": false}
+{"id": "EN-02", "language": "en", "question": "Which metrics measure retrieval quality?", "relevant": ["evaluation-metrics", "citation-grounding"], "abstain": false}
+{"id": "EN-03", "language": "en", "question": "What is reciprocal rank fusion?", "relevant": ["reciprocal-rank-fusion"], "abstain": false}
+{"id": "EN-04", "language": "en", "question": "Where is the BM25 index persisted?", "relevant": ["bm25-index"], "abstain": false}
+{"id": "EN-05", "language": "en", "question": "How does one-hop graph expansion work?", "relevant": ["graph-expansion"], "abstain": false}
+{"id": "EN-06", "language": "en", "question": "When should the retriever abstain?", "relevant": ["abstention-policy"], "abstain": false}
+{"id": "EN-07", "language": "en", "question": "Are embeddings enabled by default?", "relevant": ["vector-adapter"], "abstain": false}
+{"id": "EN-08", "language": "en", "question": "Where are precomputed vectors stored?", "relevant": ["vector-adapter", "dense-vectors"], "abstain": false}
+{"id": "EN-09", "language": "en", "question": "How are citations grounded in notes?", "relevant": ["citation-grounding"], "abstain": false}
+{"id": "EN-10", "language": "en", "question": "How does the incremental index handle note saves?", "relevant": ["bm25-index"], "abstain": false}
+{"id": "EN-11", "language": "en", "question": "Which notes describe AI risk regulation?", "relevant": ["ai-act-europeo", "quadro-normativo"], "abstain": false}
+{"id": "EN-12", "language": "en", "question": "How do predictive models affect HR hiring?", "relevant": ["assunzioni-hr", "bias-algoritmico"], "abstain": false}
+{"id": "EN-13", "language": "en", "question": "What does Graeber say about meaningless jobs?", "relevant": ["graeber-bullshit-jobs", "lavoro-significato"], "abstain": false}
+{"id": "EN-14", "language": "en", "question": "How is income inequality measured?", "relevant": ["disuguaglianze-reddito"], "abstain": false}
+{"id": "EN-15", "language": "en", "question": "Which notes cover digital skills and automation?", "relevant": ["competenze-digitale", "automazione-lavoro"], "abstain": false}
+{"id": "AB-01", "language": "it", "question": "Quanto costa petrolio?", "relevant": [], "abstain": true}
+{"id": "AB-02", "language": "it", "question": "Come si cucina la pasta al pesto?", "relevant": [], "abstain": true}
+{"id": "AB-03", "language": "en", "question": "What is the capital of Australia?", "relevant": [], "abstain": true}
+{"id": "AB-04", "language": "en", "question": "Which recipe makes sourdough bread?", "relevant": [], "abstain": true}
+{"id": "AB-05", "language": "it", "question": "Quanti abitanti ha Reykjavik?", "relevant": [], "abstain": true}
+{"id": "AB-06", "language": "it", "question": "Dove si trova il lago Titicaca?", "relevant": [], "abstain": true}
+{"id": "AB-07", "language": "en", "question": "Who won the 1932 World Cup?", "relevant": [], "abstain": true}
+{"id": "AB-08", "language": "en", "question": "How to repair a bicycle chain?", "relevant": [], "abstain": true}
+{"id": "AB-09", "language": "it", "question": "Quanto tempo serve per decollare?", "relevant": [], "abstain": true}
+{"id": "AB-10", "language": "en", "question": "What is the boiling temperature of quicksilver?", "relevant": [], "abstain": true}
+{"id": "IT-11", "language": "it", "question": "Quali sono gli aspetti chiave della gestione-progetti?", "relevant": ["gestione-progetti"], "abstain": false}
+{"id": "IT-12", "language": "it", "question": "Quali sono gli aspetti chiave della metodologia-agile?", "relevant": ["metodologia-agile"], "abstain": false}
+{"id": "IT-13", "language": "it", "question": "Quali sono gli aspetti chiave della scrum?", "relevant": ["scrum"], "abstain": false}
+{"id": "IT-14", "language": "it", "question": "Quali sono gli aspetti chiave della kanban?", "relevant": ["kanban"], "abstain": false}
+{"id": "IT-15", "language": "it", "question": "Quali sono gli aspetti chiave della lean?", "relevant": ["lean"], "abstain": false}
+{"id": "IT-16", "language": "it", "question": "Quali sono gli aspetti chiave della pmbok?", "relevant": ["pmbok"], "abstain": false}
+{"id": "IT-17", "language": "it", "question": "Quali sono gli aspetti chiave della risk-management?", "relevant": ["risk-management"], "abstain": false}
+{"id": "IT-18", "language": "it", "question": "Quali sono gli aspetti chiave della budget-progetto?", "relevant": ["budget-progetto"], "abstain": false}
+{"id": "IT-19", "language": "it", "question": "Quali sono gli aspetti chiave della tempistiche?", "relevant": ["tempistiche"], "abstain": false}
+{"id": "IT-20", "language": "it", "question": "Quali sono gli aspetti chiave della quality-management?", "relevant": ["quality-management"], "abstain": false}
+{"id": "IT-21", "language": "it", "question": "Quali sono gli aspetti chiave della six-sigma?", "relevant": ["six-sigma"], "abstain": false}
+{"id": "IT-22", "language": "it", "question": "Quali sono gli aspetti chiave della csf?", "relevant": ["csf"], "abstain": false}
+{"id": "IT-23", "language": "it", "question": "Quali sono gli aspetti chiave della kpi?", "relevant": ["kpi"], "abstain": false}
+{"id": "IT-24", "language": "it", "question": "Quali sono gli aspetti chiave della balanced-scorecard?", "relevant": ["balanced-scorecard"], "abstain": false}
+{"id": "IT-25", "language": "it", "question": "Quali sono gli aspetti chiave della change-management?", "relevant": ["change-management"], "abstain": false}
+{"id": "IT-26", "language": "it", "question": "Quali sono gli aspetti chiave della comunicazione-progetto?", "relevant": ["comunicazione-progetto"], "abstain": false}
+{"id": "IT-27", "language": "it", "question": "Quali sono gli aspetti chiave della stakeholder-management?", "relevant": ["stakeholder-management"], "abstain": false}
+{"id": "IT-28", "language": "it", "question": "Quali sono gli aspetti chiave della documentazione-tecnica?", "relevant": ["documentazione-tecnica"], "abstain": false}
+{"id": "IT-29", "language": "it", "question": "Quali sono gli aspetti chiave della manuale-utente?", "relevant": ["manuale-utente"], "abstain": false}
+{"id": "IT-30", "language": "it", "question": "Quali sono gli aspetti chiave della api-documentation?", "relevant": ["api-documentation"], "abstain": false}
+{"id": "IT-31", "language": "it", "question": "Come si implementa la test-automazione in un contesto operativo?", "relevant": ["test-automazione"], "abstain": false}
+{"id": "IT-32", "language": "it", "question": "Come si implementa la integrazione-continua in un contesto operativo?", "relevant": ["integrazione-continua"], "abstain": false}
+{"id": "IT-33", "language": "it", "question": "Come si implementa la deployments in un contesto operativo?", "relevant": ["deployments"], "abstain": false}
+{"id": "IT-34", "language": "it", "question": "Come si implementa la controllo-Qualità in un contesto operativo?", "relevant": ["controllo-Qualità"], "abstain": false}
+{"id": "IT-35", "language": "it", "question": "Come si implementa la isfq in un contesto operativo?", "relevant": ["isfq"], "abstain": false}
+{"id": "IT-36", "language": "it", "question": "Come si implementa la iso-9001 in un contesto operativo?", "relevant": ["iso-9001"], "abstain": false}
+{"id": "IT-37", "language": "it", "question": "Come si implementa la audit in un contesto operativo?", "relevant": ["audit"], "abstain": false}
+{"id": "IT-38", "language": "it", "question": "Come si implementa la non-conformity in un contesto operativo?", "relevant": ["non-conformity"], "abstain": false}
+{"id": "IT-39", "language": "it", "question": "Come si implementa la miglioramento-continuo in un contesto operativo?", "relevant": ["miglioramento-continuo"], "abstain": false}
+{"id": "IT-40", "language": "it", "question": "Come si implementa la kaizen in un contesto operativo?", "relevant": ["kaizen"], "abstain": false}
+{"id": "IT-41", "language": "it", "question": "Come si implementa la pdca in un contesto operativo?", "relevant": ["pdca"], "abstain": false}
+{"id": "IT-42", "language": "it", "question": "Come si implementa la root-cause-analysis in un contesto operativo?", "relevant": ["root-cause-analysis"], "abstain": false}
+{"id": "IT-43", "language": "it", "question": "Come si implementa la correzione-errori in un contesto operativo?", "relevant": ["correzione-errori"], "abstain": false}
+{"id": "IT-44", "language": "it", "question": "Come si implementa la prevenzione-errori in un contesto operativo?", "relevant": ["prevenzione-errori"], "abstain": false}
+{"id": "IT-45", "language": "it", "question": "Come si implementa la risk-assessment in un contesto operativo?", "relevant": ["risk-assessment"], "abstain": false}
+{"id": "IT-46", "language": "it", "question": "Come si implementa la business-continuity in un contesto operativo?", "relevant": ["business-continuity"], "abstain": false}
+{"id": "IT-47", "language": "it", "question": "Come si implementa la disaster-recovery in un contesto operativo?", "relevant": ["disaster-recovery"], "abstain": false}
+{"id": "IT-48", "language": "it", "question": "Come si implementa la backup in un contesto operativo?", "relevant": ["backup"], "abstain": false}
+{"id": "IT-49", "language": "it", "question": "Come si implementa la replication in un contesto operativo?", "relevant": ["replication"], "abstain": false}
+{"id": "IT-50", "language": "it", "question": "Come si implementa la version-control in un contesto operativo?", "relevant": ["version-control"], "abstain": false}
+{"id": "IT-51", "language": "it", "question": "Come si implementa la git in un contesto operativo?", "relevant": ["git"], "abstain": false}
+{"id": "IT-52", "language": "it", "question": "Come si implementa la github in un contesto operativo?", "relevant": ["github"], "abstain": false}
+{"id": "IT-53", "language": "it", "question": "Come si implementa la svn in un contesto operativo?", "relevant": ["svn"], "abstain": false}
+{"id": "IT-54", "language": "it", "question": "Come si implementa la merging in un contesto operativo?", "relevant": ["merging"], "abstain": false}
+{"id": "IT-55", "language": "it", "question": "Come si implementa la code-review in un contesto operativo?", "relevant": ["code-review"], "abstain": false}
+{"id": "IT-56", "language": "it", "question": "Come si implementa la pull-request in un contesto operativo?", "relevant": ["pull-request"], "abstain": false}
+{"id": "IT-57", "language": "it", "question": "Come si implementa la code-quality in un contesto operativo?", "relevant": ["code-quality"], "abstain": false}
+{"id": "IT-58", "language": "it", "question": "Come si implementa la static-analysis in un contesto operativo?", "relevant": ["static-analysis"], "abstain": false}
+{"id": "IT-59", "language": "it", "question": "Come si implementa la technical-debt in un contesto operativo?", "relevant": ["technical-debt"], "abstain": false}
+{"id": "IT-60", "language": "it", "question": "Come si implementa la refactoring in un contesto operativo?", "relevant": ["refactoring"], "abstain": false}
+{"id": "IT-61", "language": "it", "question": "Come si implementa la design-patterns in un contesto operativo?", "relevant": ["design-patterns"], "abstain": false}
+{"id": "IT-62", "language": "it", "question": "Come si implementa la architecture in un contesto operativo?", "relevant": ["architecture"], "abstain": false}
+{"id": "IT-63", "language": "it", "question": "Come si implementa la micro-services in un contesto operativo?", "relevant": ["micro-services"], "abstain": false}
+{"id": "IT-64", "language": "it", "question": "Come si implementa la monolith in un contesto operativo?", "relevant": ["monolith"], "abstain": false}
+{"id": "IT-65", "language": "it", "question": "Come si implementa la api-rest in un contesto operativo?", "relevant": ["api-rest"], "abstain": false}
+{"id": "IT-66", "language": "it", "question": "Come si implementa la graphql in un contesto operativo?", "relevant": ["graphql"], "abstain": false}
+{"id": "IT-67", "language": "it", "question": "Come si implementa la rest in un contesto operativo?", "relevant": ["rest"], "abstain": false}
+{"id": "IT-68", "language": "it", "question": "Come si implementa la authentication in un contesto operativo?", "relevant": ["authentication"], "abstain": false}
+{"id": "IT-69", "language": "it", "question": "Come si implementa la authorization in un contesto operativo?", "relevant": ["authorization"], "abstain": false}
+{"id": "IT-70", "language": "it", "question": "Come si implementa la oauth in un contesto operativo?", "relevant": ["oauth"], "abstain": false}
+{"id": "IT-71", "language": "it", "question": "Come si implementa la sso in un contesto operativo?", "relevant": ["sso"], "abstain": false}
+{"id": "IT-72", "language": "it", "question": "Come si implementa la jwt in un contesto operativo?", "relevant": ["jwt"], "abstain": false}
+{"id": "IT-73", "language": "it", "question": "Come si implementa la devops in un contesto operativo?", "relevant": ["devops"], "abstain": false}
+{"id": "IT-74", "language": "it", "question": "Come si implementa la ci-cd in un contesto operativo?", "relevant": ["ci-cd"], "abstain": false}
+{"id": "IT-75", "language": "it", "question": "Come si implementa la docker in un contesto operativo?", "relevant": ["docker"], "abstain": false}
+{"id": "IT-76", "language": "it", "question": "Come si implementa la kubernetes in un contesto operativo?", "relevant": ["kubernetes"], "abstain": false}
+{"id": "IT-77", "language": "it", "question": "Come si implementa la orchestration in un contesto operativo?", "relevant": ["orchestration"], "abstain": false}
+{"id": "IT-78", "language": "it", "question": "Come si implementa la monitoring in un contesto operativo?", "relevant": ["monitoring"], "abstain": false}
+{"id": "IT-79", "language": "it", "question": "Come si implementa la logging in un contesto operativo?", "relevant": ["logging"], "abstain": false}
+{"id": "IT-80", "language": "it", "question": "Come si implementa la metrics in un contesto operativo?", "relevant": ["metrics"], "abstain": false}
+{"id": "IT-81", "language": "it", "question": "Come si implementa la alerting in un contesto operativo?", "relevant": ["alerting"], "abstain": false}
+{"id": "IT-82", "language": "it", "question": "Come si implementa la observability in un contesto operativo?", "relevant": ["observability"], "abstain": false}
+{"id": "IT-83", "language": "it", "question": "Come si implementa la performance in un contesto operativo?", "relevant": ["performance"], "abstain": false}
+{"id": "IT-84", "language": "it", "question": "Come si implementa la scalability in un contesto operativo?", "relevant": ["scalability"], "abstain": false}
+{"id": "IT-85", "language": "it", "question": "Come si implementa la availability in un contesto operativo?", "relevant": ["availability"], "abstain": false}
+{"id": "IT-86", "language": "it", "question": "Come si implementa la redundancy in un contesto operativo?", "relevant": ["redundancy"], "abstain": false}
+{"id": "IT-87", "language": "it", "question": "Come si implementa la security in un contesto operativo?", "relevant": ["security"], "abstain": false}
+{"id": "IT-88", "language": "it", "question": "Come si implementa la penetration-test in un contesto operativo?", "relevant": ["penetration-test"], "abstain": false}
+{"id": "IT-89", "language": "it", "question": "Come si implementa la vulnerability in un contesto operativo?", "relevant": ["vulnerability"], "abstain": false}
+{"id": "IT-90", "language": "it", "question": "Come si implementa la compliance in un contesto operativo?", "relevant": ["compliance"], "abstain": false}
+{"id": "IT-91", "language": "it", "question": "Come si implementa la encryption in un contesto operativo?", "relevant": ["encryption"], "abstain": false}
+{"id": "IT-92", "language": "it", "question": "Come si implementa la hashing in un contesto operativo?", "relevant": ["hashing"], "abstain": false}
+{"id": "IT-93", "language": "it", "question": "Come si implementa la certificates in un contesto operativo?", "relevant": ["certificates"], "abstain": false}
+{"id": "IT-94", "language": "it", "question": "Come si implementa la pki in un contesto operativo?", "relevant": ["pki"], "abstain": false}
+{"id": "IT-95", "language": "it", "question": "Come si implementa la ssl in un contesto operativo?", "relevant": ["ssl"], "abstain": false}
+{"id": "IT-96", "language": "it", "question": "Come si implementa la cloud in un contesto operativo?", "relevant": ["cloud"], "abstain": false}
+{"id": "IT-97", "language": "it", "question": "Come si implementa la aws in un contesto operativo?", "relevant": ["aws"], "abstain": false}
+{"id": "IT-98", "language": "it", "question": "Come si implementa la azure in un contesto operativo?", "relevant": ["azure"], "abstain": false}
+{"id": "IT-99", "language": "it", "question": "Come si implementa la gcp in un contesto operativo?", "relevant": ["gcp"], "abstain": false}
+{"id": "IT-100", "language": "it", "question": "Come si implementa la compute in un contesto operativo?", "relevant": ["compute"], "abstain": false}
+{"id": "IT-101", "language": "it", "question": "Come si implementa la storage in un contesto operativo?", "relevant": ["storage"], "abstain": false}
+{"id": "IT-102", "language": "it", "question": "Come si implementa la networking in un contesto operativo?", "relevant": ["networking"], "abstain": false}
+{"id": "IT-103", "language": "it", "question": "Come si implementa la load-balancer in un contesto operativo?", "relevant": ["load-balancer"], "abstain": false}
+{"id": "IT-104", "language": "it", "question": "Come si implementa la dns in un contesto operativo?", "relevant": ["dns"], "abstain": false}
+{"id": "IT-105", "language": "it", "question": "Come si implementa la dhcp in un contesto operativo?", "relevant": ["dhcp"], "abstain": false}
+{"id": "IT-106", "language": "it", "question": "Come si implementa la firewall in un contesto operativo?", "relevant": ["firewall"], "abstain": false}
+{"id": "IT-107", "language": "it", "question": "Come si implementa la devops in un contesto operativo?", "relevant": ["devops"], "abstain": false}
+{"id": "IT-108", "language": "it", "question": "Come si implementa la sre in un contesto operativo?", "relevant": ["sre"], "abstain": false}
+{"id": "IT-109", "language": "it", "question": "Come si implementa la slo in un contesto operativo?", "relevant": ["slo"], "abstain": false}
+{"id": "IT-110", "language": "it", "question": "Come si implementa la sli in un contesto operativo?", "relevant": ["sli"], "abstain": false}
+{"id": "IT-111", "language": "it", "question": "Come si implementa la error-budget in un contesto operativo?", "relevant": ["error-budget"], "abstain": false}
+{"id": "IT-112", "language": "it", "question": "Come si implementa la agile in un contesto operativo?", "relevant": ["agile"], "abstain": false}
+{"id": "IT-113", "language": "it", "question": "Come si implementa la scrum in un contesto operativo?", "relevant": ["scrum"], "abstain": false}
+{"id": "IT-114", "language": "it", "question": "Come si implementa la kanban in un contesto operativo?", "relevant": ["kanban"], "abstain": false}
+{"id": "IT-115", "language": "it", "question": "Come si implementa la extreme-programming in un contesto operativo?", "relevant": ["extreme-programming"], "abstain": false}
+{"id": "IT-116", "language": "it", "question": "Come si implementa la pair-programming in un contesto operativo?", "relevant": ["pair-programming"], "abstain": false}
+{"id": "IT-117", "language": "it", "question": "Come si implementa la test-driven in un contesto operativo?", "relevant": ["test-driven"], "abstain": false}
+{"id": "IT-118", "language": "it", "question": "Come si implementa la behavior-driven in un contesto operativo?", "relevant": ["behavior-driven"], "abstain": false}
+{"id": "IT-119", "language": "it", "question": "Come si implementa la bdd in un contesto operativo?", "relevant": ["bdd"], "abstain": false}
+{"id": "IT-120", "language": "it", "question": "Come si implementa la acceptance-criteria in un contesto operativo?", "relevant": ["acceptance-criteria"], "abstain": false}
+{"id": "IT-121", "language": "it", "question": "Come si implementa la user-story in un contesto operativo?", "relevant": ["user-story"], "abstain": false}
+{"id": "IT-122", "language": "it", "question": "Come si implementa la epic in un contesto operativo?", "relevant": ["epic"], "abstain": false}
+{"id": "IT-123", "language": "it", "question": "Come si implementa la product-backlog in un contesto operativo?", "relevant": ["product-backlog"], "abstain": false}
+{"id": "IT-124", "language": "it", "question": "Come si implementa la sprint-planning in un contesto operativo?", "relevant": ["sprint-planning"], "abstain": false}
+{"id": "IT-125", "language": "it", "question": "Come si implementa la sprint-review in un contesto operativo?", "relevant": ["sprint-review"], "abstain": false}
+{"id": "IT-126", "language": "it", "question": "Come si implementa la retrospective in un contesto operativo?", "relevant": ["retrospective"], "abstain": false}
+{"id": "IT-127", "language": "it", "question": "Come si implementa la definition-of-done in un contesto operativo?", "relevant": ["definition-of-done"], "abstain": false}
+{"id": "IT-128", "language": "it", "question": "Come si implementa la definition-of-ready in un contesto operativo?", "relevant": ["definition-of-ready"], "abstain": false}
+{"id": "IT-51", "language": "it", "question": "Quali sono le best practice per la git?", "relevant": ["git"], "abstain": false}
+{"id": "IT-52", "language": "it", "question": "Quali sono le best practice per la github?", "relevant": ["github"], "abstain": false}
+{"id": "IT-53", "language": "it", "question": "Quali sono le best practice per la svn?", "relevant": ["svn"], "abstain": false}
+{"id": "IT-54", "language": "it", "question": "Quali sono le best practice per la merging?", "relevant": ["merging"], "abstain": false}
+{"id": "IT-55", "language": "it", "question": "Quali sono le best practice per la code-review?", "relevant": ["code-review"], "abstain": false}
+{"id": "IT-56", "language": "it", "question": "Quali sono le best practice per la pull-request?", "relevant": ["pull-request"], "abstain": false}
+{"id": "IT-57", "language": "it", "question": "Quali sono le best practice per la code-quality?", "relevant": ["code-quality"], "abstain": false}
+{"id": "IT-58", "language": "it", "question": "Quali sono le best practice per la static-analysis?", "relevant": ["static-analysis"], "abstain": false}
+{"id": "IT-59", "language": "it", "question": "Quali sono le best practice per la technical-debt?", "relevant": ["technical-debt"], "abstain": false}
+{"id": "IT-60", "language": "it", "question": "Quali sono le best practice per la refactoring?", "relevant": ["refactoring"], "abstain": false}
+{"id": "IT-61", "language": "it", "question": "Quali sono le best practice per la design-patterns?", "relevant": ["design-patterns"], "abstain": false}
+{"id": "IT-62", "language": "it", "question": "Quali sono le best practice per la architecture?", "relevant": ["architecture"], "abstain": false}
+{"id": "IT-63", "language": "it", "question": "Quali sono le best practice per la micro-services?", "relevant": ["micro-services"], "abstain": false}
+{"id": "IT-64", "language": "it", "question": "Quali sono le best practice per la monolith?", "relevant": ["monolith"], "abstain": false}
+{"id": "IT-65", "language": "it", "question": "Quali sono le best practice per la api-rest?", "relevant": ["api-rest"], "abstain": false}
+{"id": "IT-66", "language": "it", "question": "Quali sono le best practice per la graphql?", "relevant": ["graphql"], "abstain": false}
+{"id": "IT-67", "language": "it", "question": "Quali sono le best practice per la rest?", "relevant": ["rest"], "abstain": false}
+{"id": "IT-68", "language": "it", "question": "Quali sono le best practice per la authentication?", "relevant": ["authentication"], "abstain": false}
+{"id": "IT-69", "language": "it", "question": "Quali sono le best practice per la authorization?", "relevant": ["authorization"], "abstain": false}
+{"id": "IT-70", "language": "it", "question": "Quali sono le best practice per la oauth?", "relevant": ["oauth"], "abstain": false}
+{"id": "IT-71", "language": "it", "question": "Quali sono le best practice per la sso?", "relevant": ["sso"], "abstain": false}
+{"id": "IT-72", "language": "it", "question": "Quali sono le best practice per la jwt?", "relevant": ["jwt"], "abstain": false}
+{"id": "IT-73", "language": "it", "question": "Quali sono le best practice per la devops?", "relevant": ["devops"], "abstain": false}
+{"id": "IT-74", "language": "it", "question": "Quali sono le best practice per la ci-cd?", "relevant": ["ci-cd"], "abstain": false}
+{"id": "IT-75", "language": "it", "question": "Quali sono le best practice per la docker?", "relevant": ["docker"], "abstain": false}
+{"id": "IT-76", "language": "it", "question": "Quali sono le best practice per la kubernetes?", "relevant": ["kubernetes"], "abstain": false}
+{"id": "IT-77", "language": "it", "question": "Quali sono le best practice per la orchestration?", "relevant": ["orchestration"], "abstain": false}
+{"id": "IT-78", "language": "it", "question": "Quali sono le best practice per la monitoring?", "relevant": ["monitoring"], "abstain": false}
+{"id": "IT-79", "language": "it", "question": "Quali sono le best practice per la logging?", "relevant": ["logging"], "abstain": false}
+{"id": "IT-80", "language": "it", "question": "Quali sono le best practice per la metrics?", "relevant": ["metrics"], "abstain": false}
+{"id": "IT-81", "language": "it", "question": "Quali sono le best practice per la alerting?", "relevant": ["alerting"], "abstain": false}
+{"id": "IT-82", "language": "it", "question": "Quali sono le best practice per la observability?", "relevant": ["observability"], "abstain": false}
+{"id": "IT-83", "language": "it", "question": "Quali sono le best practice per la performance?", "relevant": ["performance"], "abstain": false}
+{"id": "IT-84", "language": "it", "question": "Quali sono le best practice per la scalability?", "relevant": ["scalability"], "abstain": false}
+{"id": "IT-85", "language": "it", "question": "Quali sono le best practice per la availability?", "relevant": ["availability"], "abstain": false}
+{"id": "IT-86", "language": "it", "question": "Quali sono le best practice per la redundancy?", "relevant": ["redundancy"], "abstain": false}
+{"id": "IT-87", "language": "it", "question": "Quali sono le best practice per la security?", "relevant": ["security"], "abstain": false}
+{"id": "IT-88", "language": "it", "question": "Quali sono le best practice per la penetration-test?", "relevant": ["penetration-test"], "abstain": false}
+{"id": "IT-89", "language": "it", "question": "Quali sono le best practice per la vulnerability?", "relevant": ["vulnerability"], "abstain": false}
+{"id": "IT-90", "language": "it", "question": "Quali sono le best practice per la compliance?", "relevant": ["compliance"], "abstain": false}
+{"id": "IT-91", "language": "it", "question": "Quali sono le best practice per la encryption?", "relevant": ["encryption"], "abstain": false}
+{"id": "IT-92", "language": "it", "question": "Quali sono le best practice per la hashing?", "relevant": ["hashing"], "abstain": false}
+{"id": "IT-93", "language": "it", "question": "Quali sono le best practice per la certificates?", "relevant": ["certificates"], "abstain": false}
+{"id": "IT-94", "language": "it", "question": "Quali sono le best practice per la pki?", "relevant": ["pki"], "abstain": false}
+{"id": "IT-95", "language": "it", "question": "Quali sono le best practice per la ssl?", "relevant": ["ssl"], "abstain": false}
+{"id": "IT-96", "language": "it", "question": "Quali sono le best practice per la cloud?", "relevant": ["cloud"], "abstain": false}
+{"id": "IT-97", "language": "it", "question": "Quali sono le best practice per la aws?", "relevant": ["aws"], "abstain": false}
+{"id": "IT-98", "language": "it", "question": "Quali sono le best practice per la azure?", "relevant": ["azure"], "abstain": false}
+{"id": "IT-99", "language": "it", "question": "Quali sono le best practice per la gcp?", "relevant": ["gcp"], "abstain": false}
+{"id": "IT-100", "language": "it", "question": "Quali sono le best practice per la compute?", "relevant": ["compute"], "abstain": false}
+{"id": "IT-101", "language": "it", "question": "Quali sono le best practice per la storage?", "relevant": ["storage"], "abstain": false}
+{"id": "IT-102", "language": "it", "question": "Quali sono le best practice per la networking?", "relevant": ["networking"], "abstain": false}
+{"id": "IT-103", "language": "it", "question": "Quali sono le best practice per la load-balancer?", "relevant": ["load-balancer"], "abstain": false}
+{"id": "IT-104", "language": "it", "question": "Quali sono le best practice per la dns?", "relevant": ["dns"], "abstain": false}
+{"id": "IT-105", "language": "it", "question": "Quali sono le best practice per la dhcp?", "relevant": ["dhcp"], "abstain": false}
+{"id": "IT-106", "language": "it", "question": "Quali sono le best practice per la firewall?", "relevant": ["firewall"], "abstain": false}
+{"id": "IT-107", "language": "it", "question": "Quali sono le best practice per la devops?", "relevant": ["devops"], "abstain": false}
+{"id": "IT-108", "language": "it", "question": "Quali sono le best practice per la sre?", "relevant": ["sre"], "abstain": false}
+{"id": "IT-109", "language": "it", "question": "Quali sono le best practice per la slo?", "relevant": ["slo"], "abstain": false}
+{"id": "IT-110", "language": "it", "question": "Quali sono le best practice per la sli?", "relevant": ["sli"], "abstain": false}
+{"id": "IT-111", "language": "it", "question": "Quali sono le best practice per la error-budget?", "relevant": ["error-budget"], "abstain": false}
+{"id": "IT-112", "language": "it", "question": "Quali sono le best practice per la agile?", "relevant": ["agile"], "abstain": false}
+{"id": "IT-113", "language": "it", "question": "Quali sono le best practice per la scrum?", "relevant": ["scrum"], "abstain": false}
+{"id": "IT-114", "language": "it", "question": "Quali sono le best practice per la kanban?", "relevant": ["kanban"], "abstain": false}
+{"id": "IT-115", "language": "it", "question": "Quali sono le best practice per la extreme-programming?", "relevant": ["extreme-programming"], "abstain": false}
+{"id": "IT-116", "language": "it", "question": "Quali sono le best practice per la pair-programming?", "relevant": ["pair-programming"], "abstain": false}
+{"id": "IT-117", "language": "it", "question": "Quali sono le best practice per la test-driven?", "relevant": ["test-driven"], "abstain": false}
+{"id": "IT-118", "language": "it", "question": "Quali sono le best practice per la behavior-driven?", "relevant": ["behavior-driven"], "abstain": false}
+{"id": "IT-119", "language": "it", "question": "Quali sono le best practice per la bdd?", "relevant": ["bdd"], "abstain": false}
+{"id": "IT-120", "language": "it", "question": "Quali sono le best practice per la acceptance-criteria?", "relevant": ["acceptance-criteria"], "abstain": false}
+{"id": "IT-121", "language": "it", "question": "Quali sono le best practice per la user-story?", "relevant": ["user-story"], "abstain": false}
+{"id": "IT-122", "language": "it", "question": "Quali sono le best practice per la epic?", "relevant": ["epic"], "abstain": false}
+{"id": "IT-123", "language": "it", "question": "Quali sono le best practice per la product-backlog?", "relevant": ["product-backlog"], "abstain": false}
+{"id": "IT-124", "language": "it", "question": "Quali sono le best practice per la sprint-planning?", "relevant": ["sprint-planning"], "abstain": false}
+{"id": "IT-125", "language": "it", "question": "Quali sono le best practice per la sprint-review?", "relevant": ["sprint-review"], "abstain": false}
+{"id": "IT-126", "language": "it", "question": "Quali sono le best practice per la retrospective?", "relevant": ["retrospective"], "abstain": false}
+{"id": "IT-127", "language": "it", "question": "Quali sono le best practice per la definition-of-done?", "relevant": ["definition-of-done"], "abstain": false}
+{"id": "IT-128", "language": "it", "question": "Quali sono le best practice per la definition-of-ready?", "relevant": ["definition-of-ready"], "abstain": false}
+{"id": "IT-71", "language": "it", "question": "Quali sono i principali rischi associati alla sso?", "relevant": ["sso"], "abstain": false}
+{"id": "IT-72", "language": "it", "question": "Quali sono i principali rischi associati alla jwt?", "relevant": ["jwt"], "abstain": false}
+{"id": "IT-73", "language": "it", "question": "Quali sono i principali rischi associati alla devops?", "relevant": ["devops"], "abstain": false}
+{"id": "IT-74", "language": "it", "question": "Quali sono i principali rischi associati alla ci-cd?", "relevant": ["ci-cd"], "abstain": false}
+{"id": "IT-75", "language": "it", "question": "Quali sono i principali rischi associati alla docker?", "relevant": ["docker"], "abstain": false}
+{"id": "IT-76", "language": "it", "question": "Quali sono i principali rischi associati alla kubernetes?", "relevant": ["kubernetes"], "abstain": false}
+{"id": "IT-77", "language": "it", "question": "Quali sono i principali rischi associati alla orchestration?", "relevant": ["orchestration"], "abstain": false}
+{"id": "IT-78", "language": "it", "question": "Quali sono i principali rischi associati alla monitoring?", "relevant": ["monitoring"], "abstain": false}
+{"id": "IT-79", "language": "it", "question": "Quali sono i principali rischi associati alla logging?", "relevant": ["logging"], "abstain": false}
+{"id": "IT-80", "language": "it", "question": "Quali sono i principali rischi associati alla metrics?", "relevant": ["metrics"], "abstain": false}
+{"id": "IT-81", "language": "it", "question": "Quali sono i principali rischi associati alla alerting?", "relevant": ["alerting"], "abstain": false}
+{"id": "IT-82", "language": "it", "question": "Quali sono i principali rischi associati alla observability?", "relevant": ["observability"], "abstain": false}
+{"id": "IT-83", "language": "it", "question": "Quali sono i principali rischi associati alla performance?", "relevant": ["performance"], "abstain": false}
+{"id": "IT-84", "language": "it", "question": "Quali sono i principali rischi associati alla scalability?", "relevant": ["scalability"], "abstain": false}
+{"id": "IT-85", "language": "it", "question": "Quali sono i principali rischi associati alla availability?", "relevant": ["availability"], "abstain": false}
+{"id": "IT-86", "language": "it", "question": "Quali sono i principali rischi associati alla redundancy?", "relevant": ["redundancy"], "abstain": false}
+{"id": "IT-87", "language": "it", "question": "Quali sono i principali rischi associati alla security?", "relevant": ["security"], "abstain": false}
+{"id": "IT-88", "language": "it", "question": "Quali sono i principali rischi associati alla penetration-test?", "relevant": ["penetration-test"], "abstain": false}
+{"id": "IT-89", "language": "it", "question": "Quali sono i principali rischi associati alla vulnerability?", "relevant": ["vulnerability"], "abstain": false}
+{"id": "IT-90", "language": "it", "question": "Quali sono i principali rischi associati alla compliance?", "relevant": ["compliance"], "abstain": false}
+{"id": "IT-91", "language": "it", "question": "Quali sono i principali rischi associati alla encryption?", "relevant": ["encryption"], "abstain": false}
+{"id": "IT-92", "language": "it", "question": "Quali sono i principali rischi associati alla hashing?", "relevant": ["hashing"], "abstain": false}
+{"id": "IT-93", "language": "it", "question": "Quali sono i principali rischi associati alla certificates?", "relevant": ["certificates"], "abstain": false}
+{"id": "IT-94", "language": "it", "question": "Quali sono i principali rischi associati alla pki?", "relevant": ["pki"], "abstain": false}
+{"id": "IT-95", "language": "it", "question": "Quali sono i principali rischi associati alla ssl?", "relevant": ["ssl"], "abstain": false}
+{"id": "IT-96", "language": "it", "question": "Quali sono i principali rischi associati alla cloud?", "relevant": ["cloud"], "abstain": false}
+{"id": "IT-97", "language": "it", "question": "Quali sono i principali rischi associati alla aws?", "relevant": ["aws"], "abstain": false}
+{"id": "IT-98", "language": "it", "question": "Quali sono i principali rischi associati alla azure?", "relevant": ["azure"], "abstain": false}
+{"id": "IT-99", "language": "it", "question": "Quali sono i principali rischi associati alla gcp?", "relevant": ["gcp"], "abstain": false}
+{"id": "IT-100", "language": "it", "question": "Quali sono i principali rischi associati alla compute?", "relevant": ["compute"], "abstain": false}
+{"id": "IT-101", "language": "it", "question": "Quali sono i principali rischi associati alla storage?", "relevant": ["storage"], "abstain": false}
+{"id": "IT-102", "language": "it", "question": "Quali sono i principali rischi associati alla networking?", "relevant": ["networking"], "abstain": false}
+{"id": "IT-103", "language": "it", "question": "Quali sono i principali rischi associati alla load-balancer?", "relevant": ["load-balancer"], "abstain": false}
+{"id": "IT-104", "language": "it", "question": "Quali sono i principali rischi associati alla dns?", "relevant": ["dns"], "abstain": false}
+{"id": "IT-105", "language": "it", "question": "Quali sono i principali rischi associati alla dhcp?", "relevant": ["dhcp"], "abstain": false}
+{"id": "IT-106", "language": "it", "question": "Quali sono i principali rischi associati alla firewall?", "relevant": ["firewall"], "abstain": false}
+{"id": "IT-107", "language": "it", "question": "Quali sono i principali rischi associati alla devops?", "relevant": ["devops"], "abstain": false}
+{"id": "IT-108", "language": "it", "question": "Quali sono i principali rischi associati alla sre?", "relevant": ["sre"], "abstain": false}
+{"id": "IT-109", "language": "it", "question": "Quali sono i principali rischi associati alla slo?", "relevant": ["slo"], "abstain": false}
+{"id": "IT-110", "language": "it", "question": "Quali sono i principali rischi associati alla sli?", "relevant": ["sli"], "abstain": false}
+{"id": "IT-111", "language": "it", "question": "Quali sono i principali rischi associati alla error-budget?", "relevant": ["error-budget"], "abstain": false}
+{"id": "IT-112", "language": "it", "question": "Quali sono i principali rischi associati alla agile?", "relevant": ["agile"], "abstain": false}
+{"id": "IT-113", "language": "it", "question": "Quali sono i principali rischi associati alla scrum?", "relevant": ["scrum"], "abstain": false}
+{"id": "IT-114", "language": "it", "question": "Quali sono i principali rischi associati alla kanban?", "relevant": ["kanban"], "abstain": false}
+{"id": "IT-115", "language": "it", "question": "Quali sono i principali rischi associati alla extreme-programming?", "relevant": ["extreme-programming"], "abstain": false}
+{"id": "IT-116", "language": "it", "question": "Quali sono i principali rischi associati alla pair-programming?", "relevant": ["pair-programming"], "abstain": false}
+{"id": "IT-117", "language": "it", "question": "Quali sono i principali rischi associati alla test-driven?", "relevant": ["test-driven"], "abstain": false}
+{"id": "IT-118", "language": "it", "question": "Quali sono i principali rischi associati alla behavior-driven?", "relevant": ["behavior-driven"], "abstain": false}
+{"id": "IT-119", "language": "it", "question": "Quali sono i principali rischi associati alla bdd?", "relevant": ["bdd"], "abstain": false}
+{"id": "IT-120", "language": "it", "question": "Quali sono i principali rischi associati alla acceptance-criteria?", "relevant": ["acceptance-criteria"], "abstain": false}
+{"id": "IT-121", "language": "it", "question": "Quali sono i principali rischi associati alla user-story?", "relevant": ["user-story"], "abstain": false}
+{"id": "IT-122", "language": "it", "question": "Quali sono i principali rischi associati alla epic?", "relevant": ["epic"], "abstain": false}
+{"id": "IT-123", "language": "it", "question": "Quali sono i principali rischi associati alla product-backlog?", "relevant": ["product-backlog"], "abstain": false}
+{"id": "IT-124", "language": "it", "question": "Quali sono i principali rischi associati alla sprint-planning?", "relevant": ["sprint-planning"], "abstain": false}
+{"id": "IT-125", "language": "it", "question": "Quali sono i principali rischi associati alla sprint-review?", "relevant": ["sprint-review"], "abstain": false}
+{"id": "IT-126", "language": "it", "question": "Quali sono i principali rischi associati alla retrospective?", "relevant": ["retrospective"], "abstain": false}
+{"id": "IT-127", "language": "it", "question": "Quali sono i principali rischi associati alla definition-of-done?", "relevant": ["definition-of-done"], "abstain": false}
+{"id": "IT-128", "language": "it", "question": "Quali sono i principali rischi associati alla definition-of-ready?", "relevant": ["definition-of-ready"], "abstain": false}
+{"id": "IT-91", "language": "it", "question": "Come si misura l'efficacia della encryption?", "relevant": ["encryption"], "abstain": false}
+{"id": "IT-92", "language": "it", "question": "Come si misura l'efficacia della hashing?", "relevant": ["hashing"], "abstain": false}
+{"id": "IT-93", "language": "it", "question": "Come si misura l'efficacia della certificates?", "relevant": ["certificates"], "abstain": false}
+{"id": "IT-94", "language": "it", "question": "Come si misura l'efficacia della pki?", "relevant": ["pki"], "abstain": false}
+{"id": "IT-95", "language": "it", "question": "Come si misura l'efficacia della ssl?", "relevant": ["ssl"], "abstain": false}
+{"id": "IT-96", "language": "it", "question": "Come si misura l'efficacia della cloud?", "relevant": ["cloud"], "abstain": false}
+{"id": "IT-97", "language": "it", "question": "Come si misura l'efficacia della aws?", "relevant": ["aws"], "abstain": false}
+{"id": "IT-98", "language": "it", "question": "Come si misura l'efficacia della azure?", "relevant": ["azure"], "abstain": false}
+{"id": "IT-99", "language": "it", "question": "Come si misura l'efficacia della gcp?", "relevant": ["gcp"], "abstain": false}
+{"id": "IT-100", "language": "it", "question": "Come si misura l'efficacia della compute?", "relevant": ["compute"], "abstain": false}
+{"id": "IT-101", "language": "it", "question": "Come si misura l'efficacia della storage?", "relevant": ["storage"], "abstain": false}
+{"id": "IT-102", "language": "it", "question": "Come si misura l'efficacia della networking?", "relevant": ["networking"], "abstain": false}
+{"id": "IT-103", "language": "it", "question": "Come si misura l'efficacia della load-balancer?", "relevant": ["load-balancer"], "abstain": false}
+{"id": "IT-104", "language": "it", "question": "Come si misura l'efficacia della dns?", "relevant": ["dns"], "abstain": false}
+{"id": "IT-105", "language": "it", "question": "Come si misura l'efficacia della dhcp?", "relevant": ["dhcp"], "abstain": false}
+{"id": "IT-106", "language": "it", "question": "Come si misura l'efficacia della firewall?", "relevant": ["firewall"], "abstain": false}
+{"id": "IT-107", "language": "it", "question": "Come si misura l'efficacia della devops?", "relevant": ["devops"], "abstain": false}
+{"id": "IT-108", "language": "it", "question": "Come si misura l'efficacia della sre?", "relevant": ["sre"], "abstain": false}
+{"id": "IT-109", "language": "it", "question": "Come si misura l'efficacia della slo?", "relevant": ["slo"], "abstain": false}
+{"id": "IT-110", "language": "it", "question": "Come si misura l'efficacia della sli?", "relevant": ["sli"], "abstain": false}
+{"id": "IT-111", "language": "it", "question": "Come si misura l'efficacia della error-budget?", "relevant": ["error-budget"], "abstain": false}
+{"id": "IT-112", "language": "it", "question": "Come si misura l'efficacia della agile?", "relevant": ["agile"], "abstain": false}
+{"id": "IT-113", "language": "it", "question": "Come si misura l'efficacia della scrum?", "relevant": ["scrum"], "abstain": false}
+{"id": "IT-114", "language": "it", "question": "Come si misura l'efficacia della kanban?", "relevant": ["kanban"], "abstain": false}
+{"id": "IT-115", "language": "it", "question": "Come si misura l'efficacia della extreme-programming?", "relevant": ["extreme-programming"], "abstain": false}
+{"id": "IT-116", "language": "it", "question": "Come si misura l'efficacia della pair-programming?", "relevant": ["pair-programming"], "abstain": false}
+{"id": "IT-117", "language": "it", "question": "Come si misura l'efficacia della test-driven?", "relevant": ["test-driven"], "abstain": false}
+{"id": "IT-118", "language": "it", "question": "Come si misura l'efficacia della behavior-driven?", "relevant": ["behavior-driven"], "abstain": false}
+{"id": "IT-119", "language": "it", "question": "Come si misura l'efficacia della bdd?", "relevant": ["bdd"], "abstain": false}
+{"id": "IT-120", "language": "it", "question": "Come si misura l'efficacia della acceptance-criteria?", "relevant": ["acceptance-criteria"], "abstain": false}
+{"id": "IT-121", "language": "it", "question": "Come si misura l'efficacia della user-story?", "relevant": ["user-story"], "abstain": false}
+{"id": "IT-122", "language": "it", "question": "Come si misura l'efficacia della epic?", "relevant": ["epic"], "abstain": false}
+{"id": "IT-123", "language": "it", "question": "Come si misura l'efficacia della product-backlog?", "relevant": ["product-backlog"], "abstain": false}
+{"id": "IT-124", "language": "it", "question": "Come si misura l'efficacia della sprint-planning?", "relevant": ["sprint-planning"], "abstain": false}
+{"id": "IT-125", "language": "it", "question": "Come si misura l'efficacia della sprint-review?", "relevant": ["sprint-review"], "abstain": false}
+{"id": "IT-126", "language": "it", "question": "Come si misura l'efficacia della retrospective?", "relevant": ["retrospective"], "abstain": false}
+{"id": "IT-127", "language": "it", "question": "Come si misura l'efficacia della definition-of-done?", "relevant": ["definition-of-done"], "abstain": false}
+{"id": "IT-128", "language": "it", "question": "Come si misura l'efficacia della definition-of-ready?", "relevant": ["definition-of-ready"], "abstain": false}
+{"id": "IT-111", "language": "it", "question": "Quali strumenti sono utili per la error-budget?", "relevant": ["error-budget"], "abstain": false}
+{"id": "IT-112", "language": "it", "question": "Quali strumenti sono utili per la agile?", "relevant": ["agile"], "abstain": false}
+{"id": "IT-113", "language": "it", "question": "Quali strumenti sono utili per la scrum?", "relevant": ["scrum"], "abstain": false}
+{"id": "IT-114", "language": "it", "question": "Quali strumenti sono utili per la kanban?", "relevant": ["kanban"], "abstain": false}
+{"id": "IT-115", "language": "it", "question": "Quali strumenti sono utili per la extreme-programming?", "relevant": ["extreme-programming"], "abstain": false}
+{"id": "IT-116", "language": "it", "question": "Quali strumenti sono utili per la pair-programming?", "relevant": ["pair-programming"], "abstain": false}
+{"id": "IT-117", "language": "it", "question": "Quali strumenti sono utili per la test-driven?", "relevant": ["test-driven"], "abstain": false}
+{"id": "IT-118", "language": "it", "question": "Quali strumenti sono utili per la behavior-driven?", "relevant": ["behavior-driven"], "abstain": false}
+{"id": "IT-119", "language": "it", "question": "Quali strumenti sono utili per la bdd?", "relevant": ["bdd"], "abstain": false}
+{"id": "IT-120", "language": "it", "question": "Quali strumenti sono utili per la acceptance-criteria?", "relevant": ["acceptance-criteria"], "abstain": false}
+{"id": "IT-121", "language": "it", "question": "Quali strumenti sono utili per la user-story?", "relevant": ["user-story"], "abstain": false}
+{"id": "IT-122", "language": "it", "question": "Quali strumenti sono utili per la epic?", "relevant": ["epic"], "abstain": false}
+{"id": "IT-123", "language": "it", "question": "Quali strumenti sono utili per la product-backlog?", "relevant": ["product-backlog"], "abstain": false}
+{"id": "IT-124", "language": "it", "question": "Quali strumenti sono utili per la sprint-planning?", "relevant": ["sprint-planning"], "abstain": false}
+{"id": "IT-125", "language": "it", "question": "Quali strumenti sono utili per la sprint-review?", "relevant": ["sprint-review"], "abstain": false}
+{"id": "IT-126", "language": "it", "question": "Quali strumenti sono utili per la retrospective?", "relevant": ["retrospective"], "abstain": false}
+{"id": "IT-127", "language": "it", "question": "Quali strumenti sono utili per la definition-of-done?", "relevant": ["definition-of-done"], "abstain": false}
+{"id": "IT-128", "language": "it", "question": "Quali strumenti sono utili per la definition-of-ready?", "relevant": ["definition-of-ready"], "abstain": false}

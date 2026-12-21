@@ -315,5 +315,1725 @@
       "overview"
     ],
     "content": "The facts about risk, governance, people and work are collected here.\nThe work and the people are important.\nThe governance of risk is important for the facts.\nThese facts describe work, people and governance in general.\nRisk and governance are important in the overview.\nThe facts about work are collected in this note.\nFor the people we collect general facts.\nThis note talks about risk, governance and work.\nThe overview of facts is important.\nMisc facts mention people, work and risk."
+  },
+  {
+    "id": "gestione-progetti",
+    "title": "Gestione Progetti",
+    "path": "wiki/gestione-progetti.md",
+    "tags": [
+      "gestione-progetti"
+    ],
+    "content": "Questa nota tratta l'argomento gestione-progetti. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "metodologia-agile",
+    "title": "Metodologia Agile",
+    "path": "wiki/metodologia-agile.md",
+    "tags": [
+      "metodologia-agile"
+    ],
+    "content": "Questa nota tratta l'argomento metodologia-agile. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "scrum",
+    "title": "Scrum",
+    "path": "wiki/scrum.md",
+    "tags": [
+      "scrum"
+    ],
+    "content": "Questa nota tratta l'argomento scrum. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "kanban",
+    "title": "Kanban",
+    "path": "wiki/kanban.md",
+    "tags": [
+      "kanban"
+    ],
+    "content": "Questa nota tratta l'argomento kanban. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "lean",
+    "title": "Lean",
+    "path": "wiki/lean.md",
+    "tags": [
+      "lean"
+    ],
+    "content": "Questa nota tratta l'argomento lean. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "pmbok",
+    "title": "Pmbok",
+    "path": "wiki/pmbok.md",
+    "tags": [
+      "pmbok"
+    ],
+    "content": "Questa nota tratta l'argomento pmbok. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "risk-management",
+    "title": "Risk Management",
+    "path": "wiki/risk-management.md",
+    "tags": [
+      "risk-management"
+    ],
+    "content": "Questa nota tratta l'argomento risk-management. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "budget-progetto",
+    "title": "Budget Progetto",
+    "path": "wiki/budget-progetto.md",
+    "tags": [
+      "budget-progetto"
+    ],
+    "content": "Questa nota tratta l'argomento budget-progetto. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "tempistiche",
+    "title": "Tempistiche",
+    "path": "wiki/tempistiche.md",
+    "tags": [
+      "tempistiche"
+    ],
+    "content": "Questa nota tratta l'argomento tempistiche. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "quality-management",
+    "title": "Quality Management",
+    "path": "wiki/quality-management.md",
+    "tags": [
+      "quality-management"
+    ],
+    "content": "Questa nota tratta l'argomento quality-management. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "six-sigma",
+    "title": "Six Sigma",
+    "path": "wiki/six-sigma.md",
+    "tags": [
+      "six-sigma"
+    ],
+    "content": "Questa nota tratta l'argomento six-sigma. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "csf",
+    "title": "Csf",
+    "path": "wiki/csf.md",
+    "tags": [
+      "csf"
+    ],
+    "content": "Questa nota tratta l'argomento csf. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "kpi",
+    "title": "Kpi",
+    "path": "wiki/kpi.md",
+    "tags": [
+      "kpi"
+    ],
+    "content": "Questa nota tratta l'argomento kpi. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "balanced-scorecard",
+    "title": "Balanced Scorecard",
+    "path": "wiki/balanced-scorecard.md",
+    "tags": [
+      "balanced-scorecard"
+    ],
+    "content": "Questa nota tratta l'argomento balanced-scorecard. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "change-management",
+    "title": "Change Management",
+    "path": "wiki/change-management.md",
+    "tags": [
+      "change-management"
+    ],
+    "content": "Questa nota tratta l'argomento change-management. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "comunicazione-progetto",
+    "title": "Comunicazione Progetto",
+    "path": "wiki/comunicazione-progetto.md",
+    "tags": [
+      "comunicazione-progetto"
+    ],
+    "content": "Questa nota tratta l'argomento comunicazione-progetto. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "stakeholder-management",
+    "title": "Stakeholder Management",
+    "path": "wiki/stakeholder-management.md",
+    "tags": [
+      "stakeholder-management"
+    ],
+    "content": "Questa nota tratta l'argomento stakeholder-management. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "documentazione-tecnica",
+    "title": "Documentazione Tecnica",
+    "path": "wiki/documentazione-tecnica.md",
+    "tags": [
+      "documentazione-tecnica"
+    ],
+    "content": "Questa nota tratta l'argomento documentazione-tecnica. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "manuale-utente",
+    "title": "Manuale Utente",
+    "path": "wiki/manuale-utente.md",
+    "tags": [
+      "manuale-utente"
+    ],
+    "content": "Questa nota tratta l'argomento manuale-utente. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "api-documentation",
+    "title": "Api Documentation",
+    "path": "wiki/api-documentation.md",
+    "tags": [
+      "api-documentation"
+    ],
+    "content": "Questa nota tratta l'argomento api-documentation. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "test-automazione",
+    "title": "Test Automazione",
+    "path": "wiki/test-automazione.md",
+    "tags": [
+      "test-automazione"
+    ],
+    "content": "Questa nota tratta l'argomento test-automazione. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "integrazione-continua",
+    "title": "Integrazione Continua",
+    "path": "wiki/integrazione-continua.md",
+    "tags": [
+      "integrazione-continua"
+    ],
+    "content": "Questa nota tratta l'argomento integrazione-continua. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "deployments",
+    "title": "Deployments",
+    "path": "wiki/deployments.md",
+    "tags": [
+      "deployments"
+    ],
+    "content": "Questa nota tratta l'argomento deployments. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "controllo-Qualità",
+    "title": "Controllo Qualità",
+    "path": "wiki/controllo-Qualità.md",
+    "tags": [
+      "controllo-Qualità"
+    ],
+    "content": "Questa nota tratta l'argomento controllo-Qualità. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "isfq",
+    "title": "Isfq",
+    "path": "wiki/isfq.md",
+    "tags": [
+      "isfq"
+    ],
+    "content": "Questa nota tratta l'argomento isfq. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "iso-9001",
+    "title": "Iso 9001",
+    "path": "wiki/iso-9001.md",
+    "tags": [
+      "iso-9001"
+    ],
+    "content": "Questa nota tratta l'argomento iso-9001. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "audit",
+    "title": "Audit",
+    "path": "wiki/audit.md",
+    "tags": [
+      "audit"
+    ],
+    "content": "Questa nota tratta l'argomento audit. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "non-conformity",
+    "title": "Non Conformity",
+    "path": "wiki/non-conformity.md",
+    "tags": [
+      "non-conformity"
+    ],
+    "content": "Questa nota tratta l'argomento non-conformity. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "miglioramento-continuo",
+    "title": "Miglioramento Continuo",
+    "path": "wiki/miglioramento-continuo.md",
+    "tags": [
+      "miglioramento-continuo"
+    ],
+    "content": "Questa nota tratta l'argomento miglioramento-continuo. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "kaizen",
+    "title": "Kaizen",
+    "path": "wiki/kaizen.md",
+    "tags": [
+      "kaizen"
+    ],
+    "content": "Questa nota tratta l'argomento kaizen. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "pdca",
+    "title": "Pdca",
+    "path": "wiki/pdca.md",
+    "tags": [
+      "pdca"
+    ],
+    "content": "Questa nota tratta l'argomento pdca. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "root-cause-analysis",
+    "title": "Root Cause Analysis",
+    "path": "wiki/root-cause-analysis.md",
+    "tags": [
+      "root-cause-analysis"
+    ],
+    "content": "Questa nota tratta l'argomento root-cause-analysis. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "correzione-errori",
+    "title": "Correzione Errori",
+    "path": "wiki/correzione-errori.md",
+    "tags": [
+      "correzione-errori"
+    ],
+    "content": "Questa nota tratta l'argomento correzione-errori. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "prevenzione-errori",
+    "title": "Prevenzione Errori",
+    "path": "wiki/prevenzione-errori.md",
+    "tags": [
+      "prevenzione-errori"
+    ],
+    "content": "Questa nota tratta l'argomento prevenzione-errori. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "risk-assessment",
+    "title": "Risk Assessment",
+    "path": "wiki/risk-assessment.md",
+    "tags": [
+      "risk-assessment"
+    ],
+    "content": "Questa nota tratta l'argomento risk-assessment. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "business-continuity",
+    "title": "Business Continuity",
+    "path": "wiki/business-continuity.md",
+    "tags": [
+      "business-continuity"
+    ],
+    "content": "Questa nota tratta l'argomento business-continuity. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "disaster-recovery",
+    "title": "Disaster Recovery",
+    "path": "wiki/disaster-recovery.md",
+    "tags": [
+      "disaster-recovery"
+    ],
+    "content": "Questa nota tratta l'argomento disaster-recovery. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "backup",
+    "title": "Backup",
+    "path": "wiki/backup.md",
+    "tags": [
+      "backup"
+    ],
+    "content": "Questa nota tratta l'argomento backup. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "replication",
+    "title": "Replication",
+    "path": "wiki/replication.md",
+    "tags": [
+      "replication"
+    ],
+    "content": "Questa nota tratta l'argomento replication. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "version-control",
+    "title": "Version Control",
+    "path": "wiki/version-control.md",
+    "tags": [
+      "version-control"
+    ],
+    "content": "Questa nota tratta l'argomento version-control. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "git",
+    "title": "Git",
+    "path": "wiki/git.md",
+    "tags": [
+      "git"
+    ],
+    "content": "Questa nota tratta l'argomento git. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "github",
+    "title": "Github",
+    "path": "wiki/github.md",
+    "tags": [
+      "github"
+    ],
+    "content": "Questa nota tratta l'argomento github. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "svn",
+    "title": "Svn",
+    "path": "wiki/svn.md",
+    "tags": [
+      "svn"
+    ],
+    "content": "Questa nota tratta l'argomento svn. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "merging",
+    "title": "Merging",
+    "path": "wiki/merging.md",
+    "tags": [
+      "merging"
+    ],
+    "content": "Questa nota tratta l'argomento merging. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "code-review",
+    "title": "Code Review",
+    "path": "wiki/code-review.md",
+    "tags": [
+      "code-review"
+    ],
+    "content": "Questa nota tratta l'argomento code-review. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "pull-request",
+    "title": "Pull Request",
+    "path": "wiki/pull-request.md",
+    "tags": [
+      "pull-request"
+    ],
+    "content": "Questa nota tratta l'argomento pull-request. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "code-quality",
+    "title": "Code Quality",
+    "path": "wiki/code-quality.md",
+    "tags": [
+      "code-quality"
+    ],
+    "content": "Questa nota tratta l'argomento code-quality. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "static-analysis",
+    "title": "Static Analysis",
+    "path": "wiki/static-analysis.md",
+    "tags": [
+      "static-analysis"
+    ],
+    "content": "Questa nota tratta l'argomento static-analysis. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "technical-debt",
+    "title": "Technical Debt",
+    "path": "wiki/technical-debt.md",
+    "tags": [
+      "technical-debt"
+    ],
+    "content": "Questa nota tratta l'argomento technical-debt. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "refactoring",
+    "title": "Refactoring",
+    "path": "wiki/refactoring.md",
+    "tags": [
+      "refactoring"
+    ],
+    "content": "Questa nota tratta l'argomento refactoring. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "design-patterns",
+    "title": "Design Patterns",
+    "path": "wiki/design-patterns.md",
+    "tags": [
+      "design-patterns"
+    ],
+    "content": "Questa nota tratta l'argomento design-patterns. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "architecture",
+    "title": "Architecture",
+    "path": "wiki/architecture.md",
+    "tags": [
+      "architecture"
+    ],
+    "content": "Questa nota tratta l'argomento architecture. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "micro-services",
+    "title": "Micro Services",
+    "path": "wiki/micro-services.md",
+    "tags": [
+      "micro-services"
+    ],
+    "content": "Questa nota tratta l'argomento micro-services. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "monolith",
+    "title": "Monolith",
+    "path": "wiki/monolith.md",
+    "tags": [
+      "monolith"
+    ],
+    "content": "Questa nota tratta l'argomento monolith. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "api-rest",
+    "title": "Api Rest",
+    "path": "wiki/api-rest.md",
+    "tags": [
+      "api-rest"
+    ],
+    "content": "Questa nota tratta l'argomento api-rest. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "graphql",
+    "title": "Graphql",
+    "path": "wiki/graphql.md",
+    "tags": [
+      "graphql"
+    ],
+    "content": "Questa nota tratta l'argomento graphql. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "rest",
+    "title": "Rest",
+    "path": "wiki/rest.md",
+    "tags": [
+      "rest"
+    ],
+    "content": "Questa nota tratta l'argomento rest. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "authentication",
+    "title": "Authentication",
+    "path": "wiki/authentication.md",
+    "tags": [
+      "authentication"
+    ],
+    "content": "Questa nota tratta l'argomento authentication. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "authorization",
+    "title": "Authorization",
+    "path": "wiki/authorization.md",
+    "tags": [
+      "authorization"
+    ],
+    "content": "Questa nota tratta l'argomento authorization. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "oauth",
+    "title": "Oauth",
+    "path": "wiki/oauth.md",
+    "tags": [
+      "oauth"
+    ],
+    "content": "Questa nota tratta l'argomento oauth. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "sso",
+    "title": "Sso",
+    "path": "wiki/sso.md",
+    "tags": [
+      "sso"
+    ],
+    "content": "Questa nota tratta l'argomento sso. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "jwt",
+    "title": "Jwt",
+    "path": "wiki/jwt.md",
+    "tags": [
+      "jwt"
+    ],
+    "content": "Questa nota tratta l'argomento jwt. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "devops",
+    "title": "Devops",
+    "path": "wiki/devops.md",
+    "tags": [
+      "devops"
+    ],
+    "content": "Questa nota tratta l'argomento devops. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "ci-cd",
+    "title": "Ci Cd",
+    "path": "wiki/ci-cd.md",
+    "tags": [
+      "ci-cd"
+    ],
+    "content": "Questa nota tratta l'argomento ci-cd. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "docker",
+    "title": "Docker",
+    "path": "wiki/docker.md",
+    "tags": [
+      "docker"
+    ],
+    "content": "Questa nota tratta l'argomento docker. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "kubernetes",
+    "title": "Kubernetes",
+    "path": "wiki/kubernetes.md",
+    "tags": [
+      "kubernetes"
+    ],
+    "content": "Questa nota tratta l'argomento kubernetes. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "orchestration",
+    "title": "Orchestration",
+    "path": "wiki/orchestration.md",
+    "tags": [
+      "orchestration"
+    ],
+    "content": "Questa nota tratta l'argomento orchestration. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "monitoring",
+    "title": "Monitoring",
+    "path": "wiki/monitoring.md",
+    "tags": [
+      "monitoring"
+    ],
+    "content": "Questa nota tratta l'argomento monitoring. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "logging",
+    "title": "Logging",
+    "path": "wiki/logging.md",
+    "tags": [
+      "logging"
+    ],
+    "content": "Questa nota tratta l'argomento logging. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "metrics",
+    "title": "Metrics",
+    "path": "wiki/metrics.md",
+    "tags": [
+      "metrics"
+    ],
+    "content": "Questa nota tratta l'argomento metrics. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "alerting",
+    "title": "Alerting",
+    "path": "wiki/alerting.md",
+    "tags": [
+      "alerting"
+    ],
+    "content": "Questa nota tratta l'argomento alerting. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "observability",
+    "title": "Observability",
+    "path": "wiki/observability.md",
+    "tags": [
+      "observability"
+    ],
+    "content": "Questa nota tratta l'argomento observability. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "performance",
+    "title": "Performance",
+    "path": "wiki/performance.md",
+    "tags": [
+      "performance"
+    ],
+    "content": "Questa nota tratta l'argomento performance. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "scalability",
+    "title": "Scalability",
+    "path": "wiki/scalability.md",
+    "tags": [
+      "scalability"
+    ],
+    "content": "Questa nota tratta l'argomento scalability. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "availability",
+    "title": "Availability",
+    "path": "wiki/availability.md",
+    "tags": [
+      "availability"
+    ],
+    "content": "Questa nota tratta l'argomento availability. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "redundancy",
+    "title": "Redundancy",
+    "path": "wiki/redundancy.md",
+    "tags": [
+      "redundancy"
+    ],
+    "content": "Questa nota tratta l'argomento redundancy. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "security",
+    "title": "Security",
+    "path": "wiki/security.md",
+    "tags": [
+      "security"
+    ],
+    "content": "Questa nota tratta l'argomento security. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "penetration-test",
+    "title": "Penetration Test",
+    "path": "wiki/penetration-test.md",
+    "tags": [
+      "penetration-test"
+    ],
+    "content": "Questa nota tratta l'argomento penetration-test. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "vulnerability",
+    "title": "Vulnerability",
+    "path": "wiki/vulnerability.md",
+    "tags": [
+      "vulnerability"
+    ],
+    "content": "Questa nota tratta l'argomento vulnerability. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "compliance",
+    "title": "Compliance",
+    "path": "wiki/compliance.md",
+    "tags": [
+      "compliance"
+    ],
+    "content": "Questa nota tratta l'argomento compliance. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "encryption",
+    "title": "Encryption",
+    "path": "wiki/encryption.md",
+    "tags": [
+      "encryption"
+    ],
+    "content": "Questa nota tratta l'argomento encryption. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "hashing",
+    "title": "Hashing",
+    "path": "wiki/hashing.md",
+    "tags": [
+      "hashing"
+    ],
+    "content": "Questa nota tratta l'argomento hashing. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "certificates",
+    "title": "Certificates",
+    "path": "wiki/certificates.md",
+    "tags": [
+      "certificates"
+    ],
+    "content": "Questa nota tratta l'argomento certificates. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "pki",
+    "title": "Pki",
+    "path": "wiki/pki.md",
+    "tags": [
+      "pki"
+    ],
+    "content": "Questa nota tratta l'argomento pki. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "ssl",
+    "title": "Ssl",
+    "path": "wiki/ssl.md",
+    "tags": [
+      "ssl"
+    ],
+    "content": "Questa nota tratta l'argomento ssl. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "cloud",
+    "title": "Cloud",
+    "path": "wiki/cloud.md",
+    "tags": [
+      "cloud"
+    ],
+    "content": "Questa nota tratta l'argomento cloud. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "aws",
+    "title": "Aws",
+    "path": "wiki/aws.md",
+    "tags": [
+      "aws"
+    ],
+    "content": "Questa nota tratta l'argomento aws. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "azure",
+    "title": "Azure",
+    "path": "wiki/azure.md",
+    "tags": [
+      "azure"
+    ],
+    "content": "Questa nota tratta l'argomento azure. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "gcp",
+    "title": "Gcp",
+    "path": "wiki/gcp.md",
+    "tags": [
+      "gcp"
+    ],
+    "content": "Questa nota tratta l'argomento gcp. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "compute",
+    "title": "Compute",
+    "path": "wiki/compute.md",
+    "tags": [
+      "compute"
+    ],
+    "content": "Questa nota tratta l'argomento compute. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "storage",
+    "title": "Storage",
+    "path": "wiki/storage.md",
+    "tags": [
+      "storage"
+    ],
+    "content": "Questa nota tratta l'argomento storage. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "networking",
+    "title": "Networking",
+    "path": "wiki/networking.md",
+    "tags": [
+      "networking"
+    ],
+    "content": "Questa nota tratta l'argomento networking. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "load-balancer",
+    "title": "Load Balancer",
+    "path": "wiki/load-balancer.md",
+    "tags": [
+      "load-balancer"
+    ],
+    "content": "Questa nota tratta l'argomento load-balancer. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "dns",
+    "title": "Dns",
+    "path": "wiki/dns.md",
+    "tags": [
+      "dns"
+    ],
+    "content": "Questa nota tratta l'argomento dns. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "dhcp",
+    "title": "Dhcp",
+    "path": "wiki/dhcp.md",
+    "tags": [
+      "dhcp"
+    ],
+    "content": "Questa nota tratta l'argomento dhcp. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "firewall",
+    "title": "Firewall",
+    "path": "wiki/firewall.md",
+    "tags": [
+      "firewall"
+    ],
+    "content": "Questa nota tratta l'argomento firewall. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "devops",
+    "title": "Devops",
+    "path": "wiki/devops.md",
+    "tags": [
+      "devops"
+    ],
+    "content": "Questa nota tratta l'argomento devops. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "sre",
+    "title": "Sre",
+    "path": "wiki/sre.md",
+    "tags": [
+      "sre"
+    ],
+    "content": "Questa nota tratta l'argomento sre. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "slo",
+    "title": "Slo",
+    "path": "wiki/slo.md",
+    "tags": [
+      "slo"
+    ],
+    "content": "Questa nota tratta l'argomento slo. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "sli",
+    "title": "Sli",
+    "path": "wiki/sli.md",
+    "tags": [
+      "sli"
+    ],
+    "content": "Questa nota tratta l'argomento sli. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "error-budget",
+    "title": "Error Budget",
+    "path": "wiki/error-budget.md",
+    "tags": [
+      "error-budget"
+    ],
+    "content": "Questa nota tratta l'argomento error-budget. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "agile",
+    "title": "Agile",
+    "path": "wiki/agile.md",
+    "tags": [
+      "agile"
+    ],
+    "content": "Questa nota tratta l'argomento agile. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "scrum",
+    "title": "Scrum",
+    "path": "wiki/scrum.md",
+    "tags": [
+      "scrum"
+    ],
+    "content": "Questa nota tratta l'argomento scrum. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "kanban",
+    "title": "Kanban",
+    "path": "wiki/kanban.md",
+    "tags": [
+      "kanban"
+    ],
+    "content": "Questa nota tratta l'argomento kanban. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "extreme-programming",
+    "title": "Extreme Programming",
+    "path": "wiki/extreme-programming.md",
+    "tags": [
+      "extreme-programming"
+    ],
+    "content": "Questa nota tratta l'argomento extreme-programming. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "pair-programming",
+    "title": "Pair Programming",
+    "path": "wiki/pair-programming.md",
+    "tags": [
+      "pair-programming"
+    ],
+    "content": "Questa nota tratta l'argomento pair-programming. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "test-driven",
+    "title": "Test Driven",
+    "path": "wiki/test-driven.md",
+    "tags": [
+      "test-driven"
+    ],
+    "content": "Questa nota tratta l'argomento test-driven. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "behavior-driven",
+    "title": "Behavior Driven",
+    "path": "wiki/behavior-driven.md",
+    "tags": [
+      "behavior-driven"
+    ],
+    "content": "Questa nota tratta l'argomento behavior-driven. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "bdd",
+    "title": "Bdd",
+    "path": "wiki/bdd.md",
+    "tags": [
+      "bdd"
+    ],
+    "content": "Questa nota tratta l'argomento bdd. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "acceptance-criteria",
+    "title": "Acceptance Criteria",
+    "path": "wiki/acceptance-criteria.md",
+    "tags": [
+      "acceptance-criteria"
+    ],
+    "content": "Questa nota tratta l'argomento acceptance-criteria. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "user-story",
+    "title": "User Story",
+    "path": "wiki/user-story.md",
+    "tags": [
+      "user-story"
+    ],
+    "content": "Questa nota tratta l'argomento user-story. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "epic",
+    "title": "Epic",
+    "path": "wiki/epic.md",
+    "tags": [
+      "epic"
+    ],
+    "content": "Questa nota tratta l'argomento epic. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "product-backlog",
+    "title": "Product Backlog",
+    "path": "wiki/product-backlog.md",
+    "tags": [
+      "product-backlog"
+    ],
+    "content": "Questa nota tratta l'argomento product-backlog. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "sprint-planning",
+    "title": "Sprint Planning",
+    "path": "wiki/sprint-planning.md",
+    "tags": [
+      "sprint-planning"
+    ],
+    "content": "Questa nota tratta l'argomento sprint-planning. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "sprint-review",
+    "title": "Sprint Review",
+    "path": "wiki/sprint-review.md",
+    "tags": [
+      "sprint-review"
+    ],
+    "content": "Questa nota tratta l'argomento sprint-review. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "retrospective",
+    "title": "Retrospective",
+    "path": "wiki/retrospective.md",
+    "tags": [
+      "retrospective"
+    ],
+    "content": "Questa nota tratta l'argomento retrospective. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "definition-of-done",
+    "title": "Definition Of Done",
+    "path": "wiki/definition-of-done.md",
+    "tags": [
+      "definition-of-done"
+    ],
+    "content": "Questa nota tratta l'argomento definition-of-done. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "definition-of-ready",
+    "title": "Definition Of Ready",
+    "path": "wiki/definition-of-ready.md",
+    "tags": [
+      "definition-of-ready"
+    ],
+    "content": "Questa nota tratta l'argomento definition-of-ready. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "gestione-progetti",
+    "title": "Gestione Progetti",
+    "path": "wiki/gestione-progetti.md",
+    "tags": [
+      "gestione-progetti"
+    ],
+    "content": "Questa nota tratta l'argomento gestione-progetti. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "metodologia-agile",
+    "title": "Metodologia Agile",
+    "path": "wiki/metodologia-agile.md",
+    "tags": [
+      "metodologia-agile"
+    ],
+    "content": "Questa nota tratta l'argomento metodologia-agile. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "scrum",
+    "title": "Scrum",
+    "path": "wiki/scrum.md",
+    "tags": [
+      "scrum"
+    ],
+    "content": "Questa nota tratta l'argomento scrum. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "kanban",
+    "title": "Kanban",
+    "path": "wiki/kanban.md",
+    "tags": [
+      "kanban"
+    ],
+    "content": "Questa nota tratta l'argomento kanban. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "lean",
+    "title": "Lean",
+    "path": "wiki/lean.md",
+    "tags": [
+      "lean"
+    ],
+    "content": "Questa nota tratta l'argomento lean. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "pmbok",
+    "title": "Pmbok",
+    "path": "wiki/pmbok.md",
+    "tags": [
+      "pmbok"
+    ],
+    "content": "Questa nota tratta l'argomento pmbok. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "risk-management",
+    "title": "Risk Management",
+    "path": "wiki/risk-management.md",
+    "tags": [
+      "risk-management"
+    ],
+    "content": "Questa nota tratta l'argomento risk-management. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "budget-progetto",
+    "title": "Budget Progetto",
+    "path": "wiki/budget-progetto.md",
+    "tags": [
+      "budget-progetto"
+    ],
+    "content": "Questa nota tratta l'argomento budget-progetto. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "tempistiche",
+    "title": "Tempistiche",
+    "path": "wiki/tempistiche.md",
+    "tags": [
+      "tempistiche"
+    ],
+    "content": "Questa nota tratta l'argomento tempistiche. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "quality-management",
+    "title": "Quality Management",
+    "path": "wiki/quality-management.md",
+    "tags": [
+      "quality-management"
+    ],
+    "content": "Questa nota tratta l'argomento quality-management. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "six-sigma",
+    "title": "Six Sigma",
+    "path": "wiki/six-sigma.md",
+    "tags": [
+      "six-sigma"
+    ],
+    "content": "Questa nota tratta l'argomento six-sigma. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "csf",
+    "title": "Csf",
+    "path": "wiki/csf.md",
+    "tags": [
+      "csf"
+    ],
+    "content": "Questa nota tratta l'argomento csf. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "kpi",
+    "title": "Kpi",
+    "path": "wiki/kpi.md",
+    "tags": [
+      "kpi"
+    ],
+    "content": "Questa nota tratta l'argomento kpi. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "balanced-scorecard",
+    "title": "Balanced Scorecard",
+    "path": "wiki/balanced-scorecard.md",
+    "tags": [
+      "balanced-scorecard"
+    ],
+    "content": "Questa nota tratta l'argomento balanced-scorecard. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "change-management",
+    "title": "Change Management",
+    "path": "wiki/change-management.md",
+    "tags": [
+      "change-management"
+    ],
+    "content": "Questa nota tratta l'argomento change-management. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "comunicazione-progetto",
+    "title": "Comunicazione Progetto",
+    "path": "wiki/comunicazione-progetto.md",
+    "tags": [
+      "comunicazione-progetto"
+    ],
+    "content": "Questa nota tratta l'argomento comunicazione-progetto. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "stakeholder-management",
+    "title": "Stakeholder Management",
+    "path": "wiki/stakeholder-management.md",
+    "tags": [
+      "stakeholder-management"
+    ],
+    "content": "Questa nota tratta l'argomento stakeholder-management. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "documentazione-tecnica",
+    "title": "Documentazione Tecnica",
+    "path": "wiki/documentazione-tecnica.md",
+    "tags": [
+      "documentazione-tecnica"
+    ],
+    "content": "Questa nota tratta l'argomento documentazione-tecnica. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "manuale-utente",
+    "title": "Manuale Utente",
+    "path": "wiki/manuale-utente.md",
+    "tags": [
+      "manuale-utente"
+    ],
+    "content": "Questa nota tratta l'argomento manuale-utente. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "api-documentation",
+    "title": "Api Documentation",
+    "path": "wiki/api-documentation.md",
+    "tags": [
+      "api-documentation"
+    ],
+    "content": "Questa nota tratta l'argomento api-documentation. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "test-automazione",
+    "title": "Test Automazione",
+    "path": "wiki/test-automazione.md",
+    "tags": [
+      "test-automazione"
+    ],
+    "content": "Questa nota tratta l'argomento test-automazione. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "integrazione-continua",
+    "title": "Integrazione Continua",
+    "path": "wiki/integrazione-continua.md",
+    "tags": [
+      "integrazione-continua"
+    ],
+    "content": "Questa nota tratta l'argomento integrazione-continua. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "deployments",
+    "title": "Deployments",
+    "path": "wiki/deployments.md",
+    "tags": [
+      "deployments"
+    ],
+    "content": "Questa nota tratta l'argomento deployments. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "controllo-Qualità",
+    "title": "Controllo Qualità",
+    "path": "wiki/controllo-Qualità.md",
+    "tags": [
+      "controllo-Qualità"
+    ],
+    "content": "Questa nota tratta l'argomento controllo-Qualità. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "isfq",
+    "title": "Isfq",
+    "path": "wiki/isfq.md",
+    "tags": [
+      "isfq"
+    ],
+    "content": "Questa nota tratta l'argomento isfq. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "iso-9001",
+    "title": "Iso 9001",
+    "path": "wiki/iso-9001.md",
+    "tags": [
+      "iso-9001"
+    ],
+    "content": "Questa nota tratta l'argomento iso-9001. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "audit",
+    "title": "Audit",
+    "path": "wiki/audit.md",
+    "tags": [
+      "audit"
+    ],
+    "content": "Questa nota tratta l'argomento audit. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "non-conformity",
+    "title": "Non Conformity",
+    "path": "wiki/non-conformity.md",
+    "tags": [
+      "non-conformity"
+    ],
+    "content": "Questa nota tratta l'argomento non-conformity. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "miglioramento-continuo",
+    "title": "Miglioramento Continuo",
+    "path": "wiki/miglioramento-continuo.md",
+    "tags": [
+      "miglioramento-continuo"
+    ],
+    "content": "Questa nota tratta l'argomento miglioramento-continuo. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "kaizen",
+    "title": "Kaizen",
+    "path": "wiki/kaizen.md",
+    "tags": [
+      "kaizen"
+    ],
+    "content": "Questa nota tratta l'argomento kaizen. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "pdca",
+    "title": "Pdca",
+    "path": "wiki/pdca.md",
+    "tags": [
+      "pdca"
+    ],
+    "content": "Questa nota tratta l'argomento pdca. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "root-cause-analysis",
+    "title": "Root Cause Analysis",
+    "path": "wiki/root-cause-analysis.md",
+    "tags": [
+      "root-cause-analysis"
+    ],
+    "content": "Questa nota tratta l'argomento root-cause-analysis. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "correzione-errori",
+    "title": "Correzione Errori",
+    "path": "wiki/correzione-errori.md",
+    "tags": [
+      "correzione-errori"
+    ],
+    "content": "Questa nota tratta l'argomento correzione-errori. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "prevenzione-errori",
+    "title": "Prevenzione Errori",
+    "path": "wiki/prevenzione-errori.md",
+    "tags": [
+      "prevenzione-errori"
+    ],
+    "content": "Questa nota tratta l'argomento prevenzione-errori. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "risk-assessment",
+    "title": "Risk Assessment",
+    "path": "wiki/risk-assessment.md",
+    "tags": [
+      "risk-assessment"
+    ],
+    "content": "Questa nota tratta l'argomento risk-assessment. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "business-continuity",
+    "title": "Business Continuity",
+    "path": "wiki/business-continuity.md",
+    "tags": [
+      "business-continuity"
+    ],
+    "content": "Questa nota tratta l'argomento business-continuity. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "disaster-recovery",
+    "title": "Disaster Recovery",
+    "path": "wiki/disaster-recovery.md",
+    "tags": [
+      "disaster-recovery"
+    ],
+    "content": "Questa nota tratta l'argomento disaster-recovery. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "backup",
+    "title": "Backup",
+    "path": "wiki/backup.md",
+    "tags": [
+      "backup"
+    ],
+    "content": "Questa nota tratta l'argomento backup. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "replication",
+    "title": "Replication",
+    "path": "wiki/replication.md",
+    "tags": [
+      "replication"
+    ],
+    "content": "Questa nota tratta l'argomento replication. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "version-control",
+    "title": "Version Control",
+    "path": "wiki/version-control.md",
+    "tags": [
+      "version-control"
+    ],
+    "content": "Questa nota tratta l'argomento version-control. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "git",
+    "title": "Git",
+    "path": "wiki/git.md",
+    "tags": [
+      "git"
+    ],
+    "content": "Questa nota tratta l'argomento git. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "github",
+    "title": "Github",
+    "path": "wiki/github.md",
+    "tags": [
+      "github"
+    ],
+    "content": "Questa nota tratta l'argomento github. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "svn",
+    "title": "Svn",
+    "path": "wiki/svn.md",
+    "tags": [
+      "svn"
+    ],
+    "content": "Questa nota tratta l'argomento svn. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "merging",
+    "title": "Merging",
+    "path": "wiki/merging.md",
+    "tags": [
+      "merging"
+    ],
+    "content": "Questa nota tratta l'argomento merging. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "code-review",
+    "title": "Code Review",
+    "path": "wiki/code-review.md",
+    "tags": [
+      "code-review"
+    ],
+    "content": "Questa nota tratta l'argomento code-review. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "pull-request",
+    "title": "Pull Request",
+    "path": "wiki/pull-request.md",
+    "tags": [
+      "pull-request"
+    ],
+    "content": "Questa nota tratta l'argomento pull-request. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "code-quality",
+    "title": "Code Quality",
+    "path": "wiki/code-quality.md",
+    "tags": [
+      "code-quality"
+    ],
+    "content": "Questa nota tratta l'argomento code-quality. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "static-analysis",
+    "title": "Static Analysis",
+    "path": "wiki/static-analysis.md",
+    "tags": [
+      "static-analysis"
+    ],
+    "content": "Questa nota tratta l'argomento static-analysis. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "technical-debt",
+    "title": "Technical Debt",
+    "path": "wiki/technical-debt.md",
+    "tags": [
+      "technical-debt"
+    ],
+    "content": "Questa nota tratta l'argomento technical-debt. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "refactoring",
+    "title": "Refactoring",
+    "path": "wiki/refactoring.md",
+    "tags": [
+      "refactoring"
+    ],
+    "content": "Questa nota tratta l'argomento refactoring. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "design-patterns",
+    "title": "Design Patterns",
+    "path": "wiki/design-patterns.md",
+    "tags": [
+      "design-patterns"
+    ],
+    "content": "Questa nota tratta l'argomento design-patterns. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "architecture",
+    "title": "Architecture",
+    "path": "wiki/architecture.md",
+    "tags": [
+      "architecture"
+    ],
+    "content": "Questa nota tratta l'argomento architecture. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "micro-services",
+    "title": "Micro Services",
+    "path": "wiki/micro-services.md",
+    "tags": [
+      "micro-services"
+    ],
+    "content": "Questa nota tratta l'argomento micro-services. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
+  },
+  {
+    "id": "monolith",
+    "title": "Monolith",
+    "path": "wiki/monolith.md",
+    "tags": [
+      "monolith"
+    ],
+    "content": "Questa nota tratta l'argomento monolith. Include informazioni sulla configurazione, le best practice e le considerazioni importanti per l'implementazione. Vedi anche argomenti correlati per una panoramica completa.",
+    "links": []
   }
 ]
