@@ -38,6 +38,11 @@ n_batch = 512
 n_gpu_layers = 0
 temperature = 0.2
 
+[llm.budget]
+daily_tokens = 0
+soft_limit = 0
+hard_limit = 0
+
 [naming]
 article_case = "kebab-case"
 wiki_folder_case = "kebab-case"
@@ -63,11 +68,6 @@ output_folder = "output/audio"
 enabled = false
 dimensions = 0
 vectors_path = ".wiki-forge/index/vectors.json"
-
-[llm.budget]
-daily_tokens = 0
-soft_limit = 0
-hard_limit = 0
 
 [i18n]
 default_language = "en"
@@ -155,11 +155,15 @@ profile = "core"
 mode = "normal"
 redact_secrets = true
 
-# Phase 114 — optional Gemini Notebook (ex NotebookLM) interop.
-# Off by default; requires the optional `notebooklm-py` extra and Google auth.
-# Outputs are written only under raw/notebooklm/ with status=draft.
 [integrations.notebooklm]
 enabled = false
 export_dir = "raw/notebooklm"
 profile = "default"
 max_sources = 50
+
+[wizard]
+currentStep = 1
+selectedPack = ""
+selectedScenario = "academic"
+selectedModel = "claude-sonnet-4-6"
+updatedAt = "2026-12-22T09:32:47.239Z"
