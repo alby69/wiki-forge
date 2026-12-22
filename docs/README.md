@@ -35,6 +35,7 @@ Dalle basi all'implementazione. Ogni documento rimane leggibile in autonomia.
 | 15 | [OpenAPI e contratti](architettura/OPENAPI.md) | Route generate, Swagger self-hosted e manifest dei comandi. |
 | 16 | [GraphRAG](architettura/GRAPH_RAG.md) | Grafo semantico, export e pipeline stateful. |
 | 17 | [Editor note](architettura/EDITOR_MIGRATION.md) | Adapter CodeMirror/Milkdown, frontmatter e wikilink. |
+| 17b | [Superficie funzionale](architettura/SURFACE.md) | Core, opzionale e congelato: proposta per approvazione umana. |
 | 18 | [Comandi slash](riferimenti/SLASH_COMMANDS_REFERENCE.md) | Catalogo canonico usato da README, tutorial, help e agente. |
 | 19 | [Automazione script](riferimenti/SCRIPT_AUTOMATION_REFERENCE.md) | Classi di sicurezza e job dei 29 script. |
 | 20 | [Manifest comandi](riferimenti/COMMAND_MANIFEST.md) | Conteggi generati: non modificare a mano. |

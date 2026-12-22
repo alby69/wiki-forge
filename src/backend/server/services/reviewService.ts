@@ -16,6 +16,7 @@ import {
   type CitationResolvedSource,
   type CitationSourceRef,
 } from '@shared/domain/citations';
+import { readCitationSidecar } from './claimAnchoring';
 import type { WikiNote } from '@shared/domain/wiki';
 import type { ScriptDef } from '@shared/domain/scripts';
 import { LlmClient, LlmClientFactory } from '../llmClient';
@@ -380,6 +381,12 @@ export const reviewMethods = {
       return { success: false, error: 'citation-gate-failed', target, path: target.path, citation };
     }
     if (setStable) {
+      // Phase 116: an unsupported claim anchored at birth blocks promotion to
+      // stable, even if the anchor syntax is otherwise well-formed.
+      const sidecar = await readCitationSidecar(projRoot, target.path);
+      if (sidecar?.anchors.some(anchor => anchor.status === 'unsupported')) {
+        return { success: false, error: 'unsupported-claim', target, path: target.path };
+      }
       const minCoverage = this.minCitationCoverage();
       if (citation.coverage + 1e-9 < minCoverage) {
         return { success: false, error: 'citation-coverage-low', target, path: target.path, citation };
@@ -643,6 +650,14 @@ export const reviewMethods = {
     error?: string;
     note?: { id: string; title: string; path: string };
     report?: CitationReport;
+    sourceLinks?: Array<{
+      anchor: string;
+      sourceId: string;
+      resource: string;
+      startLine: number;
+      endLine: number;
+      excerpt: string;
+    }>;
     semantic?: { verdicts: Array<{ claim: string; sourceId: string; verdict: string }> };
   }> {
     const notes = await this.readAllWikiNotes(projectId);
@@ -661,16 +676,50 @@ export const reviewMethods = {
 
     const { block, body } = splitFrontmatter(raw);
     const report = await this.computeCitationReport(projRoot, block, body);
+    const refs = new Map(parseCitationSources(block).map(ref => [ref.id, ref]));
+    const sourceLinks: Array<{
+      anchor: string; sourceId: string; resource: string;
+      startLine: number; endLine: number; excerpt: string;
+    }> = [];
+    for (const anchor of parseCitationAnchors(body)) {
+      const ref = refs.get(anchor.sourceId);
+      let excerpt = '';
+      if (ref?.resource) {
+        const sourceAbs = path.resolve(projRoot, ref.resource);
+        const inside = path.relative(projRoot, sourceAbs);
+        if (!inside.startsWith('..') && !path.isAbsolute(inside)) {
+          try {
+            const lines = (await fs.readFile(sourceAbs, 'utf-8')).split(/\r?\n/);
+            excerpt = lines.slice(anchor.startLine - 1, anchor.endLine).join('\n');
+          } catch {
+            excerpt = '';
+          }
+        }
+      }
+      sourceLinks.push({
+        anchor: anchor.raw,
+        sourceId: anchor.sourceId,
+        resource: ref?.resource ?? '',
+        startLine: anchor.startLine,
+        endLine: anchor.endLine,
+        excerpt,
+      });
+    }
     const result: {
       success: boolean;
       error?: string;
       note?: { id: string; title: string; path: string };
       report?: CitationReport;
+      sourceLinks?: Array<{
+        anchor: string; sourceId: string; resource: string;
+        startLine: number; endLine: number; excerpt: string;
+      }>;
       semantic?: { verdicts: Array<{ claim: string; sourceId: string; verdict: string }> };
     } = {
       success: true,
       note: { id: target.id, title: target.title, path: target.path },
       report,
+      sourceLinks,
     };
     if (semantic && report.anchors > 0) {
       result.semantic = await this.semanticCitationVerdicts(projRoot, body, block, report);

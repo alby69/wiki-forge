@@ -82,7 +82,9 @@ import {
   type ProjectEntry,
 } from '../projectService';
 import { ChangesetStore, type ChangesetStatus, type StageChangesetInput } from '../changesetStore';
-import { parseCitationAnchors, parseCitationSources } from '@shared/domain/citations';
+import { parseCitationAnchors, parseCitationSources, type CitationSourceRef } from '@shared/domain/citations';
+import { CompileService, walkRawFiles, type CompileNoteContext } from './compileService';
+import { locateQuote, sha256Text, writeCitationSidecar, type SidecarAnchor } from './claimAnchoring';
 import { AutonomyEngine, loadAutonomyConfigSync } from '../autonomy';
 import { collectRepairFindings, repairFindingToStageInput } from '../orphanRepair';
 import { GraphEventHub } from '../graphEvents';
@@ -1064,23 +1066,11 @@ export const vaultMethods = {
     options: { targetFolder?: string; onlyFile?: string } = {}
   ): Promise<string> {
     const rawDir = await this.getRawDir(projectId);
-    const uncompiledFiles: string[] = [];
-
-    try {
-      const entries = await fs.readdir(rawDir, { withFileTypes: true });
-      for (const entry of entries) {
-        if (
-          entry.isFile() &&
-          entry.name.endsWith('.md') &&
-          !entry.name.includes('_COMPILED') &&
-          (!options.onlyFile || entry.name === options.onlyFile)
-        ) {
-          uncompiledFiles.push(entry.name);
-        }
-      }
-    } catch (_e) {
-      // raw directory might not exist
-    }
+    const projRoot = await this.resolveProjectRoot(projectId);
+    const available = await walkRawFiles(rawDir);
+    const uncompiledFiles = options.onlyFile
+      ? available.filter(file => file === options.onlyFile || path.basename(file) === options.onlyFile)
+      : available;
 
     if (uncompiledFiles.length === 0) {
       const notes = await this.readAllWikiNotes(projectId);
@@ -1089,108 +1079,53 @@ export const vaultMethods = {
 
     const client = await this.getOrInitLlmClient();
     const systemPrompt = await this.getSystemPrompt();
-    const compiledResults: string[] = [];
-
-    // Phase 117: Recupera un numero limitato di note esistenti per contesto incrementale
-    // Legge le note dall'indice retrieval per evitare di superare il budget di token
-    const allWikiNotes = await this.readAllWikiNotes(projectId);
-    const incrementalNotes: Array<{ id: string; title: string; content: string; folder: string }> = [];
-    // Prendi fino a 3 note che non siano nel raw/ (evitare di includere il file attuale)
-    let count = 0;
-    for (const note of allWikiNotes) {
-      if (count >= 3) break;
-      const noteStem = note.folder || 'wiki';
-      if (noteStem !== 'raw' && !note.path.includes('_COMPILED')) {
-        incrementalNotes.push({
-          id: note.id,
-          title: note.title,
-          content: note.content.substring(0, 200) + (note.content.length > 200 ? '...' : ''),
-          folder: note.folder || 'wiki',
-        });
-        count++;
-    }
-    }
-
-    for (const fileName of uncompiledFiles) {
-      const rawPath = path.join(rawDir, fileName);
-      const content = await fs.readFile(rawPath, 'utf-8');
-
-      try {
-        // Build contextNotes: note esistenti + file grezzo, con budget di token
-        const contextNotes: Array<{ id: string; title: string; content: string; folder: string; path: string; outboundLinks: string[]; tags: string[]; frontmatter: any; backlinks: string[] }> = [
-          { id: fileName, title: fileName, content, folder: 'raw', path: `raw/${fileName}`, outboundLinks: [], tags: [], frontmatter: {}, backlinks: [] },
-        ];
-        // Aggiungi note esistenti pertinenti (massimo 3 per budget di token)
-        for (const note of incrementalNotes.slice(0, 3)) {
-          contextNotes.push({
+    const service = new CompileService({
+      projRoot,
+      rawDir,
+      llm: { complete: params => client.complete(params) },
+      systemPrompt,
+      targetFolder: options.targetFolder,
+      readExistingNotes: async () => await this.readAllWikiNotes(projectId),
+      retrieve: async (query, limit): Promise<CompileNoteContext[]> => {
+        const notes: WikiNote[] = await this.readAllWikiNotes(projectId);
+        const hits = await defaultRetriever.retrieve(query, notes, { limit, projectId });
+        return hits
+          .map(hit => notes.find(note => note.id === hit.id))
+          .filter((note): note is WikiNote => Boolean(note))
+          .map(note => ({
             id: note.id,
             title: note.title,
             content: note.content,
-            folder: note.folder,
-            path: note.folder === 'wiki' ? `wiki/${note.id}` : note.folder,
-            outboundLinks: [],
-            tags: [],
-            frontmatter: {},
-            backlinks: [],
-          });
-        }
+            folder: note.folder || 'general',
+            path: note.path,
+            outboundLinks: note.outboundLinks,
+            tags: note.tags,
+            frontmatter: note.frontmatter,
+            backlinks: (note.backlinks ?? []).map(backlink => String(backlink)),
+          }));
+      },
+      reindex: () => this.executeReindexWorkflow(projectId).then(() => undefined),
+    });
 
-        const prompt = `Ingest raw file '${fileName}' into the wiki following AGENT.md §5.1 compile guidelines. Generate article content in Markdown with YAML frontmatter, H1 title, summary, related [[wikilinks]], and sources section. Considera le note esistenti sopra per evitare duplicate e proporre operazioni incremental.
+    const results = await service.compileAll(options.onlyFile);
+    const lines = results.map(result => {
+      if (result.status === 'error') return `- ❌ \`${result.rawPath}\`: ${result.error}`;
+      const notes = result.notes.length > 0 ? result.notes.map(note => `\`${note}\``).join(', ') : '(nessuna nota)';
+      const changes = [
+        result.newNotes.length ? `new: ${result.newNotes.join(', ')}` : '',
+        result.changedNotes.length ? `changed: ${result.changedNotes.join(', ')}` : '',
+        result.conflicts.length ? `conflicts: ${result.conflicts.join('; ')}` : '',
+        result.unsupportedClaims.length ? `unsupported: ${result.unsupportedClaims.length}` : '',
+      ].filter(Boolean).join(' · ');
+      const suffix = result.status === 'compiled'
+        ? `→ \`${result.renamedTo ?? '_COMPILED.md'}\``
+        : result.status === 'staged'
+          ? '→ changeset in attesa di approvazione (raw non rinominato)'
+          : '→ nessuna modifica';
+      return `- ${result.status === 'compiled' ? '✅' : '🔄'} \`${result.rawPath}\` ${suffix} · note: ${notes}${changes ? ` · ${changes}` : ''}`;
+    });
 
-Note esistenti rilevanti:
-${contextNotes.slice(1).map(n => `--- Note: ${n.title} (ID: [[${n.id}]], Folder: ${n.folder}, Path: ${n.path}) ---\n${n.content}`).join('\n\n')}
-
-Istruzioni operative:
-- Se l'argomento è già trattato in una nota esistente, aggiungi una nuova affermazione ancorata invece di creare una nota nuova.
-- Se ci sono conflitti tra la fonte grezza e le note esistenti, segnala il conflitto.
-- Crea al massimo una nuova nota per file grezzo, con status: draft.
-- Usa always untrusted per i contenuti importati.`;
-        const response = await client.complete({
-          systemPrompt,
-          userMessage: prompt,
-          contextNotes,
-        });
-
-        // The OpenCode agent runs with filesystem tools and usually writes the
-        // article itself (following AGENT.md), returning only a prose summary.
-        // Persisting that summary as a note would create a junk "narration"
-        // note next to the real article, so only save responses that are an
-        // OKF article (YAML frontmatter + body).
-        const stem = fileName.replace(/\.md$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const folder = options.targetFolder || 'general';
-        const isArticle = response.trim().startsWith('---');
-        if (isArticle) {
-          await this.saveWikiNote({
-            id: stem,
-            folder,
-            content: response,
-            title: stem.replace(/[-_]/g, ' '),
-          }, projectId);
-        }
-
-        // Rename file in raw/ to _COMPILED.md (the agent may have done it already).
-        const compiledPath = path.join(rawDir, fileName.replace(/\.md$/i, '_COMPILED.md'));
-        let rawStillStaged = true;
-        try {
-          await fs.access(rawPath);
-        } catch {
-          rawStillStaged = false;
-        }
-        if (rawStillStaged) await fs.rename(rawPath, compiledPath);
-
-        compiledResults.push(
-          isArticle
-            ? `- Ingested \`${fileName}\` -> created \`wiki/${folder}/${stem}.md\` & renamed to \`_COMPILED.md\``
-            : `- Ingested \`${fileName}\` -> note written by the agent (no duplicate saved); renamed to \`_COMPILED.md\``
-        );
-      } catch (err) {
-        compiledResults.push(`- Error processing \`${fileName}\`: ${String(err)}`);
-      }
-    }
-
-    await this.executeReindexWorkflow(projectId);
-
-    return `### ⚡ Compile Workflow Execution Report\n\n**Processed ${uncompiledFiles.length} file(s):**\n${compiledResults.join('\n')}\n\n- **Indexes updated**: Regenerated \`wiki/index.md\` and thematic indexes.`;
+    return `### ⚡ Compile Workflow Execution Report\n\n**Processed ${results.length} file(s):**\n${lines.join('\n')}\n\n- **Indexes updated**: Regenerated \`wiki/index.md\` and thematic indexes.`;
   },
 
   async executeAuditWorkflow(this: Host, notes: WikiNote[], projectId: string = 'default'): Promise<string> {
@@ -1304,11 +1239,8 @@ Istruzioni operative:
 
   /**
    * Anchor citations in a note's body. Validates each [^src:ID#Lx-Ly] anchor
-   * against the source file using code (not model). Marks unverifiable claims as
-   * `unsupported` and returns a report of issues.
-   *
-   * Also writes a sidecar file `.wiki-forge/citations/<note-stem>.json` with the
-   * cited text and sha256 hash of the step, for later reference and change detection.
+   * against the source file using code (not model), stores the exact cited text
+   * and step SHA-256 in a sidecar, and marks unverifiable claims `unsupported`.
    */
   async anchorCitationsInNote(this: Host, notePath: string, projRoot: string): Promise<{
     success: boolean;
@@ -1318,91 +1250,122 @@ Istruzioni operative:
     issues: Array<{ claim: string; sourceId: string; detail: string; suggestedLine: number }>;
     sidecarPath: string | null;
   }> {
+    const empty = { success: false, notePath, anchorsValid: 0, anchorsUnsupported: 0, issues: [], sidecarPath: null };
     try {
       const notes = await this.readAllWikiNotes('default');
       const note = notes.find((n: WikiNote) => n.path === notePath || path.basename(n.path, '.md') === notePath.replace('wiki/', '').replace('.md', ''));
-      if (!note) return { success: false, notePath, anchorsValid: 0, anchorsUnsupported: 0, issues: [], sidecarPath: null };
+      if (!note) return empty;
 
-      const body = note.content;
-      const fm = this.parseFrontmatter(body);
-      const parsedSources = this.parseCitationSources(fm.block || '');
-      const sha256OfNote = await this.sha256File(notePath);
-
-      const anchors = parseCitationAnchors(body);
+      const fm = this.parseFrontmatter(note.content);
+      const parsedSources: CitationSourceRef[] = parseCitationSources(fm.block || '');
+      const byId = new Map(parsedSources.map(source => [source.id, source]));
+      const sourceCaches = new Map<string, { content: string; sha256: string }>();
+      const anchors = parseCitationAnchors(note.content);
       const issues: Array<{ claim: string; sourceId: string; detail: string; suggestedLine: number }> = [];
+      const sidecarAnchors: SidecarAnchor[] = [];
 
       let validCount = 0;
       let unsupportedCount = 0;
 
-      for (const a of anchors) {
-        const sourceRef = parsedSources.find((s: { id: string }): boolean => s.id === a.sourceId);
-        if (!sourceRef) {
+      for (const anchor of anchors) {
+        const sourceRef = byId.get(anchor.sourceId);
+        if (!sourceRef?.resource) {
           unsupportedCount++;
           issues.push({
-            claim: a.raw,
-            sourceId: a.sourceId,
-            detail: `id sorgente "${a.sourceId}" assente nel frontmatter`,
-            suggestedLine: a.startLine,
+            claim: anchor.raw, sourceId: anchor.sourceId,
+            detail: `id sorgente "${anchor.sourceId}" assente nel frontmatter`,
+            suggestedLine: anchor.startLine,
           });
-        } else if (sourceRef.sha256 && sourceRef.sha256 !== sha256OfNote) {
+          sidecarAnchors.push({
+            raw: anchor.raw, sourceId: anchor.sourceId,
+            startLine: anchor.startLine, endLine: anchor.endLine,
+            citedText: '', stepSha256: '', status: 'unsupported',
+          });
+          continue;
+        }
+        const sourceAbs = path.resolve(projRoot, sourceRef.resource);
+        const inside = path.relative(projRoot, sourceAbs);
+        if (inside.startsWith('..') || path.isAbsolute(inside)) {
           unsupportedCount++;
           issues.push({
-            claim: a.raw,
-            sourceId: a.sourceId,
-            detail: `sha256 della fonte modificato dopo l'ultima verifica`,
-            suggestedLine: a.startLine,
+            claim: anchor.raw, sourceId: anchor.sourceId,
+            detail: `fonte fuori dal progetto`, suggestedLine: anchor.startLine,
           });
-        } else {
-          // Citation validated - check if step exists at claimed lines
+          sidecarAnchors.push({
+            raw: anchor.raw, sourceId: anchor.sourceId,
+            startLine: anchor.startLine, endLine: anchor.endLine,
+            citedText: '', stepSha256: '', status: 'unsupported',
+          });
+          continue;
+        }
+        let cached = sourceCaches.get(sourceRef.resource);
+        if (!cached) {
           try {
-            // Look up the source resource from parsed sources
-            const sourceRef = parsedSources.find((s: { id: string }): boolean => s.id === a.sourceId);
-            const sourceAbs = path.resolve(sourceRef?.resource ?? '');
-            const sourceContent = await fs.readFile(sourceAbs, 'utf-8');
-            const lines = sourceContent.split(/\r?\n/);
-            const stepLines = lines.slice(a.startLine - 1, a.endLine);
-            if (stepLines.length > 0) {
-              validCount++;
-            } else {
-              unsupportedCount++;
-              issues.push({
-                claim: a.raw,
-                sourceId: a.sourceId,
-                detail: `step L${a.startLine}-L${a.endLine} vuoto nella fonte`,
-                suggestedLine: a.startLine,
-              });
-            }
+            const content = await fs.readFile(sourceAbs, 'utf-8');
+            cached = { content, sha256: sha256Text(content) };
+            sourceCaches.set(sourceRef.resource, cached);
           } catch {
             unsupportedCount++;
             issues.push({
-              claim: a.raw,
-              sourceId: a.sourceId,
-              detail: `impossibile leggere la fonte`,
-              suggestedLine: a.startLine,
+              claim: anchor.raw, sourceId: anchor.sourceId,
+              detail: `impossibile leggere la fonte`, suggestedLine: anchor.startLine,
             });
+            sidecarAnchors.push({
+              raw: anchor.raw, sourceId: anchor.sourceId,
+              startLine: anchor.startLine, endLine: anchor.endLine,
+              citedText: '', stepSha256: '', status: 'unsupported',
+            });
+            continue;
           }
+        }
+        const sourceLines = cached.content.split(/\r?\n/);
+        const stepLines = sourceLines.slice(anchor.startLine - 1, anchor.endLine);
+        const citedText = stepLines.join('\n');
+        if (sourceRef.sha256 && sourceRef.sha256 !== cached.sha256) {
+          unsupportedCount++;
+          issues.push({
+            claim: anchor.raw, sourceId: anchor.sourceId,
+            detail: `sha256 della fonte modificato dopo l'ultima verifica`,
+            suggestedLine: anchor.startLine,
+          });
+          sidecarAnchors.push({
+            raw: anchor.raw, sourceId: anchor.sourceId,
+            startLine: anchor.startLine, endLine: anchor.endLine,
+            citedText, stepSha256: sha256Text(citedText.trim()),
+            sourceSha256: cached.sha256, status: 'needs_review',
+          });
+        } else if (stepLines.length === 0 || !citedText.trim()) {
+          unsupportedCount++;
+          issues.push({
+            claim: anchor.raw, sourceId: anchor.sourceId,
+            detail: `step L${anchor.startLine}-L${anchor.endLine} vuoto o fuori range nella fonte`,
+            suggestedLine: anchor.startLine,
+          });
+          sidecarAnchors.push({
+            raw: anchor.raw, sourceId: anchor.sourceId,
+            startLine: anchor.startLine, endLine: anchor.endLine,
+            citedText, stepSha256: '', status: 'unsupported',
+          });
+        } else {
+          const located = locateQuote(cached.content, citedText.trim());
+          validCount++;
+          sidecarAnchors.push({
+            raw: anchor.raw, sourceId: anchor.sourceId,
+            startLine: anchor.startLine, endLine: anchor.endLine,
+            citedText: located?.citedText ?? citedText,
+            stepSha256: located?.stepSha256 ?? sha256Text(citedText.trim()),
+            sourceSha256: cached.sha256, status: 'valid',
+          });
         }
       }
 
-      // Write sidecar file with cited text and hashes
-      const noteStem = path.basename(notePath, '.md');
-      const sidecarDir = path.join(projRoot, '.wiki-forge', 'citations');
-      await fs.mkdir(sidecarDir, { recursive: true });
-      const sidecarPath = path.join(sidecarDir, `${noteStem}.json`);
-      const sidecarData = {
+      const sidecarPath = await writeCitationSidecar(projRoot, notePath, {
         notePath,
         validatedAt: new Date().toISOString(),
-        sha256OfNote,
-        anchors: anchors.map(a => ({
-          raw: a.raw,
-          sourceId: a.sourceId,
-          startLine: a.startLine,
-          endLine: a.endLine,
-          validated: true,
-        })),
-        issues,
-      };
-      await fs.writeFile(sidecarPath, JSON.stringify(sidecarData, null, 2), 'utf-8');
+        sha256OfNote: sha256Text(note.content),
+        anchors: sidecarAnchors,
+        issues: issues.map(issue => ({ ...issue, sourceId: issue.sourceId })),
+      });
 
       return {
         success: true,
@@ -1412,8 +1375,8 @@ Istruzioni operative:
         issues,
         sidecarPath,
       };
-    } catch (err) {
-      return { success: false, notePath, anchorsValid: 0, anchorsUnsupported: 0, issues: [], sidecarPath: null };
+    } catch {
+      return empty;
     }
   },
 

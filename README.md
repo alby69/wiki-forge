@@ -1,20 +1,27 @@
-# Wiki-Forge: Dynamic Knowledge Base Engine & Print Compiler
+# Wiki-Forge: conoscenza verificabile
 
 [![CI — Full verify](https://github.com/alby69/wiki-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/alby69/wiki-forge/actions/workflows/ci.yml)
 
-> A minimal, agent-agnostic template for building a **personal dynamic knowledge base
-> that an LLM compiles, maintains, and transforms into print-ready documents for you** — based on Andrej Karpathy's
-> [LLM Wiki](docs/standard/KARPATHY_LLM_WIKI.md) pattern.
+**Tre passi, dall'inizio alla prima affermazione verificata:**
 
-Instead of re-answering questions from raw documents every time (classic RAG),
-the LLM acts as an active **Knowledge Engineer** — an intellectual partner that
-**incrementally builds, evaluates, and maintains a persistent, interlinked wiki** of
-Markdown files conforming to the **Open Knowledge Format (OKF v0.2)** specification
-([github.com/GoogleCloudPlatform/open-knowledge-format](https://github.com/GoogleCloudPlatform/open-knowledge-format), detailed in [`docs/standard/OKF_SPEC.md`](docs/standard/OKF_SPEC.md)).
+1. **Aggiungi fonte** — metti un documento in `raw/` e lancia `/compile`: il testo
+   importato è sempre `trust: untrusted`, il file grezzo resta intatto finché le
+   note prodotte non sono verificate su disco.
+2. **Rivedi le affermazioni** — ogni affermazione nasce con un'ancora
+   `[^src:ID#Lx-Ly]` calcolata dal codice sulla citazione letterale della fonte.
+   In **Review Studio** apri il passo sorgente con un clic; una citazione
+   inventata blocca lo stato `stable` (`needs_review` / `unsupported`).
+3. **Controlla** — `npm run wf:check -- <cartella>` (oppure `wf check <cartella>`,
+   installabile con `npm run install:wf-check`) verifica in sola lettura ancore
+   valide, rotte o mancanti, fonti cambiate, conflitti e affermazioni senza
+   prova, senza server, Docker, LLM o migrazione.
 
-This repository supports building **dynamic, incremental knowledge bases** (e.g. for a **Master's Thesis / Tesi Magistrale**, research projects, business wikis, or personal study) with a **dual output**:
-1. **Dynamic Interactive Wiki**: Searchable, interlinked, interrogable via chat, and continually evolving.
-2. **Static Print Output**: Compiled into formal chapters and exported as a publication-ready PDF via Pandoc.
+Niente RAG che risponde a memoria: la wiki Markdown in **Open Knowledge Format
+(OKF v0.2)** ([`docs/standard/OKF_SPEC.md`](docs/standard/OKF_SPEC.md)) si
+aggiorna incrementalmente e conserva la provenienza di ogni affermazione.
+Approfondimenti: [guida operativa](docs/guida/GUIDA_OPERATIVA.md),
+[architettura](docs/architettura/ARCHITECTURE.md),
+[superficie core/opzionale/congelata](docs/architettura/SURFACE.md).
 
 ---
 

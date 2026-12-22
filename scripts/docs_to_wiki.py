@@ -51,6 +51,7 @@ DOC_MAP: dict[str, str] = {
     "docs/architettura/OPENAPI.md": "architettura/openapi",
     "docs/architettura/GRAPH_RAG.md": "architettura/graph-rag",
     "docs/architettura/EDITOR_MIGRATION.md": "architettura/editor-migration",
+    "docs/architettura/SURFACE.md": "architettura/surface",
     # processi
     "docs/processi/AGENT.md": "processi/agent-manual",
     "docs/processi/KNOWLEDGE_ENGINEERING.md": "processi/knowledge-engineering",

@@ -10,6 +10,7 @@ import { ApiClientError, createApiClient } from '@shared/api/client';
 import type { EndpointId } from '@shared/api/contracts';
 import { COMMAND_MANIFEST } from '@shared/api/generated/commandManifest.generated';
 import { interpolatePath } from '@shared/api/router';
+import { checkVault, formatVaultReport } from '../scripts/wfCheckCore.mjs';
 
 interface GlobalOptions {
   json?: boolean;
@@ -405,6 +406,15 @@ function buildProgram(): Command {
       });
     });
   };
+
+  program.command('check <dir>')
+    .description('controlla una vault Obsidian in sola lettura, senza server o migrazione')
+    .option('--json', 'output JSON')
+    .action(async (dir: string, options: { json?: boolean }) => {
+      const report = await checkVault(dir);
+      process.stdout.write(`${options.json ? JSON.stringify(report, null, 2) : formatVaultReport(report)}\n`);
+      if (!report.ok) throw new CliError('La vault presenta problemi', 1);
+    });
 
   const pack = program.command('pack').description('gestione domain pack');
 

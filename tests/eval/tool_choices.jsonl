@@ -1,0 +1,20 @@
+{"id":"nl-01","question":"Cerca le note che parlano di governance clinica","expected_tool":"search_wiki","recorded_tool":"search_wiki"}
+{"id":"nl-02","question":"Mostra l'elenco delle note nella knowledge base","expected_tool":"search_wiki","recorded_tool":"search_wiki"}
+{"id":"nl-03","question":"Quali note sono collegate a comitato etico?","expected_tool":"backlinks","recorded_tool":"backlinks"}
+{"id":"nl-04","question":"Trova i backlink della nota protocolli clinici","expected_tool":"backlinks","recorded_tool":"backlinks"}
+{"id":"nl-05","question":"Quali concetti sono correlati a bias algoritmico?","expected_tool":"related","recorded_tool":"related"}
+{"id":"nl-06","question":"Suggerisci note simili a hybrid retrieval","expected_tool":"related","recorded_tool":"related"}
+{"id":"nl-07","question":"Traccia la fonte dell'affermazione sul rischio AI","expected_tool":"trace","recorded_tool":"trace"}
+{"id":"nl-08","question":"Da dove proviene questa citazione?","expected_tool":"trace","recorded_tool":"trace"}
+{"id":"nl-09","question":"Rispondi alla domanda sul salario minimo usando le note","expected_tool":"consult","recorded_tool":"consult"}
+{"id":"nl-10","question":"Spiegami come funziona il reciprocal rank fusion","expected_tool":"consult","recorded_tool":"consult"}
+{"id":"nl-11","question":"Fai una ricerca profonda sulla governance clinica","expected_tool":"deep_research","recorded_tool":"deep_research"}
+{"id":"nl-12","question":"Analizza le evidenze sui bullshit jobs in più fonti","expected_tool":"deep_research","recorded_tool":"deep_research"}
+{"id":"nl-13","question":"Qual è lo stato di salute della wiki?","expected_tool":"audit","recorded_tool":"audit"}
+{"id":"nl-14","question":"Controlla i link rotti e le note orfane","expected_tool":"audit","recorded_tool":"audit"}
+{"id":"nl-15","question":"Genera una guida di studio sul AI Act europeo","expected_tool":"study_guide","recorded_tool":"study_guide"}
+{"id":"nl-16","question":"Prepara un quiz sulle competenze digitali","expected_tool":"quiz","recorded_tool":"quiz"}
+{"id":"nl-17","question":"Crea una mappa concettuale dell'automazione del lavoro","expected_tool":"mindmap","recorded_tool":"mindmap"}
+{"id":"nl-18","question":"Verifica le ancore della nota sui protocolli clinici","expected_tool":"verify_citations","recorded_tool":"verify_citations"}
+{"id":"nl-19","question":"Controlla le citazioni della nota sul bias algoritmico","expected_tool":"verify_citations","recorded_tool":"verify_citations"}
+{"id":"nl-20","question":"Mostra le statistiche del grafo delle note","expected_tool":"graph_stats","recorded_tool":"graph_stats"}

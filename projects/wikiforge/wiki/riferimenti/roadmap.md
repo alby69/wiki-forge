@@ -80,6 +80,32 @@ tabella "Stato completato"; i gate restano documentati in "Verifica di coerenza"
 di [`docs/README.md`](docs-readme.md).
 
 ## Progress dashboard
+| # | Phase | Status | Notes |
+|---|---|---|---|
+| 115 | Compilazione senza perdite | ✅ | `CompileService` con client iniettabile, validazione risposta JSON/```markdown```, raw `untrusted`, `ChangesetStore` draft, rename solo dopo note su disco, registry ricorsivo `raw/`. |
+| 116 | Affermazioni ancorate alla nascita | ✅ | `claims[]` validati, `locateQuote` by-code + sidecar, drift `needs_review`, gate `unsupported-claim`, clic ancora→passo in Review Studio, `AGENT.md` aggiornato. |
+| 117 | Aggiornamento incrementale della wiki | ✅ | Retriever budget-limited (≤3 note), operazioni `create_note/add_claim/correct_claim/flag_conflict`, un changeset leggibile per compile, due fonti su una nota. |
+| 118 | Valutazione onesta | ✅ | Pipeline `answers` reale (recorded in CI, live con credenziali), "contratto tool" + scelta linguaggio naturale, prompt/parser compile, metriche annotate, commit notturno solo su variazione. |
+| 119 | Contraddizioni tra affermazioni | ✅ | Coppie candidate, giudice 4 classi, passi affiancati, decisione umana append-only; 36 coppie annotate senza relazioni esplicite, precision/recall pubblicati. |
+| 120 | `wf check` su qualsiasi vault Obsidian | ✅ | `wf check <cartella>` / `bin/wf-check.mjs` read-only, zero dipendenze, installazione in un comando, GitHub Action, garanzia 0 byte modificati verificata. |
+| 121 | Ridurre la superficie | ✅ | `docs/architettura/SURFACE.md` (core/opzionale/congelata, nessun codice rimosso senza approvazione), README riscritto sul flusso, Fase 114 congelata draft-only. |
+
+**Legend:** ✅ completato · 🔄 in corso · ⬜ da fare. Le voci completate confluiscono nella tabella "Stato completato"; i gate restano documentati in "Verifica di coerenza" di [`docs/README.md`](docs-readme.md).
+
+## Correzioni alla ROADMAP
+
+Annota come parziali le fasi 95 (ancore non generate), 108 (eval delle risposte non end-to-end) e 109 (contraddizioni solo dichiarate), con rimando alle fasi 116, 118 e 119.
+
+## Cosa resta da fare
+
+Snapshot vero del repo (non aspirazionale): fasi 0–121 chiuse (con Fase 114
+**congelata** in modalità draft-only: la smoke live richiede credenziali Google
+e resta fuori CI), chiuse anche 93b, 96b, 97b, 98b, 100b, 103b. La baseline di
+`npm run verify` (docs sync, manifest 123/179/52/53/131/0, contratto Python,
+roadmap check, typecheck, build, test TS, pytest, E2E, eval, coverage) è verde.
+L'unica decisione umana aperta è l'approvazione della proposta di superficie in
+[`docs/architettura/SURFACE.md`](../architettura/surface.md) prima di spostare
+o rimuovere codice congelato.
 
 | # | Phase | Status | Notes |
 |---|---|---|---|
@@ -767,7 +793,7 @@ accettazione verificati e `npm run verify` verde.
 
 ## Phase 114 — Optional Gemini Notebook / `notebooklm-py` interop 🔄 In progress
 
-**Stato:** pipeline draft-only completa e testata con mock (create, sources, research, chat, notes, artifacts, mapping, reimport plan); resta solo la smoke live su un notebook reale, esclusa dalla CI perché richiede credenziali Google.
+**Stato: CONGELATA (Fase 121).** Pipeline draft-only completa e testata con mock (create, sources, research, chat, notes, artifacts, mapping, reimport plan); la smoke live su un notebook reale richiede credenziali Google, è esclusa dalla CI ed è affidata a un operatore. Nessuna nuova funzionalità finché la fase non viene riesaminata.
 
 **Goal:** Permettere, in wiki-forge, di gestire end-to-end la creazione di una Knowledge Base a partire da un **Gemini Notebook** (ex NotebookLM), usando la libreria unofficial [`notebooklm-py`](https://github.com/teng-lin/notebooklm-py), e poi continuare nel flusso OKF/wiki-forge (compile, verifica, reindex, esportazione). L'integrazione è **opzionale** e non sostituisce il core local-first (`kg-api`, `defaultRetriever`, OKF v0.2): **nessuna dipendenza obbligatoria**, `npm run verify` resta verde senza secrets Google.
 
@@ -806,6 +832,87 @@ accettazione verificati e `npm run verify` verde.
 - `scripts/notebooklm_pipeline.py` (`--action status|create|list|add-url|add-text|add-file|wait-source|research|ask|note|artifact|mind-map|export|reimport`) è registrato in `script_schema.py` come `workspace`, non schedulabile, disabilitato di default; `tests/python/test_notebooklm_pipeline.py` copre l'intero contratto mock.
 - **Restano aperti:** solo la smoke live su un notebook reale (`notebooklm auth check`, create, source add/ready, research, `chat.ask`, `artifacts.generate_*` + download) e l'esecuzione umana dei gate di reimport su `wiki/`. Per questo la fase resta 🔄.
 
+## Phase 115 — Compilazione senza perdite ✅ Done
+
+**Goal:** Compilare una fonte grezza in note OKF senza perdere contenuto né sovrascrivere conoscenza verificata.
+
+**Criteri di accettazione:** client LLM iniettabile, validazione YAML/titolo/corpo/`sources:`, supporto ``` ```markdown ```, rename del grezzo solo dopo verifica su disco, `ChangesetStore` in `draft`, nessuna sovrascrittura senza diff approvato, `trust: untrusted`, scansione ricorsiva di `raw/` con registro `percorso → sha256 → note prodotte`.
+
+**Done:**
+- `src/shared/domain/compileResponse.ts`: validazione pura della risposta (JSON `operations` o blocco Markdown recintato) e normalizzazione della nota.
+- `src/backend/server/services/compileService.ts`: pipeline con `LlmClient` iniettabile, frontmatter reale del grezzo, `<untrusted-content>`, `walkRawFiles` ricorsivo, registry `.wiki-forge/compile-registry.json`, staging via `ChangesetStore`, rename del file `_COMPILED.md` solo dopo aver verificato tutte le note prodotte su disco.
+- `src/backend/server/services/vaultService.ts`: `executeCompileWorkflow` delega a `CompileService`.
+- `tests/compileService.test.ts`: 7 test (lossless, draft, no-overwrite, untrusted, fenced markdown, registrazione, rename post-verifica).
+
+## Phase 116 — Affermazioni ancorate alla nascita ✅ Done
+
+**Goal:** Ogni affermazione nasce con un'ancora verificata dal codice, non dal modello.
+
+**Criteri di accettazione:** `claims[] = {testo, source_id, citazione_letterale}`, calcolo di righe e hash in codice, citazione inventata → `unsupported` e blocco di `stable`, sidecar con testo citato e hash, spostamento del passo → ricalcolo righe, modifica → `needs_review`, clic sull'ancora in UI → passo sorgente evidenziato, `AGENT.md` aggiornato.
+
+**Done:**
+- `src/backend/server/services/claimAnchoring.ts`: `locateQuote`, creazione sidecar `.wiki-forge/citations/<stem>.json`, `reconcileNoteAnchors` per drift (ricollocazione per hash o `needs_review`).
+- `src/backend/server/services/vaultService.ts`: `anchorCitationsInNote` riscritto; ancore `[^src:ID#Lx-Ly]` scritte dal codice.
+- `src/backend/server/services/reviewService.ts` e `src/shared/domain/review.ts`: gate `unsupported-claim` su `setStable` e `sourceLinks` per Review Studio.
+- `src/frontend/components/review/ReviewStudio.ts`: clic sull'ancora apre il passo sorgente evidenziato; `docs/processi/AGENT.md` §5.1/§7/§9 aggiornati.
+
+## Phase 117 — Aggiornamento incrementale della wiki ✅ Done
+
+**Goal:** Aggiornare le note esistenti invece di duplicarle, con un solo changeset leggibile.
+
+**Criteri di accettazione:** recupero di note pertinenti con budget di token, operazioni `create_note`/`add_claim`/`correct_claim`/`flag_conflict`, un changeset per compilazione, due fonti sullo stesso concetto in una sola nota con ancore a entrambe.
+
+**Done:**
+- `CompileService` usa `defaultRetriever` con budget (≤3 note, `DEFAULT_TOKEN_BUDGET`) per costruire il contesto; `buildCompilePrompt` espone le quattro operazioni e produce un unico changeset leggibile (nuovo, modificato, conflitto).
+- `tests/compileService.test.ts` verifica due fonti su una sola nota con entrambe le ancore e il changeset unico.
+
+## Phase 118 — Valutazione onesta ✅ Done
+
+**Goal:** Misurare la pipeline reale, non un mock compiacente.
+
+**Criteri di accettazione:** `answers` esegue la vera pipeline (recorded in CI, live se credenziali), suite `tools` come "contratto tool" + scelta del tool in linguaggio naturale, corpus ≥200 note con domande non copiate dai titoli, metriche di ancore/sostegno/fonti perse/contraddizioni/falsi positivi, commit notturno solo se le metriche cambiano, rottura deliberata di prompt o parser → eval fallisce.
+
+**Done:**
+- `src/backend/server/services/evaluationPipeline.ts`: retrieval reale + risposta registrata/live + ancore validate dal codice + confronto con campione annotato a mano.
+- `tests/eval/answers.jsonl` (12 risposte annotate con passo verbatim), `tests/eval/tool_choices.jsonl` (20 richieste NL), `tests/eval/compile_cases.jsonl` (4 fixture prompt/parser), `tests/eval/corpus.json` (200 note) e `tests/eval/gold.jsonl` (360 domande).
+- `scripts/run_eval_e2e.mjs`: suite `answers`, `tools` ("contratto tool" + NL), `compile` (marker del prompt + parser), `contradictions`, `retrieval`; metriche `valid_anchors`, `truly_supported`, `lost_sources`, `false_positives`, `contradictions_found`; ratchet e append di `history.jsonl` solo se le metriche cambiano.
+- `tests/evalE2E.test.ts`: 6 test, inclusi degradazione di prompt/parser e risposte, ratchet e giudice consultivo.
+
+## Phase 119 — Contraddizioni tra affermazioni ✅ Done
+
+**Goal:** Trovare conflitti impliciti tra affermazioni ancorate senza dare il controllo al modello.
+
+**Criteri di accettazione:** coppie candidate per entità/termini comuni, giudice LLM a quattro classi (compatibili, in conflitto, superata da fonte più recente, non confrontabili), passi originali affiancati, decisione umana registrata, ≥30 coppie annotate senza relazioni dichiarate, precision e recall pubblicate.
+
+**Done:**
+- `src/backend/server/services/contradictionService.ts`: `extractClaimSteps`, `selectCandidatePairs`, `renderSideBySide`, `buildJudgePrompt`, `judgeCandidatePair`, `recordHumanDecision`/`readHumanDecisions`, `classificationMetrics`.
+- `tests/eval/contradictions.jsonl` (36 coppie con `explicitRelation: false`) e `tests/eval/contradiction_verdicts.jsonl` (verdetti consultivi registrati, volutamente imperfetti per una misura onesta).
+- `scripts/run_eval_e2e.mjs` pubblica `contradictions_found`, `precision`, `recall`, `false_positives`; `.github/workflows/eval-nightly.yml` espone le credenziali per l'esecuzione live con `WIKI_FORGE_EVAL_LIVE`.
+- `tests/contradictions.test.ts`: 4 test su estrazione, candidati, giudice e decisioni umane.
+
+## Phase 120 — `wf check` su qualsiasi vault Obsidian ✅ Done
+
+**Goal:** Controllare la coerenza di una vault Obsidian in sola lettura, senza server, Docker, LLM o migrazione.
+
+**Criteri di accettazione:** report con ancore valide/rotte/mancanti, fonti cambiate, conflitti e affermazioni senza prova; codice di uscita per CI e GitHub Action; installazione con un solo comando; funziona su vault creata senza Wiki-Forge e non modifica alcun byte.
+
+**Done:**
+- `scripts/wfCheckCore.mjs` (zero dipendenze, solo Node) e `bin/wf-check.mjs`: report testuale/JSON, exit 0/1/2, verifica SHA256 pre/post di tutti i file.
+- `bin/wf.ts`: `wf check <dir> [--json]` integrato nel CLI esistente; `npm run wf:check` e `npm run install:wf-check` (installer `scripts/install_wf_check.sh`).
+- `.github/workflows/vault-check.yml`: GitHub Action senza chiavi LLM.
+- `tests/wfCheck.test.ts`: vault senza Wiki-Forge, rilevamento di tutte le categorie di problemi, garanzia 0 byte modificati, exit code CLI.
+
+## Phase 121 — Ridurre la superficie ✅ Done
+
+**Goal:** Dichiarare cosa è core, opzionale o congelato e rendere il flusso iniziale comprensibile senza documentazione tecnica.
+
+**Criteri di accettazione:** documento di classificazione con candidate al congelamento, nessuno spostamento/rimozione di codice prima dell'approvazione umana, README riscritto su aggiungi fonte → rivedi le affermazioni → controlla, Fase 114 completata o congelata.
+
+**Done:**
+- `docs/architettura/SURFACE.md` classifica core, opzionale e congelata (Neo4j, SLM locale, multiutente, pack, `src-tauri/`, `extension/`, export accessori, Gemini Notebook) e richiede approvazione umana prima di ogni modifica strutturale; registrata in `scripts/docs_to_wiki.py` e `docs/README.md`.
+- `README.md`: introduzione riscritta attorno al flusso in tre passi, con `wf:check` e `install:wf-check`.
+- Fase 114 **congelata** in modalità draft-only: pipeline e test mock completi, smoke live con credenziali Google differita a operatore fuori CI (`docs/guida/GEMINI_NOTEBOOK.md`, `preflight`).
+
 ## Punto di ripresa (stop sessione)
 
 - **Data ripresa**: 2026-12-09. Baseline `npm run verify` da rieseguire a fine sessione dopo i fix CI.
@@ -819,28 +926,9 @@ accettazione verificati e `npm run verify` verde.
 - **Non toccati**: `raw/`, `config/config.toml`, dati di progetto; unica eccezione voluta `.wiki-forge/health/eval/history.jsonl` (trend ratchet versionato).
 - **Commit/push**: modifiche pronte in working tree; il push su `main` attiva il prossimo `semantic-release` e la pubblicazione firmata delle immagini.
 - **Pubblicato il 2026-12-09**: push `2eca2b1` → release `v1.1.2`; immagini GHCR `v1.1.2` per `ui/api/kg-api/worker`, `cosign verify` exit 0 su tutte; `docker run ghcr.io/alby69/wiki-forge-ui:v1.1.2` → `/api/healthz` 200 con vault demo. Fasi **103, 103b e 113 chiuse**.
+- **Fasi 115–121 chiuse** in questa sessione; vedi le sezioni dedicate e `CHANGELOG.md`.
 
-## Cosa resta da fare
+## Stato operativo e approvazione richiesta
 
-Snapshot vero del repo (non aspirazionale): le fasi 0–113 chiuse; chiuse anche
-93b, 96b, 97b, 98b, 100b, 103b; la baseline di `npm run verify` (docs sync,
-manifest 123/179/52/53/131/0, contratto Python, roadmap check, typecheck, build,
-test TS, pytest, E2E, eval, coverage) è **verde**. L'unica fase **aperta** è la
-114, per la sola smoke live che richiede credenziali Google (vedi
-`docs/riferimenti/ROADMAP_AUDIT.md`):
-
-- **93b** ✅ — chiusa: confine unico `pythonProcessClient.ts` + gate `pythonSpawnBoundary` in `npm test`; client HTTP tipizzato generato per kg-api; conversione spawn CLI→HTTP ovunque esista endpoint, restano CLI senza equivalente kg-api entro il confine.
-- **96b** ✅ — chiusa: `egressPolicy.ts` (allowlist, SSRF `169.254.169.254`/localhost/`[::1]`/range privati, DNS anti-rebinding, decision audit), `trust: untrusted` per upload/conversioni, toggle Admin redazione, dominio risk, audit di turno `turnGuard`; suite red-team end-to-end `tests/security/injection/redteam.e2e.test.ts`.
-- **97b** ✅ — chiusa (con Fase 97): OTel span, pannello Uso IA read-only, `completeStream` instrumentato, hard-limit anche in streaming, costo stimato (`estimateCostUsd` + prezzi per provider + override) e breakdown per provider/comando in pannello e Prometheus.
-- **98b** ✅ — chiusa: risoluzione a blocchi in `ChangesetReviewModal`, pannello collaborazione (presenze/notifiche/attività/coda), route tipizzate `collab.*` e `reviews.notifications*`, read state persistente, E2E `tests/e2e/collaborationConflict.spec.ts` con due utenti.
-- **99b** 🔄 — base BibTeX/CSL + statico `stable`; resta Zotero, `[@chiave]`→bibliografia CSL + PDF snapshot, DOCX, ricerca/grafo statico, compatibilità Obsidian verificata. *Non ancora applicato in questa ripresa.*
-- **100b** ✅ — chiusa: sei pack installabili con wiki fittizia, ontologia/SHACL, procedura, eval set, `wf pack list|install|remove`, `validate_packs.py` (tutti PASS **L3** su vault vuoto), `.github/workflows/packs.yml`, wizard pack+resume, avviso non-consulenza; `npm run verify` verde.
-- **101b** 🔄 — stato wizard server-side; resta `axe` WCAG 2.2 AA in Playwright, CI i18n IT/EN, budget UI, ripresa wizard in UI. *Parziale.*
-- **102b** ✅ — chiusa: `gen_bench_vault` 1k/10k/50k, `bench.mjs`, `PERFORMANCE.md`, test p95; Fase 102 chiusa con albero finestrato, budget di rendering del grafo e backpressure SSE. Restano solo i limiti O(n²) documentati.
-- **103b** ✅ — chiusa: GitHub Release `v1.1.2`, quattro immagini GHCR dual-arch firmate e verificate con `cosign verify` (exit 0), `docker run` della UI pubblicata con healthz 200 e vault demo.
-- **113** ✅ — chiusa: E2E ≥12 verdi, pack completi, release `v1.1.2` firmata e scaricabile; flakiness del wizard E2E eliminata con reset server-side idempotente.
-- **114** 🔄 — pipeline draft-only completa: `NotebookLmPipelineBridge`/`NotebookLmClientPipeline` (create/list idempotente, sources URL/testo/file + cap, research fast/deep, `chat.ask`, `notes.create`, artifacts/download + mapping, `reimport.json` con `set_stable` bloccato), `scripts/notebooklm_pipeline.py` registrato, `tests/python/test_notebooklm_pipeline.py`; resta solo la smoke live reale, fuori CI.
-
-Nota di processo: sessione 2026-12-09 senza branch aggiuntivi; i fix sono
-pronti per il commit su `main`. Il push è l'azione che sblocca il prossimo
-`semantic-release` e, di conseguenza, i tag immagine firmati su GHCR.
+- **114** 🔄 **congelata** (Fase 121): pipeline draft-only completa e testata con mock (`NotebookLmPipelineBridge`/`NotebookLmClientPipeline`, `scripts/notebooklm_pipeline.py`, `preflight`). La smoke live richiede credenziali Google reali, resta fuori CI ed è affidata a un operatore; nessuna nuova funzionalità finché non viene riesaminata.
+- **Approvazione umana richiesta (Fase 121):** [`docs/architettura/SURFACE.md`](../architettura/surface.md) propone le superfici core, opzionali e congelate; nessun file è stato spostato o rimosso.

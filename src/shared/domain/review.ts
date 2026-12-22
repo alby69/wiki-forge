@@ -87,11 +87,21 @@ export interface ReviewSemanticVerdict {
   verdict: 'supported' | 'partial' | 'unsupported' | 'unknown';
 }
 
+export interface ReviewSourceLink {
+  anchor: string;
+  sourceId: string;
+  resource: string;
+  startLine: number;
+  endLine: number;
+  excerpt: string;
+}
+
 export interface ReviewCitationsResponse {
   success: boolean;
   error?: string;
   note?: { id: string; title: string; path: string };
   report?: CitationReport;
+  sourceLinks?: ReviewSourceLink[];
   semantic?: { verdicts: ReviewSemanticVerdict[] };
 }
 

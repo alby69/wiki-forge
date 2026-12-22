@@ -7,7 +7,7 @@ okf_version: "0.2"
 ## Topics
 
 * [Guida operativa](guida/index.md) (6 note) — guida operativa di wiki-forge.
-* [Architettura](architettura/index.md) (4 note) — architettura di wiki-forge.
+* [Architettura](architettura/index.md) (5 note) — architettura di wiki-forge.
 * [Processi e agenti](processi/index.md) (3 note) — processi e agenti di wiki-forge.
 * [Standard e specifiche](standard/index.md) (6 note) — standard e specifiche di wiki-forge.
 * [Riferimenti](riferimenti/index.md) (30 note) — riferimenti di wiki-forge.

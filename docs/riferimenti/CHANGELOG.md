@@ -1,3 +1,15 @@
+## [Unreleased] — Fasi 115–121 (conoscenza verificabile)
+
+### Features
+
+* **compile:** `CompileService` con client LLM iniettabile, validazione JSON/`markdown` recintato, frontmatter reale del grezzo e `trust: untrusted`, staging in `status: draft` via `ChangesetStore`, registry ricorsivo e rename solo dopo verifica delle note su disco (Fase 115).
+* **citations:** ancore `[^src:ID#Lx-Ly]` calcolate dal codice da `citazione_letterale`, sidecar con testo citato e hash, ricollocazione per drift o `needs_review`, gate `unsupported-claim` su `setStable`, clic sull'ancora → passo sorgente in Review Studio (Fase 116).
+* **incremental:** contesto budget-limited dal retriever e operazioni `create_note`/`add_claim`/`correct_claim`/`flag_conflict` in un unico changeset leggibile (Fase 117).
+* **eval:** pipeline `answers` reale (recorded in CI, live con credenziali), "contratto tool" + scelta del tool in linguaggio naturale, contratto del prompt/parser di compilazione, metriche di ancore/sostegno/fonti perse/falsi positivi e commit notturno solo su variazione (Fase 118).
+* **contradictions:** coppie candidate, giudice a quattro classi, passi affiancati, decisione umana append-only, 36 coppie annotate e precision/recall pubblicati (Fase 119).
+* **wf check:** `wf check <cartella>` / `bin/wf-check.mjs` in sola lettura senza server, Docker, LLM o migrazione; installazione in un comando, GitHub Action, garanzia 0 byte modificati (Fase 120).
+* **superficie:** `docs/architettura/SURFACE.md` (core/opzionale/congelata, approvazione umana prima di spostare codice), README riscritto sul flusso aggiungi fonte → rivedi le affermazioni → controlla, Fase 114 congelata draft-only (Fase 121).
+
 ## [1.1.2](https://github.com/alby69/wiki-forge/compare/v1.1.1...v1.1.2) (2026-12-09)
 
 

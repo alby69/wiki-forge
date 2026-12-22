@@ -1,0 +1,36 @@
+{"pairId":"soglia-rischio@ai-act-europeo:1__soglia-rischio@quadro-normativo:1","verdict":"in conflitto","rationale":"annotated judge response for soglia-rischio"}
+{"pairId":"audit-bias@bias-algoritmico:1__audit-bias@assunzioni-hr:1","verdict":"in conflitto","rationale":"annotated judge response for audit-bias"}
+{"pairId":"vettori-default@vector-adapter:1__vettori-default@dense-vectors:1","verdict":"in conflitto","rationale":"annotated judge response for vettori-default"}
+{"pairId":"recall-k@evaluation-metrics:1__recall-k@hybrid-retrieval:1","verdict":"compatibili","rationale":"annotated judge response for recall-k"}
+{"pairId":"bm25-disk@bm25-index:1__bm25-disk@hybrid-retrieval:1","verdict":"compatibili","rationale":"annotated judge response for bm25-disk"}
+{"pairId":"rrf-constant@reciprocal-rank-fusion:1__rrf-constant@hybrid-retrieval:1","verdict":"compatibili","rationale":"annotated judge response for rrf-constant"}
+{"pairId":"graph-hop@graph-expansion:1__graph-hop@hybrid-retrieval:1","verdict":"in conflitto","rationale":"annotated judge response for graph-hop"}
+{"pairId":"abstain-policy@abstention-policy:1__abstain-policy@citation-grounding:1","verdict":"compatibili","rationale":"annotated judge response for abstain-policy"}
+{"pairId":"abstain-threshold@abstention-policy:1__abstain-threshold@evaluation-metrics:1","verdict":"in conflitto","rationale":"annotated judge response for abstain-threshold"}
+{"pairId":"governance-responsabilita@governance-clinica:1__governance-responsabilita@comitato-etico:1","verdict":"compatibili","rationale":"annotated judge response for governance-responsabilita"}
+{"pairId":"comitato-approvazione@comitato-etico:1__comitato-approvazione@protocolli-clinici:1","verdict":"in conflitto","rationale":"annotated judge response for comitato-approvazione"}
+{"pairId":"sicurezza-pazienti@protocolli-clinici:1__sicurezza-pazienti@governance-clinica:1","verdict":"compatibili","rationale":"annotated judge response for sicurezza-pazienti"}
+{"pairId":"formazione-automazione@competenze-digitale:1__formazione-automazione@automazione-lavoro:1","verdict":"compatibili","rationale":"annotated judge response for formazione-automazione"}
+{"pairId":"automazione-effetto@automazione-lavoro:1__automazione-effetto@competenze-digitale:1","verdict":"in conflitto","rationale":"annotated judge response for automazione-effetto"}
+{"pairId":"salario-contrattazione@salario-minimo:1__salario-contrattazione@disuguaglianze-reddito:1","verdict":"non confrontabili","rationale":"annotated judge response for salario-contrattazione"}
+{"pairId":"gini-soglia@disuguaglianze-reddito:1__gini-soglia@salario-minimo:1","verdict":"non confrontabili","rationale":"annotated judge response for gini-soglia"}
+{"pairId":"lavoro-significato@graeber-bullshit-jobs:1__lavoro-significato@lavoro-significato:1","verdict":"compatibili","rationale":"annotated judge response for lavoro-significato"}
+{"pairId":"bullshit-diffusione@graeber-bullshit-jobs:1__bullshit-diffusione@lavoro-significato:1","verdict":"in conflitto","rationale":"annotated judge response for bullshit-diffusione"}
+{"pairId":"anchore-formato@citation-grounding:1__anchore-formato@abstention-policy:1","verdict":"non confrontabili","rationale":"annotated judge response for anchore-formato"}
+{"pairId":"documenti-okf@protocolli-clinici:1__documenti-okf@governance-clinica:1","verdict":"in conflitto","rationale":"annotated judge response for documenti-okf"}
+{"pairId":"normativa-2023@ai-act-europeo:1__normativa-2023@quadro-normativo:1","verdict":"superata da una fonte più recente","rationale":"annotated judge response for normativa-2023"}
+{"pairId":"normativa-2026@quadro-normativo:1__normativa-2026@ai-act-europeo:1","verdict":"compatibili","rationale":"annotated judge response for normativa-2026"}
+{"pairId":"vettori-disk@dense-vectors:1__vettori-disk@vector-adapter:1","verdict":"compatibili","rationale":"annotated judge response for vettori-disk"}
+{"pairId":"vettori-provider@dense-vectors:1__vettori-provider@vector-adapter:1","verdict":"in conflitto","rationale":"annotated judge response for vettori-provider"}
+{"pairId":"bm25-documenti@bm25-index:1__bm25-documenti@evaluation-metrics:1","verdict":"non confrontabili","rationale":"annotated judge response for bm25-documenti"}
+{"pairId":"rrf-fusione@reciprocal-rank-fusion:1__rrf-fusione@bm25-index:1","verdict":"non confrontabili","rationale":"annotated judge response for rrf-fusione"}
+{"pairId":"gini-definizione@disuguaglianze-reddito:1__gini-definizione@lavoro-significato:1","verdict":"non confrontabili","rationale":"annotated judge response for gini-definizione"}
+{"pairId":"hr-modelli@assunzioni-hr:1__hr-modelli@bias-algoritmico:1","verdict":"compatibili","rationale":"annotated judge response for hr-modelli"}
+{"pairId":"hr-esclusione@assunzioni-hr:1__hr-esclusione@bias-algoritmico:1","verdict":"in conflitto","rationale":"annotated judge response for hr-esclusione"}
+{"pairId":"formazione-obbligatoria@competenze-digitale:1__formazione-obbligatoria@automazione-lavoro:1","verdict":"compatibili","rationale":"annotated judge response for formazione-obbligatoria"}
+{"pairId":"comitato-frequenza@comitato-etico:1__comitato-frequenza@governance-clinica:1","verdict":"non confrontabili","rationale":"annotated judge response for comitato-frequenza"}
+{"pairId":"audit-frequenza-2024@bias-algoritmico:1__audit-frequenza-2024@assunzioni-hr:1","verdict":"superata da una fonte più recente","rationale":"annotated judge response for audit-frequenza-2024"}
+{"pairId":"formato-citazioni@citation-grounding:1__formato-citazioni@hybrid-retrieval:1","verdict":"non confrontabili","rationale":"annotated judge response for formato-citazioni"}
+{"pairId":"soglia-astensione-2026@abstention-policy:1__soglia-astensione-2026@evaluation-metrics:1","verdict":"compatibili","rationale":"annotated judge response for soglia-astensione-2026"}
+{"pairId":"percorsi-sicurezza@protocolli-clinici:1__percorsi-sicurezza@governance-clinica:1","verdict":"compatibili","rationale":"annotated judge response for percorsi-sicurezza"}
+{"pairId":"salario-indice@salario-minimo:1__salario-indice@competenze-digitale:1","verdict":"non confrontabili","rationale":"annotated judge response for salario-indice"}

@@ -147,6 +147,28 @@ The command surface is modularized into ten Skills under `skills/`. Load the req
 | KE Ontology Suite | schema lint/infer, CQ validation, ODP suggestions, neuro checks, KE maturity | `skills/wiki-ke-ontology/SKILL.md` |
 
 ### 5.1 Managed command interfaces
+The compile pipeline lives in `src/backend/server/services/compileService.ts`
+(injectable LLM client, pure response validation in
+`src/shared/domain/compileResponse.ts`, code-based claim anchoring in
+`src/backend/server/services/claimAnchoring.ts`). Every imported body is read
+with its real raw frontmatter and wrapped in `<untrusted-content>`; `trust:
+untrusted` and `status: draft` are forced on produced notes. Responses are
+either validated `claims[] = {testo, source_id, citazione_letterale}` JSON or
+a validated OKF Markdown article (also inside a ```` ```markdown ```` fence).
+The code — never the model — locates every literal quote in the source,
+computes `[^src:ID#Lx-Ly]` and stores cited text + step SHA-256 in
+`.wiki-forge/citations/<note-stem>.json`. A missing quote produces
+`unsupported` and blocks `status: stable`; when a source changes, the step is
+relocated by hash (line-only shift updates the anchor, real edit sets
+`needs_review`). `raw/` is scanned recursively with the registry
+`.wiki-forge/compile-registry.json` (`percorso → sha256 → note prodotte`), and
+the raw file is renamed to `_COMPILED.md` only after all produced notes exist
+on disk. All writes go through `ChangesetStore` (`status: draft`), never
+overwriting an existing note without an approved diff. `review.citations`
+(Review Studio → **Verifica** → **Ancore**) exposes `sourceLinks` with the
+highlighted source step; optional semantic verdicts
+(`supported / partial / unsupported`) are advisory only.
+
 The CLI (`bin/wf.ts`), the MCP adapter (`bin/mcp.ts`, `npm run mcp`) and
 OpenAPI all consume the generated command manifest
 (`src/shared/api/generated/commandManifest.generated.ts`,
@@ -175,7 +197,7 @@ imports another adapter.
 
 Macro-commands combine multiple atomic operations into unified workflows:
 
-- **`compile`**: Chained execution of source conversion → raw file ingestion → OKF frontmatter generation → index reindexing → light audit.
+- **`compile`**: Recursive `raw/` scan → real frontmatter read + `untrusted` wrapping → retrieve budget-limited relevant notes with the existing retriever → injectable LLM proposes `create_note` / `add_claim` / `correct_claim` / `flag_conflict` → validate response → code anchors literal quotes and writes sidecar → stage **one** readable changeset (new / changed / conflicts) via `ChangesetStore` → apply only purely additive non-sensitive changes → verify produced notes on disk → rename raw to `_COMPILED.md` → update registry and reindex. Never overwrite an existing note without an approved diff; never promote to `stable` automatically.
 - **`audit`**: Comprehensive check executing link verification → orphan detection → duplicate scanning → frontmatter linting (`okf_lint.py`) → metrics calculation.
 - **`consult`**: Multi-source context retrieval → passage-level claim tracing → interactive synthesis with confidence levels and `[[wikilinks]]`.
 - **`procedure run <id>`**: Executes a stateful, resumable procedure defined in `config/procedures/` (e.g. `ke.ontological-integrity`, `user.onboarding`, `user.add-sources`). Tracks step execution in `.wiki-forge/procedures/state/<run_id>.json`.
@@ -201,7 +223,7 @@ Macro-commands combine multiple atomic operations into unified workflows:
 
 Track and maintain wiki quality against key health metrics:
 - **Link Density**: Strive for high inter-article connectivity (`[[wikilinks]]` per 100 words).
-- **Source Coverage**: 100% of wiki claims must trace back to anchored raw sources (`raw/file.md#L<start>-L<end>`).
+- **Source Coverage**: 100% of wiki claims must trace back to anchored raw sources (`[^src:ID#Lx-Ly]` with `sources:` sha256 and sidecar cited text/step hash in `.wiki-forge/citations/`). `anchorCitationsInNote` validates anchors against the real resource path (not the note hash); unsupported claims block `status: stable`, changed sources relocate moved steps or set `needs_review`. Semantic `supported / partial / unsupported` verdicts are advisory and never replace the deterministic gate.
 - **Freshness Objectives**: Monitor concepts nearing `stale_after` dates. Flag stale articles during `/audit` passes.
 - **OKF Trust Tiers**: Track note verification status (`unverified`, `machine-confirmed`, `human-reviewed`).
 

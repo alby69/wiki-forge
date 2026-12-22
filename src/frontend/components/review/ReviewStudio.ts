@@ -11,6 +11,7 @@ import {
   ReviewMetaResponse,
   ReviewProposal,
   ReviewSnapshot,
+  ReviewSourceLink,
   ReviewTab,
 } from '@frontend/core/types/review';
 import { ApiStorage } from '@frontend/storage/ApiStorage';
@@ -60,6 +61,7 @@ export class ReviewStudio {
 
   private citations: ReviewCitationsResponse | null = null;
   private citationsLoading = false;
+  private openSourceAnchor: string | null = null;
 
   private critique: ReviewCritiqueResponse | null = null;
   private critiqueLoading = false;
@@ -331,6 +333,19 @@ export class ReviewStudio {
       ? `<div class="wf-rs-note" style="margin-top: 8px;">${this.citations.semantic.verdicts.map(verdict =>
           `<div>🤖 <strong>${escapeHtml(verdict.verdict)}</strong> — ${escapeHtml(verdict.claim.slice(0, 120))}</div>`).join('')}</div>`
       : '';
+    const links = this.citations.sourceLinks ?? [];
+    const sourceButtons = links.length > 0
+      ? `<div class="wf-rs-note" style="margin-top: 8px;"><strong>Apri fonte (passo evidenziato)</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">`
+        + links.map(link =>
+          `<button type="button" class="wf-rs-btn ghost" data-source-anchor="${escapeHtml(link.anchor)}" title="${escapeHtml(link.resource)}">${escapeHtml(link.anchor)}</button>`
+        ).join('')
+        + `</div></div>`
+      : '';
+    const selected = links.find(link => link.anchor === this.openSourceAnchor);
+    const sourceViewer = selected
+      ? `<div class="wf-rs-note" style="margin-top: 8px;"><div><strong>${escapeHtml(selected.resource)}</strong> · L${selected.startLine}-L${selected.endLine}</div>`
+        + `<pre style="margin:6px 0;white-space:pre-wrap;background:rgba(15,23,42,.06);padding:8px;border-radius:6px;max-height:220px;overflow:auto;">${escapeHtml(selected.excerpt || '(passo non disponibile)')}</pre></div>`
+      : '';
     return `
       <div class="wf-rs-badges" style="margin-bottom: 6px;">
         <span class="wf-rs-badge ${report.ok ? 'green' : 'red'}">ancore ${report.anchors}</span>
@@ -338,6 +353,8 @@ export class ReviewStudio {
         <span class="wf-rs-badge ${percent >= 50 ? 'green' : 'amber'}">copertura ${percent}% (${report.claimsAnchored}/${report.claimsTotal})</span>
       </div>
       ${issues}
+      ${sourceButtons}
+      ${sourceViewer}
       ${semantic}`;
   }
 
@@ -854,6 +871,14 @@ export class ReviewStudio {
 
     this.overlay.querySelector('#wf-rs-citations-semantic')?.addEventListener('click', () => {
       void this.runCitationCheck(true);
+    });
+
+    this.overlay.querySelectorAll<HTMLButtonElement>('[data-source-anchor]').forEach(button => {
+      button.addEventListener('click', () => {
+        const anchor = button.dataset.sourceAnchor ?? null;
+        this.openSourceAnchor = this.openSourceAnchor === anchor ? null : anchor;
+        this.renderBody();
+      });
     });
 
     this.overlay.querySelector('#wf-rs-critique-btn')?.addEventListener('click', () => {
