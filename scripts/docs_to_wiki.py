@@ -44,6 +44,7 @@ DOC_MAP: dict[str, str] = {
     "docs/guida/USER_GUIDE.md": "guida/user-guide",
     "docs/guida/TUTORIAL.md": "guida/tutorial",
     "docs/guida/THESIS_GUIDE.md": "guida/thesis-guide",
+    "docs/guida/VERIFICABILITA.md": "guida/verificabilita",
     "docs/guida/STARTUP.md": "guida/startup",
     "docs/guida/GEMINI_NOTEBOOK.md": "guida/gemini-notebook",
     # architettura
@@ -132,6 +133,7 @@ PLAYBOOK_OVERRIDES = frozenset({
     "docs/guida/USER_GUIDE.md",
     "docs/guida/TUTORIAL.md",
     "docs/guida/THESIS_GUIDE.md",
+    "docs/guida/VERIFICABILITA.md",
     "docs/guida/STARTUP.md",
     "docs/processi/AGENT.md",
 })

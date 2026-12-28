@@ -19,6 +19,15 @@
 Niente RAG che risponde a memoria: la wiki Markdown in **Open Knowledge Format
 (OKF v0.2)** ([`docs/standard/OKF_SPEC.md`](docs/standard/OKF_SPEC.md)) si
 aggiorna incrementalmente e conserva la provenienza di ogni affermazione.
+
+**Il ponte, non il sostituto:** NotebookLM + Obsidian restano ottimi per
+esplorare e prendere appunti; Wiki-Forge è la fase successiva di
+**cristallizzazione**, per ricercatori, tesi, compliance HR e knowledge engineer
+che devono *dimostrare* da dove arriva ogni affermazione. Si compete sulla
+**verificabilità** (ancore calcolate dal codice, drift delle fonti, gate
+`stable`, provenance, air-gap), non sulla comodità. Dettagli e casi d'uso:
+[Perché Wiki-Forge](docs/guida/VERIFICABILITA.md).
+
 Approfondimenti: [guida operativa](docs/guida/GUIDA_OPERATIVA.md),
 [architettura](docs/architettura/ARCHITECTURE.md),
 [superficie core/opzionale/congelata](docs/architettura/SURFACE.md).
@@ -59,7 +68,7 @@ Le immagini sono generate dall'immagine container con il vault demo
 - **🧐 Review Studio**: One modal with four horizontal tabs — **Verifica**, **Critica**, **Digest**, **Confronta versioni** — opened by right-clicking a note, with the **🧐 Revisione** editor button, or via `Ctrl+Alt+R/C/D/F`. Reuses the `/verify` path plus the deterministic quality-gate, digest and snapshot logic, keeps a local pre-write history in `.wiki-forge/snapshots/` (25 snapshots per note), and falls back deterministically when no LLM is configured for the critique tab.
 - **🔎 Research Studio**: One modal with six horizontal tabs — **Consult**, **Ricerca**, **Backlink**, **Correlate**, **Traccia**, **Deep Research** — matching the six query commands `/consult`, `/search`, `/backlinks`, `/related`, `/trace`, `/deep-research`. Open it from the **🔎 Research** header button, the **🔎 Ricerca** editor button, the note context menu, `Ctrl+Alt+Q/S/B/L/T/H`, or by typing the command in chat. Search, backlinks, related and trace are deterministic (`/api/notes/research/*`); consult and deep research use the configured LLM and fall back to a deterministic response, with deep-research reports stored in `output/` and `wiki/synthesis/`.
 - **📚 Study Studio**: One modal with seven horizontal tabs — **Guida**, **Quiz**, **Mindmap**, **Audio**, **Note**, **Promuovi**, **Tesi** — matching `/study-guide`, `/quiz`, `/mindmap`, `/audio-overview`, `/note`, `/promote-note`, `/thesis-chapter`. Open it from the **📚 Studio** header/editor buttons, the note context menu, or `Ctrl+Alt+G/K/M/A`. All tabs share deterministic builders (`src/backend/server/studyHelpers.ts`, `POST /api/notes/study/*`); artefacts go to `output/`, quick notes to `notes/quick-notes.md`, and thesis runs also refresh `output/thesis_compiled.md` for the PDF export.
-- **🔄 Guided Wizards**: Guided onboarding, add-sources, and weekly-check scenarios (`/wizard`) with backend state in `.wiki-forge/procedures/wizard_state.json` (UI resume not yet available — the wizard restarts after a reload).
+- **🔄 Guided Wizards**: Guided onboarding, add-sources, and weekly-check scenarios (`/wizard`) with backend state in `.wiki-forge/procedures/wizard_state.json` and `localStorage` resume after a reload.
 - **⚡ Live Sync & ETag Conflict Prevention**: Live Server-Sent Events (`/api/v1/sync/events`) for real-time file updates, plus SHA256 ETag `If-Match` validation on save to prevent write collisions.
 - **📖 Context-Sensitive In-App Guide**: Press **F1** (or the **?** button in the toolbar) for the help panel; `/help [topic]` in chat shows the same content, served from `docs/help/*.md` (works offline).
 - **🧩 API Contract Layer & Swagger Browser**: `ROUTES` in `src/shared/api/contracts.ts` generates the OpenAPI 3.1 spec for **123 HTTP routes**; browse it at **http://localhost:3001/api/docs** (or `:5173/api/docs`) with self-hosted Swagger UI, no CDN required. See [`docs/architettura/OPENAPI.md`](docs/architettura/OPENAPI.md).

@@ -11,6 +11,14 @@ Wiki-Forge è una **wiki personale local-first** che vive sul tuo computer e che
 
 Tu porti il materiale (PDF, documenti, pagine web, appunti), l'agente lo trasforma in **note brevi e collegate tra loro**, e tu le leggi, le correggi, le interroghi e le esporti.
 
+**Perché non è solo un altro note-taking con IA:** è il *ponte* tra l'esplorazione
+rapida (NotebookLM, brainstorming) e la **conoscenza verificabile**. Ogni
+affermazione importante nasce con un'ancora `[^src:ID#Lx-Ly]` calcolata dal codice
+sulla fonte, il cambio di una fonte segnala le note da rivedere, e `wf check`
+verifica il risultato senza server. Per questo è pensata per tesi, ricerca,
+compliance HR e gestione della conoscenza, non per la presa di appunti casuale.
+Vedi [Perché Wiki-Forge](VERIFICABILITA.md).
+
 Nell'installazione locale la tua conoscenza resta in una cartella locale (*vault*); in un deployment ospitato resta nel vault del server, con accesso e permessi sempre attivi.
 
 Quando usi l'installazione pubblica (non quella locale), devi prima accedere:
@@ -48,6 +56,7 @@ disponibile.
 Si passa dall'una all'altra cliccando il **badge accanto al logo** (o con **Ctrl+Shift+D**), in qualsiasi momento.
 
 > Regola semplice: **parti sempre in Focus Mode**. Passa a Developer Mode solo quando una sezione di questa guida dice esplicitamente di farlo.
+> In Focus Mode segui i tre passi **Aggiungi fonte → Rivedi le affermazioni → Controlla**; gli strumenti di Knowledge Engineering (L1–L4, SHACL, ontologie, procedure TOML) restano in Developer Mode e non servono per la prima affermazione verificata.
 
 ---
 

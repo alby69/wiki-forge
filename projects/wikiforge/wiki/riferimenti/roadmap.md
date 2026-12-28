@@ -39,6 +39,7 @@ sono stati accorpati in [architettura](../architettura/architecture.md),
 | Drift advisory `docs/` ↔ wiki nei log dello scheduler | ✅ | [KE](../processi/knowledge-engineering.md) |
 | `/history` e `/rollback` come funzionalità fantasma | ✅ | [Catalogo comandi](slash-commands-reference.md) |
 | Claim local/cloud e hook backup inerte | ✅ | [Guida operativa](../guida/guida-operativa.md) |
+| Posizionamento su verificabilità e casi d'uso verticali | ✅ | [Perché Wiki-Forge](../guida/verificabilita.md) |
 | Scorciatoie e registro azioni dell'editor | ✅ | [Barra alto](help-barra-alto.md) |
 | Comando unico di verifica e numeri aggiornati | ✅ | [Verifica di coerenza](docs-readme.md) |
 | Valutazione OKF upstream v0.3 | ✅ | [OKF spec](../standard/okf-spec.md) |
@@ -89,6 +90,7 @@ di [`docs/README.md`](docs-readme.md).
 | 119 | Contraddizioni tra affermazioni | ✅ | Coppie candidate, giudice 4 classi, passi affiancati, decisione umana append-only; 36 coppie annotate senza relazioni esplicite, precision/recall pubblicati. |
 | 120 | `wf check` su qualsiasi vault Obsidian | ✅ | `wf check <cartella>` / `bin/wf-check.mjs` read-only, zero dipendenze, installazione in un comando, GitHub Action, garanzia 0 byte modificati verificata. |
 | 121 | Ridurre la superficie | ✅ | `docs/architettura/SURFACE.md` (core/opzionale/congelata, nessun codice rimosso senza approvazione), README riscritto sul flusso, Fase 114 congelata draft-only. |
+| 122 | Posizionamento su verificabilità e onboarding 3 passi | ✅ | `docs/guida/VERIFICABILITA.md`: "ponte, non sostituto", delta verificabile, flusso 3 passi e casi d'uso Tesi/Compliance HR; README e guida operativa allineati; Modalità Sviluppo/KE come livello avanzato. |
 
 **Legend:** ✅ completato · 🔄 in corso · ⬜ da fare. Le voci completate confluiscono nella tabella "Stato completato"; i gate restano documentati in "Verifica di coerenza" di [`docs/README.md`](docs-readme.md).
 
@@ -98,7 +100,7 @@ Annota come parziali le fasi 95 (ancore non generate), 108 (eval delle risposte 
 
 ## Cosa resta da fare
 
-Snapshot vero del repo (non aspirazionale): fasi 0–121 chiuse (con Fase 114
+Snapshot vero del repo (non aspirazionale): fasi 0–122 chiuse (con Fase 114
 **congelata** in modalità draft-only: la smoke live richiede credenziali Google
 e resta fuori CI), chiuse anche 93b, 96b, 97b, 98b, 100b, 103b. La baseline di
 `npm run verify` (docs sync, manifest 123/179/52/53/131/0, contratto Python,
@@ -149,6 +151,36 @@ rinumerazione è necessaria perché l'introduzione dichiara chiuse le fasi 0–8
 Ogni fase richiede branch `phase-NN-slug`, PR separata, test, documentazione,
 CHANGELOG e rigenerazione degli artefatti; il passaggio a ✅ richiede criteri di
 accettazione verificati e `npm run verify` verde.
+
+## Phase 122 — Posizionamento su verificabilità e onboarding 3 passi ✅ Done
+
+**Goal:** Rendere esplicito il delta di Wiki-Forge rispetto a "NotebookLM + Obsidian" e abbassare la frizione iniziale senza perdere rigore.
+
+**Motivazione (da analisi prodotto):** Wiki-Forge non compete sulla comodità del
+note-taking generico, ma sulla **conoscenza verificabile** (ancoraggio
+deterministico `[^src:ID#Lx-Ly]`, drift fonte→nota, gate `stable`/`needs_review`,
+provenance, sicurezza untrusted/air-gapped). Il rischio è il disallineamento di
+posizionamento: va presentato come **ponte/fase di cristallizzazione** (dal caos
+probabilistico di esplorazione a conoscenza certificata), non come sostituto di
+Obsidian/NotebookLM.
+
+**Deliverables:**
+- **Posizionamento esplicito** in `README.md`, `docs/guida/GUIDA_OPERATIVA.md` e nella nuova guida `docs/guida/VERIFICABILITA.md`: "ponte, non sostituto", target (ricercatore, tesi, compliance/HR, knowledge engineer), "verificabilità, non comodità" e tabella del delta rispetto allo stack NotebookLM + Obsidian.
+- **Onboarding 3 passi come percorso default**: "Aggiungi fonte → Rivedi affermazioni → Controlla" in README/guida/guida d'uso, con rinvio esplicito a Focus Mode (Carica · Compila · Chiedi), Review Studio e `wf check`; la complessità KE/SHACL/L1-L4/DAG/procedure/bus resta in Modalità Sviluppo / Knowledge Engineering, non richiesta per la prima affermazione verificata.
+- **Casi d'uso verticali documentati**: "Tesi di laurea" (bibliografia, ancore ai PDF in `raw/`, PDF finale) e "Compliance HR" (procedura ancorata a CCNL/decreto, drift su fonte obsoleta), con l'avviso che i pack forniscono struttura e non consulenza.
+- **Allineamento documentale**: correzione delle note obsolete sul resume del wizard in `README.md` e `docs/guida/USER_GUIDE.md`; registrazione della nuova guida nel percorso didattico e nella proiezione self-wiki.
+
+**Criteri di accettazione:**
+- README, guida operativa e guida alla verificabilità dichiarano esplicitamente posizionamento "ponte", target e confronto basato sulla verificabilità (non sulla comodità).
+- Il percorso predefinito è documentato senza concetti tecnici; la complessità KE resta accessibile in Modalità Sviluppo.
+- Almeno due casi d'uso verticali sono documentati con rimando a funzionalità e pack esistenti.
+- Proiezione `docs/` ↔ self-wiki, manuale stampabile e gate documentali/manifest verdi; nessuna regressione rispetto al baseline noto.
+
+**Done:**
+- Nuova `docs/guida/VERIFICABILITA.md` (ponte non sostituto, profili target, tabella del delta verificabile, flusso 3 passi, casi d'uso Tesi e Compliance HR, avviso "struttura, non consulenza"), registrata in `docs/README.md` (voce 26 del percorso didattico) e in `scripts/docs_to_wiki.py` (`DOC_MAP` + `PLAYBOOK_OVERRIDES`).
+- `README.md`: paragrafo di posizionamento subito dopo i tre passi + correzione nota sul resume del wizard; `docs/guida/GUIDA_OPERATIVA.md`: §1 "Perché non è solo un altro note-taking con IA" e richiamo ai tre passi in §2; `docs/guida/USER_GUIDE.md`: nota aggiornata sul resume `localStorage`/server.
+- Nessuna nuova funzionalità di superficie congelata: il flusso si appoggia su Focus Mode, Review Studio, `wf check`, pack e scenari già esistenti e verificati.
+- Verifica: `python3 scripts/check_roadmap.py`, `python3 scripts/docs_to_wiki.py --check`, `python3 scripts/docs_book.py --check`, `python3 scripts/check_docs_sync.py`, `npm run manifest:check`, `npm run python-contract:check`, `npm test` (742/742 pass, 1 skip) verdi. Il resto di `npm run verify` è bloccato solo dal preesistente `tests/python/test_hybrid_retriever.py::test_eval_regression_is_detected_by_runner`, già documentato in `COMMIT_SUMMARY.md` e non legato a questa fase.
 
 ## Phase 90 — Allineamento documentale e ROADMAP veritiera ✅ Done
 

@@ -44,6 +44,7 @@ Dalle basi all'implementazione. Ogni documento rimane leggibile in autonomia.
 | 23 | [Roadmap](../ROADMAP.md) | Stato completato e piano dei miglioramenti aperti. |
 | 24 | [Metadati repository](riferimenti/REPO_METADATA.md) | Proposta di descrizione e topic GitHub. |
 | 25 | [Uso IA e tracing](operations/USO_IA.md) | Trace W3C, pannello Uso IA, log privacy-safe e dashboard Grafana. |
+| 26 | [Perché Wiki-Forge](guida/VERIFICABILITA.md) | Posizionamento "ponte, non sostituto", verificabilità, flusso 3 passi e casi d'uso verticali. |
 
 ## Struttura delle cartelle
 
