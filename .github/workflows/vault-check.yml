@@ -31,4 +31,6 @@ jobs:
         run: npm run wf:check -- docs
 
       - name: Verify wf check guarantees on synthetic vaults
-        run: node --import tsx --test tests/wfCheck.test.ts
+        # Zero dependencies: wfCheckCore.mjs and wfCheck.test.ts are plain ESM,
+        # so this workflow runs without `npm ci` (and therefore without tsx).
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/wfCheck.test.ts

@@ -25,6 +25,7 @@ sono stati accorpati in [architettura](docs/architettura/ARCHITECTURE.md),
 | Claim local/cloud e hook backup inerte | ✅ | [Guida operativa](docs/guida/GUIDA_OPERATIVA.md) |
 | Posizionamento su verificabilità e casi d'uso verticali | ✅ | [Perché Wiki-Forge](docs/guida/VERIFICABILITA.md) |
 | Gate CI ripristinati (regressione eval + fixture compile E2E) | ✅ | Fase 123 · `tests/eval/run_eval.py`, `tests/e2e/fixtures/compileResponse.mjs` |
+| Workflow `vault-check` read-only senza `npm ci` | ✅ | Fase 124 · `.github/workflows/vault-check.yml` |
 | Scorciatoie e registro azioni dell'editor | ✅ | [Barra alto](docs/help/barra-alto.md) |
 | Comando unico di verifica e numeri aggiornati | ✅ | [Verifica di coerenza](docs/README.md) |
 | Valutazione OKF upstream v0.3 | ✅ | [OKF spec](docs/standard/OKF_SPEC.md) |
@@ -77,6 +78,7 @@ di [`docs/README.md`](docs/README.md).
 | 121 | Ridurre la superficie | ✅ | `docs/architettura/SURFACE.md` (core/opzionale/congelata, nessun codice rimosso senza approvazione), README riscritto sul flusso, Fase 114 congelata draft-only. |
 | 122 | Posizionamento su verificabilità e onboarding 3 passi | ✅ | `docs/guida/VERIFICABILITA.md`: "ponte, non sostituto", delta verificabile, flusso 3 passi e casi d'uso Tesi/Compliance HR; README e guida operativa allineati; Modalità Sviluppo/KE come livello avanzato. |
 | 123 | Risoluzione dei due fallimenti CI preesistenti | ✅ | Simulazione di regressione in `run_eval.py` che degrada `recall@5`/MRR/precisione; fixture E2E allineate al prompt JSON Fase 117 e verifica dell'ancora `[^src:ID#Lx-Ly]`; `npm run verify` integralmente verde. |
+| 124 | Workflow `vault-check` senza dipendenze npm | ✅ | `node --test tests/wfCheck.test.ts` (senza `--import tsx`) nel workflow senza `npm ci`: `wfCheckCore.mjs` e il test sono ESM puri; 3/3 verdi con zero dipendenze. |
 
 **Legend:** ✅ completato · 🔄 in corso · ⬜ da fare. Le voci completate confluiscono nella tabella "Stato completato"; i gate restano documentati in "Verifica di coerenza" di [`docs/README.md`](docs/README.md).
 
@@ -86,7 +88,7 @@ Annota come parziali le fasi 95 (ancore non generate), 108 (eval delle risposte 
 
 ## Cosa resta da fare
 
-Snapshot vero del repo (non aspirazionale): fasi 0–123 chiuse (con Fase 114
+Snapshot vero del repo (non aspirazionale): fasi 0–124 chiuse (con Fase 114
 **congelata** in modalità draft-only: la smoke live richiede credenziali Google
 e resta fuori CI), chiuse anche 93b, 96b, 97b, 98b, 100b, 103b. La baseline di
 `npm run verify` (docs sync, manifest 123/179/52/53/131/0, contratto Python,
@@ -190,6 +192,25 @@ documentati in `COMMIT_SUMMARY.md`, senza allentare alcun gate di verifica.
 - Fixture E2E riallineate: `pythonProcessClient.test.ts` (2/2) e `uploadCompileAsk.spec.ts` verdi, con asserzione sull'ancora by-code generata dal compile.
 - `npm run verify` integralmente verde: doc sync, proiezione self-wiki, manuale, registry/script, manifest 123 route, contratto Python, eval suites, roadmap, typecheck, build, eval:check, 742/742 test TS (1 skip), pytest 279/279 (coverage 42.92% ≥ 24%, semantics 67.84% ≥ 64%), 12/12 E2E, eval:e2e e copertura TS 92.37% ≥ 88.50%.
 - Working tree ripulito dagli artefatti generati dai test E2E (`.wiki-forge/changesets/`, `.wiki-forge/citations/`, `.wiki-forge/compile-registry.json`, `config/config.toml`, `docs/riferimenti/METRICS.md`).
+
+## Phase 124 — Workflow `vault-check` senza dipendenze npm ✅ Done
+
+**Goal:** Rendere il workflow `.github/workflows/vault-check.yml` eseguibile anche senza installare `node_modules`, coerentemente con la promessa di `wf check` (zero dipendenze, read-only).
+
+**Motivazione:** il workflow non esegue `npm ci`, ma l'ultimo step richiamava `node --import tsx --test tests/wfCheck.test.ts`, fallendo con `ERR_MODULE_NOT_FOUND: Cannot find package 'tsx'`. Sia `scripts/wfCheckCore.mjs` sia `tests/wfCheck.test.ts` sono ESM puri senza dipendenze esterne: `--import tsx` era superfluo.
+
+**Deliverables:**
+- `.github/workflows/vault-check.yml`: step di verifica dei vault sintetici eseguito con `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/wfCheck.test.ts` (nessun `tsx`, nessun `npm ci`).
+- Registrazione della fase in `ROADMAP.md` e nella proiezione self-wiki.
+
+**Criteri di accettazione:**
+- Il comando del workflow passa in un checkout pulito senza `node_modules`.
+- `npm run verify` e `npm run wf:check -- docs` restano verdi.
+
+**Done:**
+- `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/wfCheck.test.ts`: 3/3 test verdi con zero dipendenze, senza warning.
+- `npm run wf:check -- docs`: 55 note deterministiche, 0 byte modificati, vault coerente.
+- Gate documentali e `check_roadmap.py` verdi.
 
 ## Phase 90 — Allineamento documentale e ROADMAP veritiera ✅ Done
 
