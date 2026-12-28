@@ -93,6 +93,10 @@ test('Carica → Compila → Chiedi', async ({ page }) => {
   await page.locator('#focus-compile-btn').click();
   await expect(page.locator('#simple-compile-btn, #focus-compile-btn').first()).toBeVisible();
   await expect.poll(async () => fs.access(notePath).then(() => true, () => false), { timeout: 30_000 }).toBe(true);
+  const compiledNote = await fs.readFile(notePath, 'utf-8');
+  expect(compiledNote).toContain('status: draft');
+  expect(compiledNote).toContain('trust: untrusted');
+  expect(compiledNote).toContain(`[^src:raw-e2e-flow-${process.pid}#L1-L1]`);
 
   await page.locator('#focus-ask-btn').click();
   await expect(page.locator('#chat-input')).toBeVisible();

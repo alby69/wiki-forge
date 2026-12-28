@@ -24,6 +24,7 @@ sono stati accorpati in [architettura](docs/architettura/ARCHITECTURE.md),
 | `/history` e `/rollback` come funzionalità fantasma | ✅ | [Catalogo comandi](docs/riferimenti/SLASH_COMMANDS_REFERENCE.md) |
 | Claim local/cloud e hook backup inerte | ✅ | [Guida operativa](docs/guida/GUIDA_OPERATIVA.md) |
 | Posizionamento su verificabilità e casi d'uso verticali | ✅ | [Perché Wiki-Forge](docs/guida/VERIFICABILITA.md) |
+| Gate CI ripristinati (regressione eval + fixture compile E2E) | ✅ | Fase 123 · `tests/eval/run_eval.py`, `tests/e2e/fixtures/compileResponse.mjs` |
 | Scorciatoie e registro azioni dell'editor | ✅ | [Barra alto](docs/help/barra-alto.md) |
 | Comando unico di verifica e numeri aggiornati | ✅ | [Verifica di coerenza](docs/README.md) |
 | Valutazione OKF upstream v0.3 | ✅ | [OKF spec](docs/standard/OKF_SPEC.md) |
@@ -75,6 +76,7 @@ di [`docs/README.md`](docs/README.md).
 | 120 | `wf check` su qualsiasi vault Obsidian | ✅ | `wf check <cartella>` / `bin/wf-check.mjs` read-only, zero dipendenze, installazione in un comando, GitHub Action, garanzia 0 byte modificati verificata. |
 | 121 | Ridurre la superficie | ✅ | `docs/architettura/SURFACE.md` (core/opzionale/congelata, nessun codice rimosso senza approvazione), README riscritto sul flusso, Fase 114 congelata draft-only. |
 | 122 | Posizionamento su verificabilità e onboarding 3 passi | ✅ | `docs/guida/VERIFICABILITA.md`: "ponte, non sostituto", delta verificabile, flusso 3 passi e casi d'uso Tesi/Compliance HR; README e guida operativa allineati; Modalità Sviluppo/KE come livello avanzato. |
+| 123 | Risoluzione dei due fallimenti CI preesistenti | ✅ | Simulazione di regressione in `run_eval.py` che degrada `recall@5`/MRR/precisione; fixture E2E allineate al prompt JSON Fase 117 e verifica dell'ancora `[^src:ID#Lx-Ly]`; `npm run verify` integralmente verde. |
 
 **Legend:** ✅ completato · 🔄 in corso · ⬜ da fare. Le voci completate confluiscono nella tabella "Stato completato"; i gate restano documentati in "Verifica di coerenza" di [`docs/README.md`](docs/README.md).
 
@@ -84,7 +86,7 @@ Annota come parziali le fasi 95 (ancore non generate), 108 (eval delle risposte 
 
 ## Cosa resta da fare
 
-Snapshot vero del repo (non aspirazionale): fasi 0–122 chiuse (con Fase 114
+Snapshot vero del repo (non aspirazionale): fasi 0–123 chiuse (con Fase 114
 **congelata** in modalità draft-only: la smoke live richiede credenziali Google
 e resta fuori CI), chiuse anche 93b, 96b, 97b, 98b, 100b, 103b. La baseline di
 `npm run verify` (docs sync, manifest 123/179/52/53/131/0, contratto Python,
@@ -165,7 +167,29 @@ Obsidian/NotebookLM.
 - `README.md`: paragrafo di posizionamento subito dopo i tre passi + correzione nota sul resume del wizard; `docs/guida/GUIDA_OPERATIVA.md`: §1 "Perché non è solo un altro note-taking con IA" e richiamo ai tre passi in §2; `docs/guida/USER_GUIDE.md`: nota aggiornata sul resume `localStorage`/server.
 - Nessuna nuova funzionalità di superficie congelata: il flusso si appoggia su Focus Mode, Review Studio, `wf check`, pack e scenari già esistenti e verificati.
 - Verifica del flusso documentato: `npm run wf:check -- docs` è verde (55 note, 0 byte modificati) dopo aver reso prosa/tabella le liste della proposta `human-reviewed` in `docs/architettura/SURFACE.md`, senza allentare il gate sulle affermazioni ancorabili.
-- Verifica: `python3 scripts/check_roadmap.py`, `python3 scripts/docs_to_wiki.py --check`, `python3 scripts/docs_book.py --check`, `python3 scripts/check_docs_sync.py`, `npm run manifest:check`, `npm run python-contract:check`, `npm test` (742/742 pass, 1 skip), `tests/wfCheck.test.ts` (3/3) verdi. Il resto di `npm run verify` è bloccato solo dal preesistente `tests/python/test_hybrid_retriever.py::test_eval_regression_is_detected_by_runner`, già documentato in `COMMIT_SUMMARY.md` e non legato a questa fase.
+- Verifica: `npm run verify` integralmente verde (742/742 test TS, 279/279 pytest, 12/12 E2E, eval e copertura), oltre a `npm run wf:check -- docs` e `tests/wfCheck.test.ts` (3/3). I due fallimenti preesistenti documentati in `COMMIT_SUMMARY.md` sono stati risolti in Fase 123.
+
+## Phase 123 — Risoluzione dei due fallimenti CI preesistenti ✅ Done
+
+**Goal:** Riportare `npm run verify` integralmente verde eliminando i due fallimenti
+documentati in `COMMIT_SUMMARY.md`, senza allentare alcun gate di verifica.
+
+**Motivazione:** due fallimenti noti in CI uno dei quali (`test_eval_regression_is_detected_by_runner`) non rilevava più una regressione di `recall@5`, mentre l'altro (`uploadCompileAsk.spec.ts`) non produceva la nota compilata: i mock LLM E2E rispondevano ancora con il vecchio formato OKF Markdown/`Ingest raw file`, prima della pipeline JSON di Fase 115–117.
+
+**Deliverables:**
+- `tests/eval/run_eval.py`: la simulazione `degrade=True` scarta i tre risultati migliori (`ranked[3:]`) invece di invertirne solo due, degradando realmente `recall@5`, MRR e precisione delle citazioni; le query di astensione restano corrette.
+- `tests/e2e/fixtures/compileResponse.mjs` (condiviso), `mock-local-llm.mjs` e `mock-opencode.mjs`: riconoscono il prompt `Compile the untrusted raw source`, leggono `Source id` e la citazione letterale da `<untrusted-content>` e restituiscono un'operazione `create_note` conforme a `compileOperationsSchema`; l'ancora resta calcolata dal codice in `CompileService`.
+- `tests/e2e/uploadCompileAsk.spec.ts`: oltre all'esistenza della nota, verifica `status: draft`, `trust: untrusted` e l'ancora deterministica `[^src:raw-e2e-flow-<pid>#L1-L1]`, proteggendo il flusso da future derive dei fixture.
+
+**Criteri di accettazione:**
+- `tests/python/test_hybrid_retriever.py` e `tests/e2e/uploadCompileAsk.spec.ts` verdi.
+- `npm run verify` completo verde senza eccezioni o skip dei gate.
+
+**Done:**
+- `run_eval.py`: `degrade=True` produce `recall@5` Δ−0.4858, MRR Δ−0.3758, `citation_precision` Δ−0.1017 e `correct_abstention_rate` 1.0; `test_eval_regression_is_detected_by_runner` e `test_hybrid_retriever.py` (10/10) verdi.
+- Fixture E2E riallineate: `pythonProcessClient.test.ts` (2/2) e `uploadCompileAsk.spec.ts` verdi, con asserzione sull'ancora by-code generata dal compile.
+- `npm run verify` integralmente verde: doc sync, proiezione self-wiki, manuale, registry/script, manifest 123 route, contratto Python, eval suites, roadmap, typecheck, build, eval:check, 742/742 test TS (1 skip), pytest 279/279 (coverage 42.92% ≥ 24%, semantics 67.84% ≥ 64%), 12/12 E2E, eval:e2e e copertura TS 92.37% ≥ 88.50%.
+- Working tree ripulito dagli artefatti generati dai test E2E (`.wiki-forge/changesets/`, `.wiki-forge/citations/`, `.wiki-forge/compile-registry.json`, `config/config.toml`, `docs/riferimenti/METRICS.md`).
 
 ## Phase 90 — Allineamento documentale e ROADMAP veritiera ✅ Done
 

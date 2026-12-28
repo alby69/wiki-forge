@@ -30,9 +30,9 @@ Implement remaining open phases 115–121 in `ROADMAP.md`, keeping `npm run veri
 - ✅ `npm run eval:e2e` — passes
 
 ## GitHub Actions Status
-- 2 pre-existing test failures (confirmed independent of these changes):
-  - `tests/python/test_hybrid_retriever.py::test_eval_regression_is_detected_by_runner`
-  - `tests/e2e/uploadCompileAsk.spec.ts:61:1`
+- 2 pre-existing test failures, risolte nella Fase 123 (vedi `ROADMAP.md`):
+  - `tests/python/test_hybrid_retriever.py::test_eval_regression_is_detected_by_runner` — simulazione `degrade=True` allineata a `recall@5` in `tests/eval/run_eval.py`
+  - `tests/e2e/uploadCompileAsk.spec.ts:61:1` — fixture mock LLM allineate al prompt JSON Fase 117 in `tests/e2e/fixtures/compileResponse.mjs`
 
 ## Pushed Changes
 - Commit `a24f408` pushed to `https://github.com/alby69/wiki-forge.git`

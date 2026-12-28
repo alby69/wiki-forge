@@ -156,8 +156,10 @@ def evaluate(
     def hybrid(query: str) -> list[str]:
         hits = retriever.retrieve(query, limit=K)
         ranked = [hit.note_id for hit in hits]
-        # Deliberate regression used by the CI regression test only.
-        return list(reversed(ranked))[:2] if degrade else ranked
+        # Deliberate regression used by the CI regression test only: discard the
+        # strongest hits so recall@5, MRR and citation_precision all degrade.
+        # Abstention queries return an empty ranking and stay correct.
+        return ranked[3:] if degrade else ranked
 
     hybrid_metrics = evaluate_ranker(hybrid, questions)
     baseline_metrics = evaluate_ranker(lambda query: lexical_baseline(notes, query), questions)
