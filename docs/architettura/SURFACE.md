@@ -9,12 +9,15 @@ trust: human-reviewed
 
 **Fase 121 — proposta per approvazione umana.** Questo documento classifica la
 superficie del repository senza spostare né rimuovere alcun file: ogni modifica
-strutturale resta **in attesa di approvazione umana**. Il flusso che l'utente
-deve poter completare senza leggere documentazione tecnica è:
+strutturale resta **in attesa di approvazione umana**. Le tabelle e il testo
+discorsivo qui sotto esprimono decisioni di progetto `human-reviewed`, non
+affermazioni compilate da una fonte in `raw/`: per questo non recano ancore
+`[^src:ID#Lx-Ly]` e `wf check docs` le tratta come prosa, non come claim.
 
-1. **aggiungi fonte** (`raw/` + `/compile`),
-2. **rivedi le affermazioni** (Review Studio, ancore `[^src:ID#Lx-Ly]`, `status: draft` → `stable`),
-3. **controlla** (`wf check <cartella>` o `npm run wf:check -- <cartella>`).
+Il flusso che l'utente deve poter completare senza leggere documentazione
+tecnica è: **aggiungi fonte** (`raw/` + `/compile`) → **rivedi le affermazioni**
+(Review Studio, ancore `[^src:ID#Lx-Ly]`, `status: draft` → `stable`) →
+**controlla** (`wf check <cartella>` o `npm run wf:check -- <cartella>`).
 
 ## Core (obbligatorio, sempre verificato da `npm run verify`)
 
@@ -45,16 +48,16 @@ Le seguenti aree restano **presenti e funzionanti**, ma sono congelate: non
 ricevono nuove funzionalità né dipendenze obbligatorie, e **non vengono spostate
 o rimosse senza approvazione umana esplicita**.
 
-- **Neo4j / grafo esterno** (`docker-compose.yml`, connettori Neo4j): il grafo
-  core resta determinista e local-first (`WikiGraphDto`, `defaultRetriever`).
-- **Motore SLM locale CPU-only** (`llama-cpp-python`, `models/`, upload GGUF):
-  provider additivo, non richiesto dal compile né da `wf check`.
-- **Collaborazione multiutente** (store ACL, presenza, merge, UI revisioni collaborativa).
-- **Pack di dominio** (installazione/creazione di nuovi verticali).
-- **`src-tauri/`** (shell desktop sperimentale).
-- **`extension/`** (estensione browser sperimentale).
-- **Export accessori** (DOCX, sito statico, PDF tesi, MP3/MP4/slide, Bibliography/CSL).
-- **Pipeline Gemini Notebook** (Fase 114, draft-only, congelata come sopra).
+| Area congelata | Stato / nota |
+|---|---|
+| **Neo4j / grafo esterno** (`docker-compose.yml`, connettori Neo4j) | Il grafo core resta determinista e local-first (`WikiGraphDto`, `defaultRetriever`) |
+| **Motore SLM locale CPU-only** (`llama-cpp-python`, `models/`, upload GGUF) | Provider additivo, non richiesto dal compile né da `wf check` |
+| **Collaborazione multiutente** | Store ACL, presenza, merge, UI revisioni collaborativa |
+| **Pack di dominio** | Installazione/creazione di nuovi verticali |
+| **`src-tauri/`** | Shell desktop sperimentale |
+| **`extension/`** | Estensione browser sperimentale |
+| **Export accessori** | DOCX, sito statico, PDF tesi, MP3/MP4/slide, Bibliography/CSL |
+| **Pipeline Gemini Notebook** | Fase 114, draft-only, congelata come sopra |
 
 ## Decisione richiesta
 
