@@ -1,6 +1,6 @@
 ---
 type: Reference
-title: "[Unreleased] — Fasi 115–121 (conoscenza verificabile)"
+title: "1.2.0 (2026-12-28)"
 description: "Release di distribuzione Fase 103 / 103b: packaging verificabile e"
 resource: docs/riferimenti/CHANGELOG.md
 tags: [scope/docs, layer/generated, area/riferimenti, lang/en]
@@ -11,9 +11,26 @@ generated:
 sources:
   - id: source-docs-riferimenti-changelog-md
     resource: docs/riferimenti/CHANGELOG.md
-    title: "[Unreleased] — Fasi 115–121 (conoscenza verificabile)"
+    title: "1.2.0 (2026-12-28)"
     author: human:alby69
 ---
+# [1.2.0](https://github.com/alby69/wiki-forge/compare/v1.1.2...v1.2.0) (2026-12-28)
+
+
+### Bug Fixes
+
+* parse Compose services in Windows launcher ([3e0582f](https://github.com/alby69/wiki-forge/commit/3e0582f9ff80ecabbf41293141ca8a2a95475db7))
+* preserve LF line endings for shell scripts ([e144125](https://github.com/alby69/wiki-forge/commit/e1441256f1df8d1d17f882a3246a5a52029d5c79))
+* restore CI eval regression check and align E2E compile mocks (phase 123) ([94b3ff0](https://github.com/alby69/wiki-forge/commit/94b3ff09fdecc3d896a840d75ac30fc6d4abd76f))
+* wait for services during startup ([922f10c](https://github.com/alby69/wiki-forge/commit/922f10c05491b00525039e11834f26db9e2c25b3))
+
+
+### Features
+
+* implement phases 115-121 of 'conoscenza verificabile' roadmap ([4b25f91](https://github.com/alby69/wiki-forge/commit/4b25f911c7c36ea623e41364c2832db9b22e1365))
+* implement phases 115-121 of 'conoscenza verificabile' roadmap ([0cf8ce2](https://github.com/alby69/wiki-forge/commit/0cf8ce2b5bc0b7b6675c0e5f019599bce7f88aff))
+* **notebooklm:** add offline preflight and manual setup checklist ([5e9c2d0](https://github.com/alby69/wiki-forge/commit/5e9c2d0340152da1e20da8b0acb2f415815dbf50))
+
 ## [Unreleased] — Fasi 115–121 (conoscenza verificabile)
 
 ### Features
